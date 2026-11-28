@@ -22,21 +22,3 @@ export const prisma = global.prisma || createClient()
 
 // Cache on globalThis outside production so dev hot reloads reuse one client/pool.
 if (!isProduction) global.prisma = prisma
-
-const connectDatabase = async () => {
-	try {
-		await prisma.$connect()
-		console.log('🚀 ~ database connected.')
-	} catch (error: any) {
-		console.log(
-			'🚀 ~ file: client.ts:14 ~ connectDatabase ~ error:',
-			isProduction ? error.message : error.stack
-		)
-		process.exit(1)
-	} finally {
-		await prisma.$disconnect()
-		console.log('🚀 ~ database disconnected.')
-	}
-}
-
-export default connectDatabase

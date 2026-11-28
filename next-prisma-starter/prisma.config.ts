@@ -13,6 +13,10 @@ import { defineConfig } from 'prisma/config'
  */
 export default defineConfig({
   schema: 'prisma/schema.prisma',
+  migrations: {
+    // `npx prisma db seed` runs this; `npm run seed` runs the same script.
+    seed: 'tsx prisma/seed.ts',
+  },
   datasource: {
     url: process.env.DATABASE_URL,
   },

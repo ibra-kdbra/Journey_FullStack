@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,6 +21,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Tag(name = "Patient Management", description = "Operations for registering and managing patients")
 public class PatientController {
+
+    static final int MAX_PAGE_SIZE = 100;
 
     private final PatientUseCase patientUseCase;
     private final PatientWebMapper mapper;
@@ -39,8 +42,15 @@ public class PatientController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PatientResponseDTO>> getAll() {
-        var patients = patientUseCase.getAllActivePatients();
+    @Operation(summary = "List active patients", description = "Returns one zero-based page of non-archived patients, oldest first")
+    public ResponseEntity<List<PatientResponseDTO>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "page must be >= 0 and size must be between 1 and " + MAX_PAGE_SIZE);
+        }
+        var patients = patientUseCase.getActivePatients(page, size);
         var dtos = patients.stream()
                 .map(mapper::toResponseDTO)
                 .collect(Collectors.toList());

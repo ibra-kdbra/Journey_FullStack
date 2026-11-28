@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class PatientUseCase {
@@ -37,9 +36,15 @@ public class PatientUseCase {
 
     // Use Case 3: List all active patients
     public List<Patient> getAllActivePatients() {
-        return patientRepository.findAll().stream()
-                .filter(p -> !p.isArchived())
-                .collect(Collectors.toList());
+        return patientRepository.findByArchived(false);
+    }
+
+    /** One zero-based page of active patients. */
+    public List<Patient> getActivePatients(int page, int size) {
+        if (page < 0 || size < 1) {
+            throw new IllegalArgumentException("page must be >= 0 and size must be >= 1");
+        }
+        return patientRepository.findByArchived(false, page, size);
     }
 
     // Use Case 4: Update basic profile info
@@ -86,10 +91,7 @@ public class PatientUseCase {
 
     // Use Case 9: Search patients by name
     public List<Patient> searchByName(String query) {
-        return patientRepository.findAll().stream()
-                .filter(p -> p.getFirstName().toLowerCase().contains(query.toLowerCase()) || 
-                             p.getLastName().toLowerCase().contains(query.toLowerCase()))
-                .collect(Collectors.toList());
+        return patientRepository.searchByName(query);
     }
 
     // Use Case 10: Validate insurance status
@@ -111,9 +113,7 @@ public class PatientUseCase {
 
     // Use Case 12: Get archived patients
     public List<Patient> getArchivedPatients() {
-        return patientRepository.findAll().stream()
-                .filter(Patient::isArchived)
-                .collect(Collectors.toList());
+        return patientRepository.findByArchived(true);
     }
 
     // Use Case 13: Bulk Archive (Administrative)

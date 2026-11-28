@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class ClinicalUseCase {
@@ -45,9 +44,7 @@ public class ClinicalUseCase {
 
     // Use Case 20: Search doctors by specialization
     public List<Doctor> findSpecialists(String spec) {
-        return doctorRepository.findAll().stream()
-                .filter(d -> d.getSpecialization().equalsIgnoreCase(spec))
-                .collect(Collectors.toList());
+        return doctorRepository.findBySpecializationIgnoreCase(spec);
     }
 
     // Use Case 21: Assign doctor to department
@@ -59,9 +56,7 @@ public class ClinicalUseCase {
 
     // Use Case 22: Get recent records (Last 30 days)
     public List<MedicalRecord> getRecentRecords() {
-        return recordRepository.findAll().stream()
-                .filter(r -> r.getRecordDate().isAfter(LocalDateTime.now().minusDays(30)))
-                .collect(Collectors.toList());
+        return recordRepository.findByRecordDateAfter(LocalDateTime.now().minusDays(30));
     }
 
     // Use Case 23: Update diagnosis for an existing record
@@ -73,16 +68,12 @@ public class ClinicalUseCase {
 
     // Use Case 24: List doctors by department
     public List<Doctor> getDepartmentDoctors(String dept) {
-        return doctorRepository.findAll().stream()
-                .filter(d -> d.getDepartment().equalsIgnoreCase(dept))
-                .collect(Collectors.toList());
+        return doctorRepository.findByDepartmentIgnoreCase(dept);
     }
 
     // Use Case 25: Find medical records by doctor
     public List<MedicalRecord> getRecordsByDoctor(String doctorId) {
-        return recordRepository.findAll().stream()
-                .filter(r -> r.getDoctorId().equals(doctorId))
-                .collect(Collectors.toList());
+        return recordRepository.findByDoctorId(doctorId);
     }
 
     // Use Case 26: Validate if doctor is specialized in a field
@@ -99,9 +90,7 @@ public class ClinicalUseCase {
 
     // Use Case 28: List all available doctors
     public List<Doctor> getAvailableDoctors() {
-        return doctorRepository.findAll().stream()
-                .filter(Doctor::isAvailable)
-                .collect(Collectors.toList());
+        return doctorRepository.findByAvailable(true);
     }
 
     // Use Case 29: Bulk update doctor availability

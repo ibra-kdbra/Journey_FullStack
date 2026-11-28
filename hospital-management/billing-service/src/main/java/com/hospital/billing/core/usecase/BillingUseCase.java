@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class BillingUseCase {
@@ -91,16 +90,12 @@ public class BillingUseCase {
 
     // Use Case 50: List by Patient
     public List<Invoice> getPatientInvoices(String patientId) {
-        return repository.findAll().stream()
-                .filter(i -> i.getPatientId().equals(patientId))
-                .collect(Collectors.toList());
+        return repository.findByPatientId(patientId);
     }
 
     // Use Case 51: List Pending
     public List<Invoice> getPendingInvoices() {
-        return repository.findAll().stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PENDING))
-                .collect(Collectors.toList());
+        return repository.findByStatus(InvoiceStatus.PENDING);
     }
 
     // Use Case 52: Refund Payment
@@ -118,9 +113,8 @@ public class BillingUseCase {
 
     /** Net amount of invoices that are PAID and were paid during the given month. */
     public BigDecimal calculateMonthlyRevenue(YearMonth month) {
-        return sumNet(repository.findAll().stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PAID))
-                .filter(i -> i.getPaidAt() != null && YearMonth.from(i.getPaidAt()).equals(month)));
+        return sumNet(repository.findByStatusAndPaidAtBetween(
+                InvoiceStatus.PAID, month.atDay(1).atStartOfDay(), month.plusMonths(1).atDay(1).atStartOfDay()).stream());
     }
 
     // Use Case 54: Cancel Invoice
@@ -138,36 +132,28 @@ public class BillingUseCase {
 
     // Use Case 56: Get Total Due for Patient
     public BigDecimal getTotalDue(String patientId) {
-        return sumNet(getPatientInvoices(patientId).stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PENDING)));
+        return sumNet(repository.findByPatientIdAndStatus(patientId, InvoiceStatus.PENDING).stream());
     }
 
     // Use Case 57: List Paid Invoices
     public List<Invoice> getPaidInvoices() {
-        return repository.findAll().stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PAID))
-                .collect(Collectors.toList());
+        return repository.findByStatus(InvoiceStatus.PAID);
     }
 
     // Use Case 58: Get Recent Payments
     public List<Invoice> getRecentPayments() {
-        return repository.findAll().stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PAID))
-                .filter(i -> i.getPaidAt() != null && i.getPaidAt().isAfter(LocalDateTime.now().minusDays(7)))
-                .collect(Collectors.toList());
+        var now = LocalDateTime.now();
+        return repository.findByStatusAndPaidAtBetween(InvoiceStatus.PAID, now.minusDays(7), now.plusNanos(1));
     }
 
     // Use Case 59: Bulk Cancel Pending
     public void bulkCancelPending(String patientId) {
-        getPatientInvoices(patientId).stream()
-                .filter(i -> hasStatus(i, InvoiceStatus.PENDING))
+        repository.findByPatientIdAndStatus(patientId, InvoiceStatus.PENDING)
                 .forEach(i -> cancelInvoice(i.getId()));
     }
 
     // Use Case 60: Get Invoices by Appointment
     public List<Invoice> getInvoicesByAppointment(String appointmentId) {
-        return repository.findAll().stream()
-                .filter(i -> i.getAppointmentId().equals(appointmentId))
-                .collect(Collectors.toList());
+        return repository.findByAppointmentId(appointmentId);
     }
 }

@@ -1,7 +1,6 @@
 // @vitest-environment nuxt
 import { describe, it, expect } from 'vitest'
 import { useVersion } from '../composables/useVersion'
-import pkg from '@@/package.json'
 import type { App } from 'vue'
 import { createApp } from 'vue'
 
@@ -23,13 +22,9 @@ function withSetup<T>(composable: () => T): [T, App] {
 }
 
 describe('useVersion', () => {
-  // Issue with onMounted (= skipped)
-  // onMounted is called before the test (in the setup()), so we don't have the state false before onMounted
-  it.skip('should return correct initial state with withSetup', () => {
-    const [result] = withSetup(() => useVersion())
-    expect(result.version).toBe(pkg.version)
-    expect(result.isVisible.value).toBe(false)
-  })
+  // The "initial state before onMounted" case is not testable here: withSetup()
+  // mounts the component, so onMounted has already run when the call returns.
+  // Stage 05 removes onMounted in favour of init(), which is what makes it testable.
 
   describe('should show banner', () => {
     it('when version is not stored', () => {

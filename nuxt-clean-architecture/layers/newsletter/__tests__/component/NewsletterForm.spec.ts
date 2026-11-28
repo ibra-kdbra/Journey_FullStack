@@ -1,19 +1,19 @@
 // @vitest-environment nuxt
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import NewsletterForm from '../../components/NewsletterForm.vue'
-import { SUCCESS } from '../../composables/useNewsletter'
 import { EMAIL_ERRORS } from '~/shared/email'
 
 describe('NewsletterForm', () => {
   let wrapper: VueWrapper
 
-  beforeEach(() => {
-    // The component uses Input, Button From Shadcn/ui
-    // We need mount (or mountSuspended) instead of shallow mount
-    // Nuxt testing environment
-    wrapper = mount(NewsletterForm)
+  beforeEach(async () => {
+    // mountSuspended gives the component the real Nuxt app: router, and the
+    // newsletter plugin's repository (in-memory here, as no Supabase
+    // credentials are configured in tests).
+    wrapper = await mountSuspended(NewsletterForm)
   })
 
   // Helpers
@@ -41,21 +41,43 @@ describe('NewsletterForm', () => {
     expect(findEmailInput().attributes('required')).toBeDefined()
   })
 
-  describe('on form submit, when username and password are filled', () => {
-    it.skip('should render an error message on invalid email', async () => {
+  describe('on form submit', () => {
+    it('should render an error message on invalid email', async () => {
       await findEmailInput().setValue('invalid-email')
       expect(findMessage().text()).toBe('')
-      await findForm().trigger('submit')
-      expect(findEmailInput().classes()).toContain('border-error')
-      expect(findMessage().text()).toBe(EMAIL_ERRORS.INVALID)
-    })
 
-    it.skip('should render a success message on valid email', async () => {
-      await findEmailInput().setValue('valid@example.com')
       await findForm().trigger('submit')
       await flushPromises()
-      expect(findEmailInput().classes()).toContain('border-success')
-      expect(findMessage().text()).toBe(SUCCESS)
+
+      expect(findMessage().text()).toBe(EMAIL_ERRORS.INVALID)
+      // The invalid address is kept so the visitor can correct it.
+      expect((findEmailInput().element as HTMLInputElement).value).toBe('invalid-email')
+    })
+
+    it('should navigate to the success page and reset the form on valid email', async () => {
+      const router = useRouter()
+      await findEmailInput().setValue('valid@example.com')
+
+      await findForm().trigger('submit')
+      await flushPromises()
+
+      await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/newsletter/success'))
+      expect(findMessage().text()).toBe('')
+      expect((findEmailInput().element as HTMLInputElement).value).toBe('')
+    })
+
+    it('should render an error when the email is already subscribed', async () => {
+      // The repository is shared across the app, so the second submit of the
+      // same address is rejected (this is what a per-call repository missed).
+      await findEmailInput().setValue('twice@example.com')
+      await findForm().trigger('submit')
+      await flushPromises()
+
+      await findEmailInput().setValue('twice@example.com')
+      await findForm().trigger('submit')
+      await flushPromises()
+
+      expect(findMessage().text()).not.toBe('')
     })
   })
 })

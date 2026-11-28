@@ -26,7 +26,7 @@ to have a bug in it.
 | **01** | Everything in `VersionBanner01.vue` — `useRuntimeConfig()`, `localStorage`, `onMounted`, all inline | Nothing yet. This is the baseline, and the three `// CATCH:` comments mark a latent bug: the version can be `undefined` | 0 |
 | **02** | Logic lifted into a `useVersion()` composable | The logic becomes reachable from a test at all | 3 |
 | **03** | Presentation split from container — `VersionBannerUI.vue` renders, `VersionBanner03.vue` wires | The markup can be tested on props alone, with no `localStorage` in sight | 1 |
-| **04** | The composable gets its own unit tests | Behaviour is pinned before it gets moved again | 4 |
+| **04** | The composable gets its own unit tests | Behaviour is pinned before it gets moved again. The "initial state" test cannot be written here: `onMounted` has already run by the time a test can look, and two attempts at it sat skipped until they were removed. Stage 05 is the fix | 3 |
 | **05** | `onMounted` replaced by an explicit `init()` | The composable stops depending on the Vue lifecycle, so a test can drive it directly instead of mounting a component | 3 |
 | **06** | `useVersion(repository)` takes an `IVersionRepository`; in-memory and `localStorage` implementations satisfy it | `localStorage` disappears from the composable entirely | 4 |
 
@@ -83,30 +83,47 @@ type, so a use case returns `success(subscriber)` or
 `failure('Email address already exists')` and callers must handle both.
 `app/shared/email.ts` does the same for validation.
 
-### On the repository factory
+### Which repository runs, and how to configure it
 
-`nuxt.config.ts` registers `@nuxtjs/supabase` only when `SUPABASE_URL` and
-`SUPABASE_KEY` are set at build time (the module fails every request without them).
-The factory makes the matching choice: in a production run with the module present
-it uses the Supabase repository; otherwise it logs a warning and uses the in-memory
-one, so the form still works but nothing persists. Development and tests always use
-the in-memory repository.
+The choice is made from configuration alone, in one place:
+`layers/newsletter/plugins/newsletter-repository.ts`. It runs once per Nuxt app,
+asks `selectRepositoryKind` whether `runtimeConfig.public.supabase` has both a URL
+and a key, and provides the result as `useNuxtApp().$newsletterRepository`. There
+is no `NODE_ENV` or test-runner check anywhere in application code.
 
-`useNewsletter` takes an optional use case and falls back to a factory:
+| Environment variables set | Repository | Notes |
+|:--|:--|:--|
+| `SUPABASE_URL` **and** `SUPABASE_KEY` | Supabase | In `pnpm dev`, `pnpm build` and production alike |
+| either one missing | in-memory | Logs a warning; subscriptions live in memory only and the form still works |
+
+Copy `.env.example` to `.env` and fill in the two values (URL and anon key from the
+Supabase dashboard, Project Settings, API). `nuxt.config.ts` registers
+`@nuxtjs/supabase` only when both are present at build time, because the module
+fails every request without them, so the plugin's check and the module's
+registration always agree. Tests have no credentials, so they get the in-memory
+repository without being told to, and anything that needs a different one injects
+it (see below).
+
+`useNewsletter` takes an optional use case and otherwise builds one from the shared
+repository:
 
 ```ts
 export const useNewsletter = (customSubscribeUseCase?: ISubscribeUseCase) => {
   const subscribeUseCase = customSubscribeUseCase
-    ?? createSubscribeUseCase(createNewsletterRepository())
-  // …
+    ?? createSubscribeUseCase(useNuxtApp().$newsletterRepository)
+  // ...
 }
 ```
 
-A pragmatic compromise, and worth naming as one: strict constructor injection
-would mean threading the use case through every caller, which in a Nuxt app means
-provide/inject or a plugin. The optional argument keeps tests able to substitute a
-double while production code stays terse. The cost is that the composable knows a
-factory exists.
+Because the repository is created once per app, a duplicate address is detected
+across components and page visits, not only inside one component instance. (The
+in-memory repository is still per browser tab and per server process; it is a
+development stand-in, not storage.)
+
+The optional argument is a pragmatic compromise: strict constructor injection would
+mean threading the use case through every caller. Unit tests pass a use case
+directly; component tests mount with `mountSuspended` and use the app's real
+in-memory repository.
 
 ---
 

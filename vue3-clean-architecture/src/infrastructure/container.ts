@@ -4,19 +4,12 @@ import { CATALOGUE_SEED } from './in-memory/catalogue-seed'
 import { SystemClock } from './system-clock'
 import { RandomIdGenerator } from './id-generator'
 
+import type { Container } from '@/application/container'
 import { Member } from '@/domain/entities/member'
 import { BorrowBook } from '@/domain/usecases/borrow-book'
 import { ReturnBook } from '@/domain/usecases/return-book'
 import { ListCatalogue } from '@/domain/usecases/list-catalogue'
 import { ListMemberLoans } from '@/domain/usecases/list-member-loans'
-
-export interface Container {
-  borrowBook: BorrowBook
-  returnBook: ReturnBook
-  listCatalogue: ListCatalogue
-  listMemberLoans: ListMemberLoans
-  currentMember: Member
-}
 
 /**
  * The composition root: the one place that knows every concrete class. Nothing

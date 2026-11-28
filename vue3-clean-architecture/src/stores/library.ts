@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
 
-import { createContainer } from '@/infrastructure/container'
+import { containerKey } from '@/application/container'
 import { DomainError } from '@/domain/errors'
 import type { CatalogueEntry } from '@/domain/usecases/list-catalogue'
 import type { MemberLoan } from '@/domain/usecases/list-member-loans'
@@ -12,7 +12,11 @@ import type { MemberLoan } from '@/domain/usecases/list-member-loans'
  * lives here; if one appears, it belongs in the domain instead.
  */
 export const useLibraryStore = defineStore('library', () => {
-  const container = createContainer()
+  const injected = inject(containerKey)
+  if (!injected) {
+    throw new Error('No container provided: call app.provide(containerKey, createContainer()) before using the library store.')
+  }
+  const container = injected
 
   const catalogue = ref<CatalogueEntry[]>([])
   const loans = ref<MemberLoan[]>([])

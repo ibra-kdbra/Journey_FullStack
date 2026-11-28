@@ -47,16 +47,13 @@
       "packageManager": "npm",
       "node": "22",
       "track": "clean-architecture",
-      "env": {
-        "CYPRESS_INSTALL_BINARY": "0"
-      },
       "checks": {
         "install": true,
         "build": true,
         "lint": true,
         "test": true
       },
-      "notes": "Clean-architecture implementation with 42 unit tests. install, lint, build and test each observed passing from a clean checkout before these flags were set. ESLint runs on flat config; Cypress is not wired into CI and its binary download is skipped."
+      "notes": "Clean-architecture implementation with unit tests. install, lint, build and test each observed passing from a clean checkout before these flags were set. ESLint runs on flat config; lint is check-only (lint:fix mutates). There is no e2e suite."
     },
     {
       "path": "nuxt-clean-architecture",

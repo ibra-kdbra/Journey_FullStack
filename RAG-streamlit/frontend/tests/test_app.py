@@ -96,39 +96,120 @@ def test_initialize_session_state(chat_app, mock_streamlit):
     assert 'messages' in mock_streamlit['session_state']
     assert mock_streamlit['session_state']['messages'] == []
 
-def test_handle_user_input(chat_app, mock_streamlit, mock_api_client):
-    """Test handling of user input."""
-    user_input = "Hello, how are you?"
-    
-    # Create a mock placeholder
+def _fake_streaming(chunks, calls=None):
+    """Stand-in for api_client.get_streaming_response: feeds the callback like the real one."""
+    async def fake(user_input, callback=None, history=None):
+        if calls is not None:
+            calls.append((user_input, list(history or [])))
+        for chunk in chunks:
+            if callback:
+                callback(chunk)
+            yield chunk
+    return fake
+
+
+def test_handle_streaming_response_renders_progressively_and_saves_full_text(chat_app, mock_streamlit):
+    """Runs the real asyncio.run(run_streaming) path with a fake client."""
+    placeholder = MagicMock()
+    calls = []
+    mock_streamlit['session_state']['messages'] = [
+        {'role': 'user', 'content': 'earlier'},
+        {'role': 'assistant', 'content': 'reply'},
+        {'role': 'user', 'content': 'now'},
+    ]
+    with patch('src.app.get_streaming_response', _fake_streaming(["Hello", " world", "!"], calls)):
+        chat_app._handle_streaming_response("now", placeholder)
+
+    assert [c.args[0] for c in placeholder.markdown.call_args_list] == [
+        "Hello", "Hello world", "Hello world!"
+    ]
+    assert mock_streamlit['session_state']['messages'][-1] == {
+        'role': 'assistant', 'content': 'Hello world!'
+    }
+    # earlier turns, not the prompt being answered, are sent as history
+    assert calls == [("now", [
+        {'role': 'user', 'content': 'earlier'},
+        {'role': 'assistant', 'content': 'reply'},
+    ])]
+
+
+def test_handle_user_input_streams_into_the_assistant_message(chat_app, mock_streamlit):
     mock_placeholder = MagicMock()
     mock_streamlit['empty'].return_value = mock_placeholder
-    
-    # Mock the _handle_streaming_response method directly
-    with patch.object(chat_app, '_handle_streaming_response') as mock_handle_streaming:
-        # Setup the mock to update the session state
-        def mock_handle_streaming_side_effect(user_input, placeholder):
-            # Simulate the streaming response
-            full_response = "Hello world!"
-            placeholder.markdown(full_response)
-            mock_streamlit['session_state']['messages'].append(
-                {"role": "assistant", "content": full_response}
-            )
-        
-        mock_handle_streaming.side_effect = mock_handle_streaming_side_effect
-        
-        # Call the method
-        chat_app._handle_user_input(user_input)
-    
-    # Verify markdown was called for both messages
-    assert mock_placeholder.markdown.call_count == 1  # Assistant response
-    assert mock_streamlit['markdown'].call_count == 1  # User input
 
-    # Verify the first call was with the user input
-    mock_streamlit['markdown'].assert_called_once_with(user_input)
+    with patch('src.app.get_streaming_response', _fake_streaming(["Hi ", "there"])):
+        chat_app._handle_user_input("Hello, how are you?")
 
-    # Verify the second call was with the assistant response
-    mock_placeholder.markdown.assert_called_once_with("Hello world!")
+    mock_streamlit['markdown'].assert_called_once_with("Hello, how are you?")
+    assert mock_placeholder.markdown.call_args_list[-1].args == ("Hi there",)
+    assert mock_streamlit['session_state']['messages'] == [
+        {'role': 'user', 'content': 'Hello, how are you?'},
+        {'role': 'assistant', 'content': 'Hi there'},
+    ]
+
+
+def test_streaming_end_to_end_through_the_real_api_client(chat_app, mock_streamlit):
+    """App -> RAGAPIClient -> SSE parsing, with only the HTTP session faked."""
+    lines = [
+        b'data: {"content": "Par"}\n',
+        b"\n",
+        b'data: {"content": "is"}\n',
+        b"data: [DONE]\n",
+    ]
+
+    class Content:
+        def __aiter__(self):
+            async def gen():
+                for line in lines:
+                    yield line
+            return gen()
+
+    class Response:
+        status = 200
+        content = Content()
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+    sent = {}
+
+    class Session:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        def post(self, url, json=None, headers=None):
+            sent.update(url=url, json=json)
+            return Response()
+
+    placeholder = MagicMock()
+    with patch('aiohttp.ClientSession', return_value=Session()), \
+         patch.dict(os.environ, {"API_BASE_URL": "http://backend:8000"}):
+        mock_streamlit['session_state']['messages'] = [{'role': 'user', 'content': 'Capital of France?'}]
+        chat_app._handle_streaming_response("Capital of France?", placeholder)
+
+    assert sent["url"] == "http://backend:8000/chat/stream"
+    assert sent["json"] == {"user_prompt": "Capital of France?", "history": []}
+    assert placeholder.markdown.call_args_list[-1].args == ("Paris",)
+    assert mock_streamlit['session_state']['messages'][-1]['content'] == "Paris"
+
+
+def test_non_streaming_response_is_rendered_and_saved(chat_app, mock_streamlit, mock_api_client):
+    chat_app.use_streaming = False
+    mock_placeholder = MagicMock()
+    mock_streamlit['empty'].return_value = mock_placeholder
+
+    chat_app._handle_user_input("Hello")
+
+    mock_placeholder.markdown.assert_called_once_with("Test response")
+    assert mock_streamlit['session_state']['messages'][-1] == {
+        'role': 'assistant', 'content': 'Test response'
+    }
 
 
 def test_display_chat_history(chat_app, mock_streamlit):

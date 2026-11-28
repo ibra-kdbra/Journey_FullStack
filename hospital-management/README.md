@@ -1,15 +1,17 @@
 # Hospital Management Microservices
 
-An enterprise-grade hospital management system built with **Java Spring Boot 3**, following **Clean Architecture** and **SOLID** principles. This project demonstrates high-scale microservices architecture with 60+ business use cases.
+An enterprise-grade hospital management system built with **Java and Spring Boot 4**, following **Clean Architecture** ideas. It is a learning project: 60 business use cases are implemented, but only the patient use cases are exposed over HTTP and persisted (see the module table below).
 
 ## 🏗️ Architecture
 
 The project follows the **Clean Architecture** (Onion Architecture) pattern to ensure that the core business logic is independent of frameworks, UI, and databases.
 
 ### Layer Separation
-- **Domain Layer**: Contains pure business entities and repository interfaces. No dependencies on external libraries.
-- **Application Layer**: Contains Use Cases that orchestrate the business flow.
-- **Infrastructure Layer**: Framework-specific implementations (Spring Data JPA, REST Controllers, Configuration).
+- **Domain Layer** (`core/domain`): business entities and repository interfaces (ports). No Spring or JPA dependencies; the only library used is Lombok (`@Data`, `@Builder`, ...) for boilerplate.
+- **Application Layer** (`core/usecase`): use cases that orchestrate the business flow. Each module keeps its use cases in a single class (`PatientUseCase`, `ClinicalUseCase`, `BillingUseCase`, `SchedulingUseCase`), so those classes hold many responsibilities each.
+- **Infrastructure Layer** (`infrastructure`): framework-specific implementations (Spring Data JPA, REST controllers, configuration). Only `patient-service` has this layer.
+
+Repository ports expose targeted queries (for example `findByArchived`, `searchByName`, `findByPatientIdAndStatus`) so the use cases never load whole tables and filter in memory.
 
 ### Microservices Ecosystem
 | Service | Responsibility | Port |
@@ -17,9 +19,11 @@ The project follows the **Clean Architecture** (Onion Architecture) pattern to e
 | **Discovery Server** | Service registration and discovery via Netflix Eureka. | `8761` |
 | **API Gateway** | Central entry point with routing and load balancing. | `8080` |
 | **Patient Service** | Manages patient profiles, insurance, and emergency data. | `8081` |
-| **Clinical Service** | Manages doctors, departments, and medical records. | `TBD` |
-| **Scheduling Service** | Handles appointments and availability logic. | `TBD` |
-| **Billing Service** | Manages invoicing, payments, and discounts. | `TBD` |
+| **Clinical Service** | Doctors, departments and medical records. Domain-only library: entities, repository ports, use case. | none |
+| **Scheduling Service** | Appointments and availability logic. Domain-only library. | none |
+| **Billing Service** | Invoicing, payments and discounts. Domain-only library. | none |
+
+Clinical, Scheduling and Billing are plain Java libraries, not runnable services: they have no controllers, no persistence adapters, no Spring application class and no port, they do not register with Eureka, and the gateway (`api-gateway/src/main/resources/application.yml`) routes only `/api/v1/patients/**` to `patient-service`. Their use cases are tested against in-memory fake repositories.
 
 ---
 
@@ -49,6 +53,14 @@ A service started without its required variables fails at startup. Generate long
 - **Database schema**: managed by Flyway (`patient-service/src/main/resources/db/migration`); Hibernate only validates it. Databases created earlier by `ddl-auto=update` are adopted by the idempotent `V1` migration.
 - **Local development**: run each service with `SPRING_PROFILES_ACTIVE=dev`. That profile supplies fake, well-known credentials (`dev` / `dev-password`, DB `user` / `password`), lets Hibernate update the schema and logs SQL. Never use it on a reachable host.
 
+### Database setup
+`patient-service` needs an existing PostgreSQL database; Flyway creates the tables but not the database itself. With the default `DB_URL`:
+```bash
+createdb hospital_patient_db     # or: psql -c 'CREATE DATABASE hospital_patient_db;'
+export DB_USER=... DB_PASSWORD=...   # a role that can create tables in it
+```
+Using `DB_URL`, point the service at a different database or host. Unit and slice tests use in-memory H2 and need no PostgreSQL.
+
 ### Running the System
 1. **Start Discovery Server**:
    ```bash
@@ -76,23 +88,27 @@ Each business microservice is integrated with **SpringDoc OpenAPI (Swagger)**.
 All calls need HTTP Basic credentials, e.g. `curl -u "$HOSPITAL_API_USER:$HOSPITAL_API_PASSWORD" ...`.
 - **Register Patient**: `POST http://localhost:8080/api/v1/patients`
 - **Get Patient**: `GET http://localhost:8080/api/v1/patients/{id}`
+- **List active patients**: `GET http://localhost:8080/api/v1/patients?page=0&size=20` (zero-based `page`, default 0; `size` 1-100, default 20; oldest first)
 
 ---
 
 ## 🛠️ Tech Stack & Patterns
-- **Spring Boot 3.4**: Core framework.
-- **Spring Cloud 2024**: Microservices orchestration (Eureka, Gateway).
+- **Spring Boot 4.2**: Core framework (Java 17).
+- **Spring Cloud 2026.0**: Microservices orchestration (Eureka, Gateway).
 - **Spring Data JPA**: Database abstraction.
 - **MapStruct**: High-performance object mapping.
 - **Lombok**: Boilerplate reduction.
-- **SOLID Principles**: Strict adherence to SRP, OCP, LSP, ISP, and DIP.
-- **Clean Architecture**: Domain-driven design with layer isolation.
+- **Dependency inversion**: use cases depend on repository interfaces; JPA adapters implement them.
+- **Clean Architecture**: layered packages (domain, use case, infrastructure). Use cases are grouped per module in one class rather than one class per use case.
 
 ---
 
 ## 🧪 Testing & Quality
-- **Unit Tests**: Business logic tested in isolation using JUnit 5 and Mockito.
-- **Integration Tests**: Web layer and JPA repository testing using `MockMvc`.
+- **Unit Tests**: Use cases tested in isolation with JUnit 5 (Mockito in `patient-service`, in-memory fake repositories in billing, clinical and scheduling). Every use case method has at least one test in all four modules.
+- **Web layer tests**: `@WebMvcTest` with `MockMvc` and the real MapStruct mapper, covering response bodies, validation (400), not found (404), conflicts (409) and security (401).
+- **Persistence tests**: `@DataJpaTest` on in-memory H2 covering entity/domain round trips, paging and name search of `PatientRepositoryImpl`. Not run against PostgreSQL or the Flyway migrations.
+- **Security tests**: gateway and discovery-server have HTTP Basic security tests only.
+- Run everything with `mvn -B verify` from this directory.
 - **Stress Testing**: A bash-based load test script is provided in `stress-test.sh`.
 
 ## 📊 Monitoring & Debugging

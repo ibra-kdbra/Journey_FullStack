@@ -359,7 +359,7 @@
         "lint": false,
         "test": true
       },
-      "notes": "Six Spring/Java modules behind an aggregator pom.xml. build runs `mvn -B -DskipTests package`, test runs `mvn -B verify` (tests in patient-service, api-gateway and discovery-server, including HTTP Basic security tests). billing/clinical/scheduling are domain-only modules — entity, repository port and use case, Lombok and the JDK only — so their POMs are plain Java libraries rather than Spring Boot applications. install is off because `mvn verify` resolves dependencies itself, so a separate install step would only download the same tree twice. lint is off because the pom configures no checkstyle, spotless or pmd plugin."
+      "notes": "Six Spring/Java modules behind an aggregator pom.xml. build runs `mvn -B -DskipTests package`, test runs `mvn -B verify` (tests in every module: patient-service, api-gateway and discovery-server including HTTP Basic security tests, and in-memory use case tests in billing, clinical and scheduling). billing/clinical/scheduling are domain-only modules — entity, repository port and use case, Lombok and the JDK only — so their POMs are plain Java libraries rather than Spring Boot applications. install is off because `mvn verify` resolves dependencies itself, so a separate install step would only download the same tree twice. lint is off because the pom configures no checkstyle, spotless or pmd plugin."
     }
   ]
 }

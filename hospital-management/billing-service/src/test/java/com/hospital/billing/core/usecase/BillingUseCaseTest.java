@@ -155,12 +155,44 @@ class BillingUseCaseTest {
         assertEquals(InvoiceStatus.PAID, useCase.getInvoice(paid.getId()).getStatus());
     }
 
+    @Test
+    void listsByPatientAndAppointment() {
+        useCase.createInvoice("p1", "a1", BigDecimal.TEN);
+        useCase.createInvoice("p1", "a2", BigDecimal.TEN);
+        useCase.createInvoice("p2", "a1", BigDecimal.TEN);
+        assertEquals(2, useCase.getPatientInvoices("p1").size());
+        assertEquals(2, useCase.getInvoicesByAppointment("a1").size());
+        assertTrue(useCase.getPatientInvoices("nobody").isEmpty());
+        assertTrue(useCase.getInvoicesByAppointment("none").isEmpty());
+    }
+
+    @Test
+    void recentPaymentsExcludeOlderThanSevenDays() {
+        var recent = create("p1", "10");
+        var old = create("p1", "20");
+        useCase.payInvoice(recent.getId());
+        useCase.payInvoice(old.getId());
+        repo.findById(old.getId()).get().setPaidAt(LocalDateTime.now().minusDays(8));
+        assertEquals(List.of(recent.getId()), useCase.getRecentPayments().stream().map(Invoice::getId).toList());
+        assertEquals(2, useCase.getPaidInvoices().size());
+    }
+
     private static class InMemoryRepository implements InvoiceRepository {
         private final Map<String, Invoice> store = new LinkedHashMap<>();
 
         @Override public Invoice save(Invoice invoice) { store.put(invoice.getId(), invoice); return invoice; }
         @Override public Optional<Invoice> findById(String id) { return Optional.ofNullable(store.get(id)); }
-        @Override public List<Invoice> findAll() { return List.copyOf(store.values()); }
+        private java.util.stream.Stream<Invoice> all() { return store.values().stream(); }
+        @Override public List<Invoice> findByPatientId(String p) { return all().filter(i -> i.getPatientId().equals(p)).toList(); }
+        @Override public List<Invoice> findByAppointmentId(String a) { return all().filter(i -> i.getAppointmentId().equals(a)).toList(); }
+        @Override public List<Invoice> findByStatus(InvoiceStatus s) { return all().filter(i -> i.getStatus() == s).toList(); }
+        @Override public List<Invoice> findByPatientIdAndStatus(String p, InvoiceStatus s) {
+            return all().filter(i -> i.getPatientId().equals(p) && i.getStatus() == s).toList();
+        }
+        @Override public List<Invoice> findByStatusAndPaidAtBetween(InvoiceStatus s, LocalDateTime from, LocalDateTime to) {
+            return all().filter(i -> i.getStatus() == s && i.getPaidAt() != null
+                    && !i.getPaidAt().isBefore(from) && i.getPaidAt().isBefore(to)).toList();
+        }
         @Override public void deleteById(String id) { store.remove(id); }
     }
 }

@@ -8,10 +8,10 @@ import com.hospital.scheduling.core.domain.exception.SlotUnavailableException;
 import com.hospital.scheduling.core.domain.repository.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class SchedulingUseCase {
@@ -35,8 +35,7 @@ public class SchedulingUseCase {
 
     /** True when the doctor has no non-cancelled appointment overlapping [start, end), ignoring {@code excludeId}. */
     private boolean isFree(String doctorId, LocalDateTime start, LocalDateTime end, String excludeId) {
-        return repository.findAll().stream()
-                .filter(a -> a.getDoctorId().equals(doctorId))
+        return repository.findByDoctorId(doctorId).stream()
                 .filter(SchedulingUseCase::isActive)
                 .filter(a -> excludeId == null || !excludeId.equals(a.getId()))
                 .noneMatch(a -> a.getStartTime().isBefore(end) && start.isBefore(endOf(a.getStartTime(), a.getEndTime())));
@@ -110,16 +109,12 @@ public class SchedulingUseCase {
 
     // Use Case 35: Find by Patient
     public List<Appointment> getPatientAppointments(String patientId) {
-        return repository.findAll().stream()
-                .filter(a -> a.getPatientId().equals(patientId))
-                .collect(Collectors.toList());
+        return repository.findByPatientId(patientId);
     }
 
     // Use Case 36: Find by Doctor
     public List<Appointment> getDoctorAppointments(String doctorId) {
-        return repository.findAll().stream()
-                .filter(a -> a.getDoctorId().equals(doctorId))
-                .collect(Collectors.toList());
+        return repository.findByDoctorId(doctorId);
     }
 
     // Use Case 37: Check Availability (Mock)
@@ -129,11 +124,8 @@ public class SchedulingUseCase {
 
     // Use Case 38: Get Today's Appointments
     public List<Appointment> getTodaysAppointments() {
-        var start = LocalDateTime.now().withHour(0).withMinute(0);
-        var end = LocalDateTime.now().withHour(23).withMinute(59);
-        return repository.findAll().stream()
-                .filter(a -> a.getStartTime().isAfter(start) && a.getStartTime().isBefore(end))
-                .collect(Collectors.toList());
+        var start = LocalDate.now().atStartOfDay();
+        return repository.findByStartTimeBetween(start, start.plusDays(1));
     }
 
     // Use Case 39: Mark as No-Show
@@ -146,9 +138,7 @@ public class SchedulingUseCase {
 
     // Use Case 40: List Upcoming for Doctor
     public List<Appointment> getUpcomingForDoctor(String doctorId) {
-        return getDoctorAppointments(doctorId).stream()
-                .filter(a -> a.getStartTime().isAfter(LocalDateTime.now()))
-                .collect(Collectors.toList());
+        return repository.findByDoctorIdAndStartTimeAfter(doctorId, LocalDateTime.now());
     }
 
     // Use Case 41: Get Appointment Status
@@ -158,9 +148,7 @@ public class SchedulingUseCase {
 
     // Use Case 42: List Cancelled
     public List<Appointment> getCancelledAppointments() {
-        return repository.findAll().stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.CANCELLED)
-                .collect(Collectors.toList());
+        return repository.findByStatus(AppointmentStatus.CANCELLED);
     }
 
     // Use Case 43: Get Appointment by ID

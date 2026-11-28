@@ -111,12 +111,67 @@ class SchedulingUseCaseTest {
         assertFalse(useCase.getCancelledAppointments().iterator().hasNext());
     }
 
+    @Test
+    void listsByPatientAndDoctor() {
+        book("d1", T9, 30);
+        book("d2", T9, 30);
+        useCase.book(Appointment.builder().patientId("p2").doctorId("d1")
+                .startTime(T9.plusHours(2)).endTime(T9.plusHours(3)).build());
+        assertEquals(2, useCase.getPatientAppointments("p1").size());
+        assertEquals(1, useCase.getPatientAppointments("p2").size());
+        assertEquals(2, useCase.getDoctorAppointments("d1").size());
+        assertTrue(useCase.getDoctorAppointments("nobody").isEmpty());
+        assertEquals("Schedule for d1: 2 appointments", useCase.generateSchedule("d1", T9));
+    }
+
+    @Test
+    void availabilityUsesDefaultSlotAndIgnoresCancelled() {
+        var a = book("d1", T9, 60);
+        assertFalse(useCase.isAvailable("d1", T9.plusMinutes(10)));
+        assertTrue(useCase.isAvailable("d1", T9.plusMinutes(60)));
+        assertTrue(useCase.isAvailable("d2", T9));
+        useCase.cancel(a.getId());
+        assertTrue(useCase.isAvailable("d1", T9));
+        assertEquals(1, useCase.getCancelledAppointments().size());
+    }
+
+    @Test
+    void upcomingOnlyIncludesFutureAppointmentsOfThatDoctor() {
+        var past = LocalDateTime.now().minusDays(3).withNano(0);
+        var future = LocalDateTime.now().plusDays(3).withNano(0);
+        book("d1", past, 30);
+        var upcoming = book("d1", future, 30);
+        book("d2", future, 30);
+        assertEquals(List.of(upcoming.getId()),
+                useCase.getUpcomingForDoctor("d1").stream().map(Appointment::getId).toList());
+    }
+
+    @Test
+    void todaysAppointmentsAreCountedFromMidnightToMidnight() {
+        var today = java.time.LocalDate.now();
+        book("d1", today.atStartOfDay(), 30); // midnight start must count
+        book("d2", today.atTime(23, 59, 30), 1);
+        book("d3", today.plusDays(1).atStartOfDay(), 30);
+        book("d1", today.minusDays(1).atTime(23, 0), 30);
+        assertEquals(2, useCase.getTodaysAppointments().size());
+        assertEquals(2, useCase.countDaily());
+    }
+
     private static class InMemoryRepository implements AppointmentRepository {
         private final Map<String, Appointment> store = new LinkedHashMap<>();
 
         @Override public Appointment save(Appointment a) { store.put(a.getId(), a); return a; }
         @Override public Optional<Appointment> findById(String id) { return Optional.ofNullable(store.get(id)); }
-        @Override public List<Appointment> findAll() { return List.copyOf(store.values()); }
+        private java.util.stream.Stream<Appointment> all() { return store.values().stream(); }
+        @Override public List<Appointment> findByDoctorId(String d) { return all().filter(a -> a.getDoctorId().equals(d)).toList(); }
+        @Override public List<Appointment> findByPatientId(String p) { return all().filter(a -> a.getPatientId().equals(p)).toList(); }
+        @Override public List<Appointment> findByStatus(AppointmentStatus s) { return all().filter(a -> a.getStatus() == s).toList(); }
+        @Override public List<Appointment> findByStartTimeBetween(LocalDateTime from, LocalDateTime to) {
+            return all().filter(a -> !a.getStartTime().isBefore(from) && a.getStartTime().isBefore(to)).toList();
+        }
+        @Override public List<Appointment> findByDoctorIdAndStartTimeAfter(String d, LocalDateTime t) {
+            return all().filter(a -> a.getDoctorId().equals(d) && a.getStartTime().isAfter(t)).toList();
+        }
         @Override public void deleteById(String id) { store.remove(id); }
     }
 }

@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -92,5 +93,67 @@ class PatientRepositoryImplTest {
         jpaRepository.flush();
 
         assertEquals(stamp, repository.findById(saved.getId()).orElseThrow().getUpdatedAt());
+    }
+
+    private Patient registerNamed(String first, String last, String email) {
+        return useCase().registerPatient(Patient.builder()
+                .firstName(first).lastName(last).email(email)
+                .dateOfBirth(LocalDate.of(1990, 1, 1)).build());
+    }
+
+    @Test
+    void roundTripPreservesBasicFields() {
+        Patient saved = register();
+        jpaRepository.flush();
+
+        Patient loaded = repository.findByEmail("john.doe@example.com").orElseThrow();
+        assertEquals(saved.getId(), loaded.getId());
+        assertEquals("John", loaded.getFirstName());
+        assertEquals("Doe", loaded.getLastName());
+        assertEquals(LocalDate.of(1990, 1, 1), loaded.getDateOfBirth());
+        assertNotNull(loaded.getCreatedAt());
+        assertTrue(repository.findByEmail("nobody@example.com").isEmpty());
+    }
+
+    @Test
+    void findByArchivedSeparatesActiveFromArchived() {
+        Patient a = registerNamed("Ann", "A", "a@example.com");
+        registerNamed("Bob", "B", "b@example.com");
+        useCase().archivePatient(a.getId());
+        jpaRepository.flush();
+
+        assertEquals(1, repository.findByArchived(true).size());
+        assertEquals("Bob", repository.findByArchived(false).get(0).getFirstName());
+    }
+
+    @Test
+    void findByArchivedPaginatesInStableOrder() {
+        for (int i = 0; i < 5; i++) {
+            Patient p = registerNamed("P" + i, "X", "p" + i + "@example.com");
+            p.setCreatedAt(LocalDateTime.of(2026, 1, 1, 0, 0).plusMinutes(i));
+            repository.save(p);
+        }
+        jpaRepository.flush();
+
+        var first = repository.findByArchived(false, 0, 2);
+        var second = repository.findByArchived(false, 1, 2);
+        var last = repository.findByArchived(false, 2, 2);
+        assertEquals(List.of("P0", "P1"), first.stream().map(Patient::getFirstName).toList());
+        assertEquals(List.of("P2", "P3"), second.stream().map(Patient::getFirstName).toList());
+        assertEquals(List.of("P4"), last.stream().map(Patient::getFirstName).toList());
+        assertTrue(repository.findByArchived(false, 3, 2).isEmpty());
+    }
+
+    @Test
+    void searchByNameMatchesFirstOrLastNameIgnoringCase() {
+        registerNamed("Alice", "Smith", "alice@example.com");
+        registerNamed("Bob", "Alison", "bob@example.com");
+        registerNamed("Carol", "Jones", "carol@example.com");
+        jpaRepository.flush();
+
+        assertEquals(2, repository.searchByName("ALI").size());
+        assertEquals(1, repository.searchByName("jones").size());
+        assertTrue(repository.searchByName("zzz").isEmpty());
+        assertTrue(repository.searchByName("%").isEmpty()); // wildcard is escaped, not a match-all
     }
 }

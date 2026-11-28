@@ -4,6 +4,8 @@ import com.hospital.patient.core.domain.entity.Patient;
 import com.hospital.patient.core.domain.repository.PatientRepository;
 import com.hospital.patient.infrastructure.persistence.mapper.PatientPersistenceMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -35,8 +37,23 @@ public class PatientRepositoryImpl implements PatientRepository {
     }
 
     @Override
-    public List<Patient> findAll() {
-        return jpaRepository.findAll().stream()
+    public List<Patient> findByArchived(boolean archived) {
+        return jpaRepository.findByArchivedOrderByCreatedAtAscIdAsc(archived).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Patient> findByArchived(boolean archived, int page, int size) {
+        var pageable = PageRequest.of(page, size, Sort.by("createdAt", "id"));
+        return jpaRepository.findByArchived(archived, pageable).stream()
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Patient> searchByName(String query) {
+        return jpaRepository.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(query, query).stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toList());
     }

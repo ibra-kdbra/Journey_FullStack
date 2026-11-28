@@ -25,26 +25,19 @@ describe("Create a car", () => {
         expect(car).toHaveProperty("id");
     });
     it("Should not be able to create a duplicate license plate car", async () => {
-        expect(async () => {
-            await createCarUseCase.execute({
-                name: "nameCar",
-                description: "descriptionCar",
-                daily_Rate: 100,
-                license_plate: "ABC-12345",
-                fine_amount: 60,
-                brand: "brandCar",
-                categoryId: "categoryId",
-            });
-            await createCarUseCase.execute({
-                name: "nameCar2",
-                description: "descriptionCar2",
-                daily_Rate: 100,
-                license_plate: "ABC-12345",
-                fine_amount: 60,
-                brand: "brandCar",
-                categoryId: "categoryId",
-            });
-        }).rejects.toBeInstanceOf(AppError);
+        const car = {
+            name: "nameCar",
+            description: "descriptionCar",
+            daily_Rate: 100,
+            license_plate: "ABC-12345",
+            fine_amount: 60,
+            brand: "brandCar",
+            categoryId: "categoryId",
+        };
+        await createCarUseCase.execute(car);
+        await expect(
+            createCarUseCase.execute({ ...car, name: "nameCar2", description: "descriptionCar2" }),
+        ).rejects.toBeInstanceOf(AppError);
     });
     it("Should be able to create a car with avaliable true by default", async () => {
         const car = await createCarUseCase.execute({

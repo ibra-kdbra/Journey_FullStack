@@ -29,26 +29,26 @@ describe("Authenticate User", () => {
         expect(result).toHaveProperty("token");
     });
     it("Should not be able to authenticate a non exist user", async () => {
-        expect(async () => {
-            await authenticateUserUseCase.execute({
+        await expect(
+            authenticateUserUseCase.execute({
                 email: "false@email.com",
                 password: "falsePassword",
-            });
-        }).rejects.toBeInstanceOf(AppError);
+            }),
+        ).rejects.toBeInstanceOf(AppError);
     });
     it("Should not validate a user with the wrong password", async () => {
-        expect(async () => {
-            const user: ICreateUserDTO = {
-                name: "UserTest",
-                password: "12345",
-                email: "user@test.com",
-                driver_license: "0123456",
-            };
-            await createUserUseCase.execute(user);
-            await authenticateUserUseCase.execute({
+        const user: ICreateUserDTO = {
+            name: "UserTest",
+            password: "12345",
+            email: "user@test.com",
+            driver_license: "0123456",
+        };
+        await createUserUseCase.execute(user);
+        await expect(
+            authenticateUserUseCase.execute({
                 email: user.email,
                 password: "WrongPassword",
-            });
-        }).rejects.toBeInstanceOf(AppError);
+            }),
+        ).rejects.toBeInstanceOf(AppError);
     });
 });

@@ -22,6 +22,12 @@ export class UserRepository implements IUserRepository {
     return user ? user.get({ plain: true }) : null;
   }
 
+  async findCredentialsByEmail(email: string): Promise<{ id: number; password: string } | null> {
+    // The default scope hides the hash; login is the one place that needs it.
+    const user = await User.unscoped().findOne({ where: { email } });
+    return user ? { id: user.id, password: user.password } : null;
+  }
+
   async findAll(): Promise<UserAttributes[]> {
     const users = await User.findAll();
     return users.map(user => user.get({ plain: true }));

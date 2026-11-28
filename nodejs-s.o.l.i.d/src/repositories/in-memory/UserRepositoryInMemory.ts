@@ -26,6 +26,11 @@ export class UserRepositoryInMemory implements IUserRepository {
     return this.users.find(user => user.email === email) || null;
   }
 
+  async findCredentialsByEmail(email: string): Promise<{ id: number; password: string } | null> {
+    const user = this.users.find(u => u.email === email);
+    return user && user.id !== undefined ? { id: user.id, password: user.password } : null;
+  }
+
   async findAll(): Promise<UserAttributes[]> {
     return [...this.users];
   }

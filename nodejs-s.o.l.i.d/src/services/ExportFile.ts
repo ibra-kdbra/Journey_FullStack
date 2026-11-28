@@ -1,7 +1,7 @@
 import FileExporter from "../interfaces/FileExporter"
-import { User } from "../models/User";
+import UserAttributes from "../interfaces/types/UserAttributes";
 
-async function exportData(exportType: FileExporter, data: Array<User>): Promise<string> {
+async function exportData(exportType: FileExporter, data: Array<Pick<UserAttributes, "name" | "email">>): Promise<string> {
     return exportType.exportFile(data);
 }
 

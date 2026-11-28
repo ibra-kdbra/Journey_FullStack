@@ -1,12 +1,12 @@
 import FileExporter from "../../interfaces/FileExporter";
 import { Workbook } from 'exceljs';
-import { User } from "../../models/User";
+import UserAttributes from "../../interfaces/types/UserAttributes";
 import { newExportPath } from "../../helpers/exportPath";
 
 export default class ExcelExporter implements FileExporter {
     readonly extension = 'xlsx';
 
-    async exportFile(data: User[]) {
+    async exportFile(data: Pick<UserAttributes, "name" | "email">[]) {
         const workbook = new Workbook();
 
         // Create a worksheet

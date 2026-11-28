@@ -238,7 +238,7 @@
         "lint": true,
         "test": true
       },
-      "notes": "Express 5 + TypeORM + tsyringe. typescript held at ^6: ts-node needs the programmatic compiler API removed in TS 7, so the dev server and jest both die on import (issue #1296). lint runs eslint 10 against a flat config. build is `tsc` to dist/. test is a real suite: 6 unit specs against in-memory repositories plus one integration spec that runs the migrations and reads back through CategoryRepository, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. The DataSource reads DATABASE_URL when set, which is what that step exports. 36 tests, verified against a live PostgreSQL 16 from an empty database.",
+      "notes": "Express 5 + TypeORM + tsyringe. typescript held at ^6: ts-node needs the programmatic compiler API removed in TS 7, so the dev server and jest both die on import (issue #1296). lint runs eslint 10 against a flat config. build is `tsc` to dist/. test is a real suite: unit specs against in-memory repositories (every rejection assertion awaited, no bail) plus supertest and middleware specs and integration specs that runs the migrations and reads back through CategoryRepository, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. The DataSource reads DATABASE_URL when set, which is what that step exports. 57 tests in 19 suites, verified against a live PostgreSQL 16 from an empty database.",
       "postgres": "api_solid_test"
     },
     {

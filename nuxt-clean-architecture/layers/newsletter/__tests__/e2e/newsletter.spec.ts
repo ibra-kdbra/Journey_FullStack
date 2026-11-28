@@ -19,6 +19,3 @@ test('newsletter page displays correctly', async ({ page, goto }) => {
   await submitButton.click()
   await expect(page).toHaveURL('/newsletter/success')
 })
-
-//   const messageText = page.getByTestId('newsletter-message')
-//   await expect(messageText).toContainText('thank you', { ignoreCase: true })

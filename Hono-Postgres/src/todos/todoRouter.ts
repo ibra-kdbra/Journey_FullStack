@@ -14,12 +14,7 @@ export const todoRouter = new Hono({
   .post(TodosRoutes.CREATE, (c) => c.get("todoController").createTodo(c))
 
   /// Get todo by id
-  .get(TodosRoutes.GET_BY_ID, async (c) => {
-    const { id } = c.req.param();
-    return c.text(`Got todo, ${id}`);
-  })
+  .get(TodosRoutes.GET_BY_ID, (c) => c.get("todoController").getTodoById(c))
 
   /// Get todos
-  .get(TodosRoutes.GET_ALL, async (c) => {
-    return c.text(`Got todos`);
-  });
+  .get(TodosRoutes.GET_ALL, (c) => c.get("todoController").getTodos(c));

@@ -7,6 +7,7 @@ import { todos } from "@/schemas";
 import { todoRouter } from "./todoRouter";
 import { ApplicationRoutes } from "@/constants/routes";
 import { database, postgresClient } from "@/config/database";
+import { assertTestDatabase } from "@/test/assertTestDatabase";
 
 /// Route - /todos
 const app = testClient(todoRouter);
@@ -14,6 +15,7 @@ const app = testClient(todoRouter);
 describe(ApplicationRoutes.TODOS, () => {
   /// Database connection
   beforeAll(async () => {
+    assertTestDatabase();
     execSync("NODE_ENV=test bun run db:migrate");
   });
   beforeEach(async () => {
@@ -81,7 +83,7 @@ describe(ApplicationRoutes.TODOS, () => {
         const response = await app.index.$post({ json: json as never });
         expect(response.status).toBe(StatusCodes.BAD_REQUEST);
         const body = (await response.json()) as unknown as Record<
-          string,
+          "success" | "code",
           unknown
         >;
         expect(body.success).toBe(false);
@@ -97,8 +99,74 @@ describe(ApplicationRoutes.TODOS, () => {
         body: "{not json",
       });
       expect(response.status).toBe(StatusCodes.BAD_REQUEST);
-      const body = (await response.json()) as Record<string, unknown>;
+      const body = (await response.json()) as Record<"success" | "code", unknown>;
       expect(body.code).toBe("VALIDATION_ERROR");
+    });
+  });
+
+  describe("[GET] /todos", () => {
+    it("Should return an empty list when there are no todos.", async () => {
+      const response = await app.index.$get();
+      expect(response.status).toBe(StatusCodes.OK);
+      expect(await response.json()).toEqual({ success: true, data: [] });
+    });
+
+    it("Should return stored todos as JSON.", async () => {
+      await database.insert(todos).values([
+        { description: "first" },
+        { description: "second", isCompleted: true },
+      ]);
+      const response = await app.index.$get();
+      expect(response.headers.get("content-type")).toContain("json");
+      const body = (await response.json()) as unknown as {
+        data: { description: string; isCompleted: boolean }[];
+      };
+      expect(body.data.map((t) => t.description)).toEqual(["first", "second"]);
+      expect(body.data[1].isCompleted).toBe(true);
+    });
+  });
+
+  describe("[GET] /todos/:id", () => {
+    it("Should return the todo when it exists.", async () => {
+      const [{ id }] = await database
+        .insert(todos)
+        .values({ description: "find me" })
+        .returning({ id: todos.id });
+      const response = await todoRouter.request(`/${id}`);
+      expect(response.status).toBe(StatusCodes.OK);
+      const body = (await response.json()) as {
+        success: boolean;
+        data: { id: number; description: string };
+      };
+      expect(body.success).toBe(true);
+      expect(body.data).toMatchObject({ id, description: "find me" });
+    });
+
+    it("Should return 404 when the todo does not exist.", async () => {
+      const response = await todoRouter.request("/999999");
+      expect(response.status).toBe(StatusCodes.NOT_FOUND);
+      expect(((await response.json()) as { code: string }).code).toBe(
+        "NOT_FOUND",
+      );
+    });
+
+    it("Should return 400 for a non-numeric or out-of-range id.", async () => {
+      for (const id of ["abc", "-1", "1.5", "99999999999999999999"]) {
+        const response = await todoRouter.request(`/${id}`);
+        expect(response.status).toBe(StatusCodes.BAD_REQUEST);
+      }
+    });
+  });
+
+  describe("assertTestDatabase", () => {
+    it("Should accept *_test and reject other databases.", () => {
+      expect(() =>
+        assertTestDatabase("postgresql://u:p@localhost:5432/hono_test"),
+      ).not.toThrow();
+      expect(() =>
+        assertTestDatabase("postgresql://u:p@localhost:5432/postgres"),
+      ).toThrow(/_test/);
+      expect(() => assertTestDatabase("")).toThrow();
     });
   });
 

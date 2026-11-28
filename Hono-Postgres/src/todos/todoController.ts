@@ -54,4 +54,39 @@ export class TodoController {
       StatusCodes.CREATED,
     );
   }
+
+  async getTodos(c: Context<{ Variables: Variables }>) {
+    const data = await this.todoService.findAll();
+    return c.json<SuccessResponse<typeof data>>(
+      { success: true, data },
+      StatusCodes.OK,
+    );
+  }
+
+  async getTodoById(c: Context<{ Variables: Variables }>) {
+    const raw = c.req.param("id") ?? "";
+    const id = Number(raw);
+    if (!/^\d+$/.test(raw) || !Number.isSafeInteger(id) || id > 2147483647) {
+      return c.json<ErrorResponse>(
+        {
+          success: false,
+          error: "Invalid todo id",
+          details: "'id' must be a positive integer",
+          code: "VALIDATION_ERROR",
+        },
+        StatusCodes.BAD_REQUEST,
+      );
+    }
+    const todo = await this.todoService.findById(id);
+    if (!todo) {
+      return c.json<ErrorResponse>(
+        { success: false, error: "Todo not found", code: "NOT_FOUND" },
+        StatusCodes.NOT_FOUND,
+      );
+    }
+    return c.json<SuccessResponse<typeof todo>>(
+      { success: true, data: todo },
+      StatusCodes.OK,
+    );
+  }
 }

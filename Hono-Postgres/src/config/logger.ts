@@ -5,7 +5,7 @@ import { Environments } from "./environments";
 export const Logger = winston.createLogger({
   level: "info",
   defaultMeta: {
-    application: "Express template",
+    application: "hono-postgres",
   },
   format: winston.format.combine(
     winston.format.timestamp(),

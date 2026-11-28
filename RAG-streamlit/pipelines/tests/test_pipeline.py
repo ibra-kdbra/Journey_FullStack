@@ -1,9 +1,13 @@
+import copy
+import re
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest  # type: ignore
 import yaml
+from pymilvus import DataType
 
 from pipeline import (
     Config,
@@ -15,7 +19,10 @@ from pipeline import (
     process_documents,
 )
 
-# Test data
+PIPELINES_DIR = Path(__file__).resolve().parent.parent
+
+# Test data. markdown_folder is a placeholder: Config validates that the folder
+# exists, so tests build their config with a real tmp_path via make_config_dict().
 SAMPLE_CONFIG = {
     'embedding_model': 'all-MiniLM-L6-v2',
     'keyword_model': 'all-MiniLM-L6-v2',
@@ -70,10 +77,31 @@ SAMPLE_CONFIG = {
     }
 }
 
+def make_config_dict(markdown_folder, **overrides):
+    """SAMPLE_CONFIG pointing at a real folder, so no test depends on the cwd."""
+    cfg = copy.deepcopy(SAMPLE_CONFIG)
+    cfg['markdown_folder'] = str(markdown_folder)
+    cfg.update(overrides)
+    return cfg
+
+
 @pytest.fixture
-def config():
+def docs_dir(tmp_path):
+    """An empty documents folder private to the test."""
+    folder = tmp_path / "docs"
+    folder.mkdir()
+    return folder
+
+
+@pytest.fixture
+def config_dict(docs_dir):
+    return make_config_dict(docs_dir)
+
+
+@pytest.fixture
+def config(config_dict):
     """Create a test configuration."""
-    return Config.from_dict(SAMPLE_CONFIG)
+    return Config.from_dict(config_dict)
 
 @pytest.fixture
 def mock_milvus():
@@ -92,8 +120,10 @@ def mock_models():
          patch('pipeline.KeyBERT') as mock_kb:
         # Create a mock for the SentenceTransformer instance
         mock_st_instance = MagicMock()
-        # Configure encode to return a numpy array with shape (2, 384) for two chunks
-        mock_st_instance.encode.return_value = np.array([[0.1] * 384, [0.2] * 384])
+        # One distinct 384-d vector per input chunk: [0.1]*384, [0.2]*384, ...
+        mock_st_instance.encode.side_effect = lambda chunks: np.array(
+            [[0.1 * (i + 1)] * 384 for i in range(len(chunks))]
+        )
         mock_st.return_value = mock_st_instance
         
         # Create a mock for the KeyBERT instance
@@ -103,24 +133,29 @@ def mock_models():
         
         yield mock_st, mock_kb
 
-def test_config_validation():
+def test_config_validation(config_dict):
     """Test configuration validation."""
     # Test missing required field
-    invalid_config = SAMPLE_CONFIG.copy()
+    invalid_config = config_dict.copy()
     del invalid_config['embedding_model']
     with pytest.raises(ConfigError, match="Missing required field"):
         Config.from_dict(invalid_config)
 
     # Test invalid chunk size
-    invalid_config = SAMPLE_CONFIG.copy()
+    invalid_config = config_dict.copy()
     invalid_config['chunk_size'] = -1
     with pytest.raises(ConfigError, match="chunk_size must be a positive integer"):
         Config.from_dict(invalid_config)
 
     # Test invalid chunk overlap
-    invalid_config = SAMPLE_CONFIG.copy()
+    invalid_config = config_dict.copy()
     invalid_config['chunk_overlap'] = -1
     with pytest.raises(ConfigError, match="chunk_overlap must be a non-negative integer"):
+        Config.from_dict(invalid_config)
+
+    # Test a markdown folder that does not exist
+    invalid_config = {**config_dict, 'markdown_folder': str(Path(config_dict['markdown_folder']) / "missing")}
+    with pytest.raises(ConfigError, match="markdown_folder does not exist"):
         Config.from_dict(invalid_config)
 
 def test_milvus_connector_initialization(config, mock_milvus, mock_models):
@@ -135,10 +170,29 @@ def test_milvus_connector_collection_creation(config, mock_milvus, mock_models):
     """Test collection creation in MilvusConnector."""
     connector = MilvusConnector(config)
     connector.ensure_collection_exists()
-    mock_milvus[1].assert_called_once_with(
-        name=config.collection_name,
-        schema=connector._create_collection_schema()
+    mock_milvus[1].assert_called_once()
+    kwargs = mock_milvus[1].call_args.kwargs
+    assert kwargs["name"] == "test_collection"
+    fields = {f.name: f for f in kwargs["schema"].fields}
+    assert list(fields) == ["id", "embedding", "content", "metadata", "keywords", "created_at"]
+    assert fields["id"].is_primary and fields["id"].auto_id
+    assert fields["embedding"].dtype == DataType.FLOAT_VECTOR
+    assert fields["embedding"].params["dim"] == 384
+    assert fields["content"].dtype == DataType.VARCHAR
+    assert fields["keywords"].dtype == DataType.ARRAY
+    assert fields["keywords"].element_type == DataType.VARCHAR
+
+    # The embedding field is indexed with the documented index parameters.
+    collection = mock_milvus[1].return_value
+    collection.create_index.assert_called_once_with(
+        field_name="embedding",
+        index_params={
+            "index_type": "IVF_FLAT",
+            "metric_type": "COSINE",
+            "params": {"nlist": 128},
+        },
     )
+    mock_milvus[2].drop_collection.assert_not_called()
 
 def test_milvus_connector_data_insertion(config, mock_milvus, mock_models):
     """Test data insertion in MilvusConnector."""
@@ -157,9 +211,8 @@ def test_milvus_connector_data_insertion(config, mock_milvus, mock_models):
     collection.insert.assert_called_once()
     collection.flush.assert_called_once()
 
-def test_markdown_processor():
+def test_markdown_processor(tmp_path):
     """Test MarkdownProcessor functionality."""
-    # Create test markdown file
     test_content = """---
 title: Test Document
 author: Test Author
@@ -168,67 +221,186 @@ author: Test Author
 # Test Content
 This is a test document.
 """
-    test_file = Path("test_docs/test.md")
-    test_file.parent.mkdir(exist_ok=True)
+    test_file = tmp_path / "test.md"
     test_file.write_text(test_content)
 
-    try:
-        # Test parsing
-        metadata, content = MarkdownProcessor.parse_markdown(str(test_file))
-        assert metadata['title'] == 'Test Document'
-        assert metadata['author'] == 'Test Author'
-        assert '<h1>Test Content</h1>' in content
+    metadata, content = MarkdownProcessor.parse_markdown(str(test_file))
+    assert metadata['title'] == 'Test Document'
+    assert metadata['author'] == 'Test Author'
+    assert '<h1>Test Content</h1>' in content
 
-        # Test chunking
-        chunks = MarkdownProcessor.chunk_text(content, chunk_size=100, overlap=20)
-        assert len(chunks) > 0
-        assert all(len(chunk) <= 100 for chunk in chunks)
-    finally:
-        # Cleanup
-        test_file.unlink()
-        test_file.parent.rmdir()
+    chunks = MarkdownProcessor.chunk_text(content, chunk_size=100, overlap=20)
+    assert len(chunks) > 0
+    assert all(len(chunk) <= 100 for chunk in chunks)
 
-def test_load_config(tmp_path):
+def test_load_config(tmp_path, config_dict):
     """Test configuration loading."""
-    # Create test config file
     config_file = tmp_path / "test_config.yaml"
-    config_file.write_text(yaml.dump(SAMPLE_CONFIG))
+    config_file.write_text(yaml.dump(config_dict))
 
-    # Test loading
     config = load_config(str(config_file))
-    assert config.embedding_model == SAMPLE_CONFIG['embedding_model']
-    assert config.chunk_size == SAMPLE_CONFIG['chunk_size']
+    assert config.embedding_model == config_dict['embedding_model']
+    assert config.chunk_size == config_dict['chunk_size']
+    assert config.markdown_folder == config_dict['markdown_folder']
+    assert config.milvus_port == "19530"
+    assert config.collection_name == "test_collection"
 
-def test_process_documents(config, mock_milvus, mock_models, tmp_path):
-    """Test document processing pipeline."""
-    # Create test markdown files
-    docs_dir = tmp_path / "test_docs"
-    docs_dir.mkdir()
-    
+
+def test_load_config_reports_missing_file(tmp_path):
+    with pytest.raises(ConfigError, match="Failed to load config file"):
+        load_config(str(tmp_path / "nope.yaml"))
+
+
+def _readme_config_yaml() -> str:
+    """The first ```yaml block under '## Configuration' in README.md."""
+    readme = (PIPELINES_DIR / "README.md").read_text(encoding="utf-8")
+    section = readme.split("## Configuration", 1)[1]
+    match = re.search(r"```yaml\n(.*?)```", section, re.DOTALL)
+    assert match, "README.md has no yaml block under '## Configuration'"
+    return match.group(1)
+
+
+def test_readme_example_config_loads_unchanged(tmp_path, monkeypatch, mock_milvus, mock_models):
+    """The documented config must be accepted by the pipeline's own parser.
+
+    It used to say data_type "String"/"Array", which getattr(DataType, ...)
+    rejects. The README tells the reader to run from pipelines/, so the test
+    does the same: markdown_folder "../docs" is relative to the cwd.
+    """
+    config_file = tmp_path / "readme_config.yaml"
+    config_file.write_text(_readme_config_yaml())
+    monkeypatch.chdir(PIPELINES_DIR)
+
+    cfg = load_config(str(config_file))
+
+    # Every field builds a real Milvus FieldSchema, which is where "String" failed.
+    schema = MilvusConnector(cfg)._create_collection_schema()
+    assert [f.name for f in schema.fields] == [
+        "id", "embedding", "content", "metadata", "keywords", "created_at"
+    ]
+    assert cfg.metric_type == "COSINE"
+
+
+def test_readme_example_matches_shipped_config_yaml():
+    assert yaml.safe_load(_readme_config_yaml()) == yaml.safe_load(
+        (PIPELINES_DIR / "config.yaml").read_text(encoding="utf-8")
+    )
+
+
+def test_shipped_config_yaml_loads_from_pipelines_dir(monkeypatch, mock_milvus, mock_models):
+    monkeypatch.chdir(PIPELINES_DIR)
+    cfg = load_config()
+    MilvusConnector(cfg)._create_collection_schema()
+    assert Path(cfg.markdown_folder).is_dir()
+
+
+def test_readme_config_with_old_type_names_is_rejected(config_dict, mock_milvus, mock_models):
+    """Documents why the README must use upper-case DataType names."""
+    bad = copy.deepcopy(config_dict)
+    bad['collection']['schema']['fields'][2]['data_type'] = 'String'
+    connector = MilvusConnector(Config.from_dict(bad))
+    with pytest.raises(ConfigError, match="Invalid field schema"):
+        connector._create_collection_schema()
+
+def _inserted_entities(mock_milvus):
+    """All entities passed to collection.insert, in call order."""
+    collection = mock_milvus[1].return_value
+    return [e for call in collection.insert.call_args_list for e in call.args[0]]
+
+
+def test_process_documents(config, mock_milvus, mock_models, docs_dir):
+    """Test document processing pipeline and what actually gets inserted."""
     test_files = [
         ("doc1.md", "Test document 1"),
         ("doc2.md", "Test document 2")
     ]
-    
     for filename, content in test_files:
-        file_path = docs_dir / filename
-        file_path.write_text(f"---\ntitle: {filename}\n---\n\n{content}")
+        (docs_dir / filename).write_text(f"---\ntitle: {filename}\n---\n\n{content}")
 
-    # Update config with test directory
-    config.markdown_folder = str(docs_dir)
-    
-    # Create connector and process documents
     connector = MilvusConnector(config)
     process_documents(config, connector)
-    
-    # Verify collection operations
+
     collection = mock_milvus[1].return_value
     # Each document is processed and inserted separately
     assert collection.insert.call_count == len(test_files)
-    # Flush is called after each document insertion
     assert collection.flush.call_count == len(test_files)
 
-def test_error_handling():
+    entities = sorted(_inserted_entities(mock_milvus), key=lambda e: e["content"])
+    assert [e["content"] for e in entities] == ["Test document 1", "Test document 2"]
+    for entity, (filename, _) in zip(entities, test_files):
+        # exactly the non-auto fields of the schema
+        assert set(entity) == {"embedding", "content", "metadata", "keywords", "created_at"}
+        assert entity["metadata"] == {"source": str(docs_dir / filename), "headers": {}}
+        assert len(entity["embedding"]) == 384
+        assert entity["keywords"] == ["test"]  # from the mocked KeyBERT
+        datetime.fromisoformat(entity["created_at"])
+    # front matter is metadata, not embedded text
+    assert not any("title:" in e["content"] for e in entities)
+
+
+def test_inserted_rows_pair_each_chunk_with_its_own_embedding_and_headers(
+    config, mock_milvus, mock_models, docs_dir
+):
+    (docs_dir / "guide.md").write_text("# Intro\n\nfirst body\n\n## Setup\n\nsecond body\n")
+
+    process_documents(config, MilvusConnector(config))
+
+    entities = _inserted_entities(mock_milvus)
+    assert [e["content"] for e in entities] == ["first body", "second body"]
+    assert [e["metadata"]["headers"] for e in entities] == [{"1": "Intro"}, {"1": "Intro", "2": "Setup"}]
+    # encode() was given both chunks at once; row i is the vector for chunk i
+    assert entities[0]["embedding"][0] == pytest.approx(0.1)
+    assert entities[1]["embedding"][0] == pytest.approx(0.2)
+    source = str(docs_dir / "guide.md")
+    assert all(e["metadata"]["source"] == source for e in entities)
+    mock_models[0].return_value.encode.assert_called_once_with(["first body", "second body"])
+
+
+def test_process_documents_finds_nested_markdown_only(config, mock_milvus, mock_models, docs_dir):
+    (docs_dir / "sub").mkdir()
+    (docs_dir / "sub" / "deep.md").write_text("deep text")
+    (docs_dir / "notes.txt").write_text("not markdown")
+
+    process_documents(config, MilvusConnector(config))
+
+    assert [e["content"] for e in _inserted_entities(mock_milvus)] == ["deep text"]
+
+
+def test_process_documents_with_no_markdown_inserts_nothing(config, mock_milvus, mock_models):
+    process_documents(config, MilvusConnector(config))
+    collection = mock_milvus[1].return_value
+    collection.insert.assert_not_called()
+    collection.flush.assert_not_called()
+
+
+def test_chunk_size_and_overlap_from_config_reach_inserted_rows(
+    config_dict, mock_milvus, mock_models, docs_dir
+):
+    (docs_dir / "long.md").write_text(" ".join(f"word{i:03d}" for i in range(120)) + "\n")
+    cfg = Config.from_dict({**config_dict, 'chunk_size': 100, 'chunk_overlap': 30})
+
+    process_documents(cfg, MilvusConnector(cfg))
+
+    contents = [e["content"] for e in _inserted_entities(mock_milvus)]
+    assert len(contents) > 3
+    assert all(len(c) <= 100 for c in contents)
+    for prev, nxt in zip(contents, contents[1:]):
+        assert 0 < _overlap(prev, nxt) <= 30
+    # nothing is lost: every word survives chunking
+    assert {f"word{i:03d}" for i in range(120)} <= set(" ".join(contents).split())
+
+
+def test_zero_overlap_produces_disjoint_chunks(tmp_path):
+    doc = tmp_path / "long.md"
+    doc.write_text(" ".join(f"word{i:03d}" for i in range(120)) + "\n")
+
+    chunks = MarkdownProcessor(chunk_size=100, chunk_overlap=0).process_markdown(str(doc))
+
+    assert len(chunks) > 3
+    for prev, nxt in zip(chunks, chunks[1:]):
+        assert _overlap(prev["content"], nxt["content"]) == 0
+
+def test_error_handling(config_dict):
     """Test error handling in various components."""
     # Test ConfigError
     with pytest.raises(ConfigError):
@@ -238,13 +410,15 @@ def test_error_handling():
     with patch('pipeline.connections') as mock_conn:
         mock_conn.connect.side_effect = Exception("Connection failed")
         with pytest.raises(ModelError):
-            MilvusConnector(Config.from_dict(SAMPLE_CONFIG))
+            MilvusConnector(Config.from_dict(config_dict))
 
     # Test ModelError
     with patch('pipeline.SentenceTransformer') as mock_st:
         mock_st.side_effect = Exception("Model loading failed")
         with pytest.raises(ModelError):
-            MilvusConnector(Config.from_dict(SAMPLE_CONFIG)) 
+            MilvusConnector(Config.from_dict(config_dict))
+
+
 def test_process_markdown_strips_front_matter(tmp_path):
     """Front matter is metadata, not prose, so it must not reach the embeddings.
 
@@ -327,10 +501,10 @@ def test_index_metric_matches_backend_search(config, mock_milvus, mock_models):
     assert kwargs["index_params"]["metric_type"] == "COSINE"
 
 
-def test_metric_type_is_configurable():
-    cfg = Config.from_dict({**SAMPLE_CONFIG, 'metric_type': 'IP'})
+def test_metric_type_is_configurable(config_dict):
+    cfg = Config.from_dict({**config_dict, 'metric_type': 'IP'})
     assert cfg.metric_type == 'IP'
-    assert Config.from_dict(SAMPLE_CONFIG).metric_type == 'COSINE'
+    assert Config.from_dict(config_dict).metric_type == 'COSINE'
 
 
 # --- idempotency, schema handling and failure reporting -----------------
@@ -358,6 +532,20 @@ def test_schema_match_ignores_description_and_order(config, mock_milvus, mock_mo
     mock_utility.drop_collection.assert_not_called()
 
 
+def test_existing_matching_collection_is_left_alone(config, mock_milvus, mock_models):
+    connector = MilvusConnector(config)
+    mock_collection, mock_utility = _existing_collection(
+        mock_milvus, connector._create_collection_schema()
+    )
+
+    connector.ensure_collection_exists()
+
+    # Opened by name only (no schema => not created), not dropped, not re-indexed.
+    mock_collection.assert_called_once_with(name=config.collection_name)
+    mock_utility.drop_collection.assert_not_called()
+    mock_collection.return_value.create_index.assert_not_called()
+
+
 def test_schema_mismatch_without_recreate_raises_and_drops_nothing(config, mock_milvus, mock_models):
     connector = MilvusConnector(config)
     wrong = connector._create_collection_schema()
@@ -375,7 +563,13 @@ def test_schema_mismatch_with_recreate_drops_and_rebuilds(config, mock_milvus, m
     mock_collection, mock_utility = _existing_collection(mock_milvus, wrong)
     connector.ensure_collection_exists(recreate=True)
     mock_utility.drop_collection.assert_called_once_with(config.collection_name)
-    assert mock_collection.return_value.create_index.called
+    rebuilt = [c for c in mock_collection.call_args_list if "schema" in c.kwargs]
+    assert len(rebuilt) == 1 and rebuilt[0].kwargs["name"] == config.collection_name
+    mock_collection.return_value.create_index.assert_called_once()
+    assert (
+        mock_collection.return_value.create_index.call_args.kwargs["index_params"]["metric_type"]
+        == "COSINE"
+    )
 
 
 def test_missing_field_is_a_mismatch(config, mock_milvus, mock_models):

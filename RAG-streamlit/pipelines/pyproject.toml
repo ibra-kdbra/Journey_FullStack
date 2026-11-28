@@ -40,6 +40,9 @@ line_length = 100
 multi_line_output = 3
 
 [tool.pytest.ini_options]
+# `from pipeline import ...` must work whether pytest is started from this
+# directory or from the repository root; paths here are relative to this file.
+pythonpath = ["."]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v --cov=pipeline --cov-report=term-missing" 

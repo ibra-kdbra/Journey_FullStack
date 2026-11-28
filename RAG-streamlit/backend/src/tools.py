@@ -1,5 +1,4 @@
 import logging
-import os
 from typing import Any
 
 from dotenv import load_dotenv
@@ -8,31 +7,28 @@ from langchain_core.tools import tool
 from pymilvus import Collection, connections, utility
 from sentence_transformers import SentenceTransformer
 
+from models import get_settings
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Load environment variables
+# Export .env into the process environment so LANGSMITH_* and friends reach
+# langchain. All of this service's own configuration comes from models.Settings.
 load_dotenv()
 
-# Get environment variables
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-COLLECTION_NAME = os.getenv("COLLECTION_NAME", "document_chunks")
-MILVUS_HOST = os.getenv("MILVUS_HOST", "localhost")
-MILVUS_PORT = os.getenv("MILVUS_PORT", "19530")
-TOP_K = int(os.getenv("TOP_K", "3"))
 RETRIEVAL_ERROR_PREFIX = "ERROR:"
 
 class EmbeddingService:
     """Service for handling text embeddings."""
     
-    def __init__(self, model_name: str = EMBEDDING_MODEL):
+    def __init__(self, model_name: str | None = None):
         """Initialize the embedding service.
         
         Args:
-            model_name: Name of the embedding model to use
+            model_name: Name of the embedding model; defaults to settings.EMBEDDING_MODEL
         """
-        self.model_name = model_name
+        self.model_name = model_name or get_settings().EMBEDDING_MODEL
         self.model = None
         self._initialize_embeddings()
     
@@ -69,15 +65,16 @@ class EmbeddingService:
 class MilvusService:
     """Service for interacting with Milvus vector database."""
     
-    def __init__(self, host: str = MILVUS_HOST, port: str = MILVUS_PORT):
+    def __init__(self, host: str | None = None, port: int | str | None = None):
         """Initialize the Milvus service.
         
         Args:
-            host: Milvus host
-            port: Milvus port
+            host: Milvus host; defaults to settings.MILVUS_HOST
+            port: Milvus port; defaults to settings.MILVUS_PORT
         """
-        self.host = host
-        self.port = port
+        settings = get_settings()
+        self.host = host or settings.MILVUS_HOST
+        self.port = port or settings.MILVUS_PORT
         self._connect()
     
     def _connect(self) -> None:
@@ -115,7 +112,7 @@ class MilvusService:
         return Collection(collection_name)
     
     def search(self, collection_name: str, query_embedding: list[float], 
-           top_k: int = TOP_K, search_field: str = "embedding", 
+           top_k: int | None = None, search_field: str = "embedding", 
            output_fields: list[str] = None) -> list[dict[str, Any]]:
         """Search for similar vectors in a collection.
         
@@ -130,6 +127,7 @@ class MilvusService:
             List of search results
         """
         collection = None
+        top_k = top_k or get_settings().TOP_K
         try:
             collection = self.get_collection(collection_name)
             collection.load()
@@ -178,24 +176,25 @@ def check_milvus() -> None:
     Deliberately does not build a ContextRetriever, which would load the
     embedding model.
     """
-    connections.connect(host=MILVUS_HOST, port=MILVUS_PORT, timeout=5)
+    settings = get_settings()
+    connections.connect(host=settings.MILVUS_HOST, port=settings.MILVUS_PORT, timeout=5)
     utility.list_collections(timeout=5)
 
 
 class ContextRetriever:
     """Service for retrieving context from Milvus."""
     
-    def __init__(self, collection_name: str = COLLECTION_NAME):
+    def __init__(self, collection_name: str | None = None):
         """Initialize the context retriever.
         
         Args:
-            collection_name: Name of the Milvus collection
+            collection_name: Name of the Milvus collection; defaults to settings.COLLECTION_NAME
         """
-        self.collection_name = collection_name
+        self.collection_name = collection_name or get_settings().COLLECTION_NAME
         self.embedding_service = EmbeddingService()
         self.milvus_service = MilvusService()
     
-    def retrieve(self, query: str, top_k: int = TOP_K) -> list[dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
         """Retrieve context for a query.
         
         Args:
@@ -205,6 +204,7 @@ class ContextRetriever:
         Returns:
             List of context items
         """
+        top_k = top_k or get_settings().TOP_K
         try:
             # Get query embedding
             query_embedding = self.embedding_service.get_embeddings([query])[0]
@@ -259,10 +259,9 @@ def retrieve_context(query: str) -> list[Document] | str:
         If the knowledge base cannot be queried, a string starting with
         "ERROR:" describing the failure (never an empty list).
     """
-    top_k = TOP_K
     try:
         # Get context from the retriever
-        context_items = get_context_retriever().retrieve(query, top_k)
+        context_items = get_context_retriever().retrieve(query)
         
         # Convert to Document objects
         documents = []

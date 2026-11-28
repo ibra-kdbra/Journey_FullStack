@@ -26,7 +26,7 @@ def build_prompt(state: AgentState, system_prompt: str) -> list[AnyMessage]:
     """
     return [SystemMessage(content=system_prompt), *state["messages"]]
 
-def assistant(
+async def assistant(
     state: AgentState,
     tools: list[BaseTool],
     system_prompt: str,
@@ -38,7 +38,7 @@ def assistant(
 
     chat_model = OllamaModelFactory().create_model(model_name=model_name, format=None)
     chat_with_tools = chat_model.bind_tools(tools)
-    response = chat_with_tools.invoke(messages)
+    response = await chat_with_tools.ainvoke(messages)
 
     logger.info(f"Assistant response: {getattr(response, 'content', '[no content]')}")
     return {"messages": [response]}
@@ -63,14 +63,14 @@ async def final_answer_async(
 
     return {"streamed_output": wrapped_stream()}
 
-def final_answer_sync(
+async def final_answer_sync(
     state: AgentState, system_prompt: str, model_name: str | None = None
 ) -> dict[str, Any]:
     logger.debug("Running final answer sync node")
     messages = build_prompt(state, system_prompt)
 
     chat_model = OllamaModelFactory().create_model(model_name=model_name, format=None)
-    response = chat_model.invoke(messages)
+    response = await chat_model.ainvoke(messages)
 
     return {"messages": [response]}
 
@@ -83,14 +83,17 @@ def create_agent_graph(
     builder = StateGraph(AgentState)
     
     # Define nodes
-    builder.add_node("assistant", lambda s: assistant(s, tools, system_prompt, model_name))
+    # Nodes are coroutines so a slow model call is awaited, not run on the event loop.
+    async def assistant_node(state: AgentState) -> dict[str, Any]:
+        return await assistant(state, tools, system_prompt, model_name)
+
+    builder.add_node("assistant", assistant_node)
     builder.add_node("tools", ToolNode(tools))
-    if streaming:
-        async def final_answer(state: AgentState) -> dict[str, Any]:
-            return await final_answer_async(state, system_prompt, model_name)
-    else:
-        def final_answer(state: AgentState) -> dict[str, Any]:
-            return final_answer_sync(state, system_prompt, model_name)
+    final_node = final_answer_async if streaming else final_answer_sync
+
+    async def final_answer(state: AgentState) -> dict[str, Any]:
+        return await final_node(state, system_prompt, model_name)
+
     builder.add_node("final_answer", final_answer)
 
     # Define edges
@@ -111,14 +114,14 @@ def history_to_messages(history: list[dict[str, str]] | None) -> list[AnyMessage
             messages.append(HumanMessage(content=turn["content"]))
     return messages
 
-def run_agent_graph(
+async def run_agent_graph(
         graph,
         user_prompt: str,
         history: list[dict[str, str]] | None = None) -> str:
     initial_state = {
         "messages": [*history_to_messages(history), HumanMessage(content=user_prompt)],
     }
-    final_state = graph.invoke(initial_state)
+    final_state = await graph.ainvoke(initial_state)
     final_response = final_state["messages"][-1]
     logger.info(f"Final response: {getattr(final_response, 'content', '[no content]')}")
     return final_response.content if hasattr(final_response, 'content') else str(final_response)

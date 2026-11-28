@@ -141,9 +141,10 @@
         "install": true,
         "build": true,
         "lint": false,
-        "test": false
+        "typecheck": "typecheck",
+        "test": true
       },
-      "notes": "prebuild runs prisma generate, which needs no database. Prisma is on 7 with the pg driver adapter (ADR 0004); schema push and a live query were verified against a local Postgres 16. lint stays off and is blocked upstream: eslint-config-next 16.3.3 bundles typescript-eslint 8.68, which refuses TypeScript 7 outright - \"typescript-eslint does not support TS 7.0\" - and this project is on typescript 7.0.2, so the run dies inside eslint-config-next before any rule executes. Same blocker as rn_clean_architecture, tracked at typescript-eslint#10940 and issue #1430. The config itself is migrated and correct, so the check flips the day that resolves. No test script is defined."
+      "notes": "prebuild runs prisma generate, which needs no database. Prisma is on 7 with the pg driver adapter (ADR 0004); schema push and a live query were verified against a local Postgres 16. lint stays off and is blocked upstream: eslint-config-next 16.3.3 bundles typescript-eslint 8.68, which refuses TypeScript 7 outright - \"typescript-eslint does not support TS 7.0\" - and this project is on typescript 7.0.2, so the run dies inside eslint-config-next before any rule executes. Same blocker as rn_clean_architecture, tracked at typescript-eslint#10940 and issue #1430. The config itself is migrated and correct, so the check flips the day that resolves. typecheck runs `prisma generate && tsc --noEmit` (generate first because the client types do not exist in a clean checkout), exit 0. test runs `vitest run` over tests/: 12 tests covering the /api/user and /api/post handlers with a mocked prisma client plus parsePagination; tests live outside src/pages so Next does not route them. The seed runs under tsx (`npm run seed`, and registered as migrations.seed in prisma.config.ts so `npx prisma db seed` works), verified against a local Postgres 16."
     },
     {
       "path": "rn_clean_architecture",

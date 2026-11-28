@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "test": "vitest run",
     "generate": "npx prisma generate",
     "push": "npx prisma db push",
     "studio": "npx prisma studio",
-    "seed": "ts-node --transpile-only prisma/seed.ts --preview-feature",
+    "seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
     "format": "npx prisma format && prettier . --write",
     "prebuild": "prisma generate",
     "lint:fix": "eslint . --fix"
@@ -37,8 +39,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "dotenv": "^18.0.10",
     "prettier": "^3.10.1",
     "prisma": "^7.10.1",
-    "ts-node": "^10.9.1"
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
   }
 }

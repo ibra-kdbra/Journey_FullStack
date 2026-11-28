@@ -1,13 +1,10 @@
 import * as dotenv from 'dotenv'
 
 const isProduction = process.env.NODE_ENV === 'production'
-const isTest = process.env.NODE_ENV === 'test'
-
-const envFound = dotenv.config()
-if (envFound.error && !isTest) {
-    // This error should crash whole process
-    throw new Error("Couldn't find .env file")
-}
+// A .env file is optional: it is a convenience for local development. When the
+// variables are already in the environment (containers, CI, a process manager)
+// there is no file and nothing to load, so a missing file is not an error.
+dotenv.config({ quiet: true })
 
 // Clearly fake value, only ever used outside production so local development
 // works without extra setup. Never reaches a production process.

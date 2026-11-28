@@ -7,8 +7,9 @@ import './setup'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 
-import app from '../src/app'
+import { createApp } from '../src/app'
 import { User } from '../src/models/User'
+import { UserRepositoryInMemory, OrderRepositoryInMemory } from '../src/repositories'
 import { signToken } from '../src/services/TokenService'
 import transporter from '../src/helpers/MailConfig'
 
@@ -16,6 +17,8 @@ const stub = <T extends object, K extends keyof T>(obj: T, key: K, fn: unknown) 
     ;(obj as any)[key] = fn
 }
 
+const users = new UserRepositoryInMemory()
+const orders = new OrderRepositoryInMemory()
 let server: Server
 let base: string
 
@@ -28,12 +31,12 @@ const call = (path: string, init: RequestInit = {}, token?: string) =>
         },
     })
 
-before(() => {
-    server = app.listen(0)
+before(async () => {
+    // id 1 is the admin (ADMIN_USER_IDS), id 2 an ordinary user.
+    await users.create({ name: 'A', email: 'a@x.io', password: 'x' })
+    await users.create({ name: 'N', email: 'u@x.io', password: bcrypt.hashSync('password123pepper', 4) })
+    server = createApp({ users, orders }).listen(0)
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-    stub(User, 'findAll', async () => [{ id: 1, name: 'A', email: 'a@x.io' }])
-    stub(User, 'findByPk', async (id: number) => ({ id, name: 'N', email: 'n@x.io' }))
-    stub(User, 'update', async () => [1])
 })
 after(() => server.close())
 
@@ -113,11 +116,6 @@ describe('password hash is never exposed', () => {
 
 describe('POST /auth/login', () => {
     it('returns a token for valid credentials and 401 otherwise', async () => {
-        const hash = bcrypt.hashSync('password123pepper', 4)
-        stub(User, 'unscoped', () => ({
-            findOne: async ({ where }: any) =>
-                where.email === 'u@x.io' ? { id: 2, email: 'u@x.io', password: hash } : null,
-        }))
         const ok = await call('/auth/login', {
             method: 'POST',
             body: JSON.stringify({ email: 'u@x.io', password: 'password123' }),
@@ -148,7 +146,7 @@ describe('profile update notification', () => {
             const res = await call('/users/2', { method: 'PUT', body: JSON.stringify({ name: 'x' }) }, userToken())
             assert.equal(res.status, 200)
             assert.equal(sent.length, 1)
-            assert.equal(sent[0].to, 'n@x.io')
+            assert.equal(sent[0].to, 'u@x.io')
         } finally {
             stub(transporter, 'sendMail', original)
         }

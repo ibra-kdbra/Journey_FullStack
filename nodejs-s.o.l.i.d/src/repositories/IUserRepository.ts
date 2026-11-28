@@ -28,6 +28,14 @@ export interface IUserRepository {
   findByEmail(email: string): Promise<UserAttributes | null>;
 
   /**
+   * Find the login credentials (id and password hash) for an email.
+   * The hash is hidden from every other lookup, so login is the only caller.
+   * @param email User email
+   * @returns Credentials if the user exists, null otherwise
+   */
+  findCredentialsByEmail(email: string): Promise<{ id: number; password: string } | null>;
+
+  /**
    * Get all users
    * @returns Array of users
    */

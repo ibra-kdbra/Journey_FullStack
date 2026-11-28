@@ -1,10 +1,14 @@
 import { Router } from 'express'
-import { login } from '../controllers/AuthController'
+import { createAuthController } from '../controllers/AuthController'
 import { ValidateBody } from '../middlewares'
 import { LoginSchema } from '../middlewares/schemas'
+import { IUserRepository } from '../repositories/IUserRepository'
 
-const authRoutes = Router()
+export default function createAuthRoutes(users: IUserRepository) {
+    const { login } = createAuthController(users)
+    const authRoutes = Router()
 
-authRoutes.post('/login', ValidateBody(LoginSchema), login)
+    authRoutes.post('/login', ValidateBody(LoginSchema), login)
 
-export default authRoutes
+    return authRoutes
+}

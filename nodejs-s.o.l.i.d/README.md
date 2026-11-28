@@ -2,33 +2,43 @@
 
 SOLID software system principles using Nodejs + TypeScript + Express
 
-## installation
+## Prerequisites
 
-1- run the following command to install required packages
+- Node.js 22
+- A running **MySQL** server and an empty database for the app (Sequelize is configured with the
+  `mysql` dialect in `config/config.js`; other databases are not supported)
+
+## Installation
+
+1- install the required packages (the repo uses npm and `package-lock.json`)
 
 ```shell
-yarn
+npm ci
 ```
 
-2- rename the .env.example file to .env and update it with required environment variables
+2- copy `.env.example` to `.env` and fill in the database settings (`DATABASE`, `DATABASE_HOST`,
+`DATABASE_USER`, `DATABASE_PASSWORD`) and the other variables.
+The `.env` file is optional: if the variables are already set in the environment (containers, CI,
+a process manager) the app starts without it.
 
-2- run the following commands to migrate the database tables with dummy data
+3- migrate the database tables and seed the dummy data
 
 ```shell
-yarn migrate:up
-yarn seed:up
+npm run migrate:up
+npm run seed:up
 ```
 
 ## Commands
 
 ```shell
-yarn dev #start dev server
-yarn build #build production version
-yarn start #build + start production version
-yarn migrate:up #migrate the tables
-yarn migrate:down #undo migration script
-yarn seed:up #seeding dummy data
-yarn seed:down #undo seeding
+npm run dev #start dev server
+npm run build #build production version
+npm start #build + start production version
+npm test #run the test suite (no database needed)
+npm run migrate:up #migrate the tables
+npm run migrate:down #undo migration script
+npm run seed:up #seeding dummy data
+npm run seed:down #undo seeding
 ```
 
 ### available endpoints
@@ -45,7 +55,7 @@ GET /users/            (admin)
 GET /users/:id         (self or admin)
 PUT /users/:id         (self or admin)
 GET /users/export/:type  (admin)
-GET /users/orders/:id  (self or admin)
+GET /users/orders/:userId  (self or admin)
 
 POST /pay
 POST /notification/send
@@ -244,6 +254,10 @@ In this example, we introduce the TransferInterface interface that defines the t
 The TransferManager class now depends on the TransferInterface abstraction rather than the concrete implementations. It accepts an object in its constructor, enabling the use of any implementation that adheres to the TransferInterface interface.
 
 This approach adheres to the Dependency Inversion Principle by decoupling high-level and low-level modules through abstraction. The TransferManager is no longer directly coupled to the concrete transfer services, making it easier to replace or add new transfer services without modifying the manager's code.
+
+In the app itself the controllers receive an `IUserRepository` / `IOrderRepository`
+(`src/repositories`) instead of calling the Sequelize models. `src/app.ts` picks the Sequelize
+implementations, and the tests build the app with the in-memory ones (`createApp({ users, orders })`).
 
 <hr>
 

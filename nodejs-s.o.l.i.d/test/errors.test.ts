@@ -5,14 +5,16 @@ import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
 import './setup'
 
-import app from '../src/app'
-import { User } from '../src/models/User'
+import { createApp } from '../src/app'
+import { UserRepositoryInMemory, OrderRepositoryInMemory } from '../src/repositories'
 import { signToken } from '../src/services/TokenService'
 
 const stub = (obj: object, key: string, fn: unknown) => {
     ;(obj as any)[key] = fn
 }
 
+const users = new UserRepositoryInMemory()
+const orders = new OrderRepositoryInMemory()
 let server: Server
 let base: string
 
@@ -28,11 +30,11 @@ const call = (path: string, init: RequestInit = {}, token?: string) =>
 const SECRET = 'SELECT * FROM users -- host db.internal:3306'
 const dbError = () => Object.assign(new Error(SECRET), { name: 'SequelizeConnectionError', sql: SECRET })
 
-before(() => {
-    server = app.listen(0)
+before(async () => {
+    await users.create({ name: 'A', email: 'a@x.io', password: 'x' })
+    await users.create({ name: 'N', email: 'n@x.io', password: 'x' })
+    server = createApp({ users, orders }).listen(0)
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
-    stub(User, 'findByPk', async (id: number) => ({ id, name: 'N', email: 'n@x.io' }))
-    stub(User, 'update', async () => [1])
 })
 after(() => server.close())
 
@@ -44,9 +46,9 @@ describe('database failures return a generic 500', () => {
     after(() => { console.error = origConsoleError })
 
     for (const [name, path, target, key] of [
-        ['GET /users', '/users', User, 'findAll'],
-        ['GET /users/2', '/users/2', User, 'findByPk'],
-        ['GET /users/orders/2', '/users/orders/2', User, 'findByPk'],
+        ['GET /users', '/users', users, 'findAll'],
+        ['GET /users/2', '/users/2', users, 'findById'],
+        ['GET /users/orders/2', '/users/orders/2', orders, 'findByUserId'],
     ] as const) {
         it(name, async () => {
             const original = (target as any)[key]
@@ -64,15 +66,15 @@ describe('database failures return a generic 500', () => {
     }
 
     it('PUT /users/2', async () => {
-        const original = (User as any).update
-        stub(User, 'update', async () => { throw dbError() })
+        const original = (users as any).update
+        stub(users, 'update', async () => { throw dbError() })
         try {
             const res = await call('/users/2', { method: 'PUT', body: JSON.stringify({ name: 'x' }) }, admin())
             const text = await res.text()
             assert.equal(res.status, 500)
             assert.ok(!text.includes('SELECT') && !text.includes('db.internal'))
         } finally {
-            stub(User, 'update', original)
+            stub(users, 'update', original)
         }
     })
 })

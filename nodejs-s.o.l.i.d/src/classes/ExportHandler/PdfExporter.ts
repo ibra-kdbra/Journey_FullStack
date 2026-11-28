@@ -1,13 +1,13 @@
 import path from "path";
 import FileExporter from "../../interfaces/FileExporter";
-import { User } from "../../models/User";
+import UserAttributes from "../../interfaces/types/UserAttributes";
 import { newExportPath } from "../../helpers/exportPath";
 import pdfmake = require("pdfmake");
 
 export default class PdfExporter implements FileExporter {
     readonly extension = 'pdf';
    
-    async exportFile(data: User[]) {
+    async exportFile(data: Pick<UserAttributes, "name" | "email">[]) {
 
         // public/ lives at the project root, not next to the compiled sources
         const folderPath = path.join(process.cwd(), 'public');

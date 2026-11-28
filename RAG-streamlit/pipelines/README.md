@@ -14,7 +14,7 @@ This pipeline processes markdown documents and uploads them to Milvus for use in
 
 ## Prerequisites
 
-- Python 3.9 or higher
+- Python 3.9 or higher (CI runs 3.12)
 - Poetry for dependency management
 - Docker and Docker Compose (for running services)
 - Access to the deployment services (Milvus, etc.)
@@ -35,14 +35,16 @@ poetry install
 
 ## Configuration
 
-The pipeline is configured using a `config.yaml` file. Here's an example configuration:
+The pipeline is configured using a `config.yaml` file in this directory. This is the
+shipped configuration (a test checks that it loads unchanged):
 
 ```yaml
 embedding_model: "all-MiniLM-L6-v2"
 keyword_model: "all-MiniLM-L6-v2"
 chunk_size: 500
 chunk_overlap: 100
-metric_type: "COSINE"  # Milvus index metric; must match the backend search metric
+# Milvus index metric; the backend must search with the same one (COSINE).
+metric_type: "COSINE"
 markdown_folder: "../docs"
 milvus:
   host: "localhost"
@@ -53,36 +55,45 @@ collection:
     fields:
       - name: "id"
         data_type: "INT64"
-        description: "Unique identifier for the document"
+        description: "Primary key"
         is_primary: true
         auto_id: true
-        required: true
       - name: "embedding"
         data_type: "FLOAT_VECTOR"
-        description: "Embedding of the chunk"
-        dim: 384
-        required: true
+        description: "Document embedding"
+        dim: 384  # Dimension for all-MiniLM-L6-v2
       - name: "content"
-        data_type: "String"
-        description: "Plain text content of the chunk"
-        required: true
+        data_type: "VARCHAR"
+        description: "Document content"
+        max_length: 65535
       - name: "metadata"
         data_type: "JSON"
-        description: "Metadata of the document"
-        required: false
+        description: "Document metadata"
       - name: "keywords"
-        data_type: "Array"
-        description: "Keywords of the chunk"
-        required: false
+        data_type: "ARRAY"
+        description: "Document keywords"
+        element_type: "VARCHAR"
+        max_capacity: 100
+        max_length: 65535
       - name: "created_at"
-        data_type: "String"
-        description: "Created at date of the record"
-        required: true
+        data_type: "VARCHAR"
+        description: "Creation timestamp"
 ```
+
+Notes:
+
+- `data_type` and `element_type` are pymilvus `DataType` member names and must be
+  upper-case (`VARCHAR`, `ARRAY`, `FLOAT_VECTOR`, ...); `"String"` or `"Array"` are rejected.
+- `markdown_folder` is resolved relative to the current working directory, not to
+  `config.yaml`. The default `../docs` therefore only works when the pipeline is
+  run from the `pipelines/` directory (`config.yaml` itself is also read from the
+  current directory).
 
 ## Running the Pipeline
 
 ### Manual Execution
+
+Run every command below from the `pipelines/` directory.
 
 1. Ensure the deployment services are running:
 

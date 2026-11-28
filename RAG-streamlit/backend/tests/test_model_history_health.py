@@ -1,5 +1,6 @@
 """model/history are honoured, retrieval failures are visible, /health checks deps."""
 
+import asyncio
 from typing import Any
 
 import pytest
@@ -14,7 +15,7 @@ class RecordingModel:
     def bind_tools(self, tools: Any, **kwargs: Any) -> "RecordingModel":
         return self
 
-    def invoke(self, messages: list[Any], **kwargs: Any) -> AIMessage:
+    async def ainvoke(self, messages: list[Any], **kwargs: Any) -> AIMessage:
         self.calls.append(list(messages))
         return AIMessage(content="answer")
 
@@ -39,7 +40,7 @@ def test_model_name_reaches_factory(monkeypatch):
 
     _, created = _install(monkeypatch)
     graph = langgraph_agent.create_agent_graph([], "sys", False, "llama3:8b")
-    langgraph_agent.run_agent_graph(graph, "hi")
+    asyncio.run(langgraph_agent.run_agent_graph(graph, "hi"))
     assert created and all(c["model_name"] == "llama3:8b" for c in created)
 
 
@@ -52,7 +53,7 @@ def test_history_is_sent_to_model_before_prompt(monkeypatch):
         {"role": "user", "content": "My name is Ada."},
         {"role": "assistant", "content": "Hello Ada."},
     ]
-    langgraph_agent.run_agent_graph(graph, "What is my name?", history)
+    asyncio.run(langgraph_agent.run_agent_graph(graph, "What is my name?", history))
     sent = model.calls[0]
     assert isinstance(sent[0], SystemMessage)
     assert [type(m) for m in sent[1:]] == [HumanMessage, AIMessage, HumanMessage]
@@ -69,7 +70,7 @@ def test_chat_endpoint_passes_model_and_history(monkeypatch):
         seen["model"] = model_name
         return object()
 
-    def fake_run(graph, prompt, history=None):
+    async def fake_run(graph, prompt, history=None):
         seen["history"] = history
         return "ok"
 

@@ -12,13 +12,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
-from pydantic_settings import BaseSettings
 
 from langgraph_agent import (
     create_agent_graph,
     run_agent_graph,
     run_agent_graph_streaming,
 )
+from models import get_settings
 from tools import check_milvus, multiply, retrieve_context
 
 # Configure logging
@@ -34,61 +34,9 @@ with open(prompts_path) as stream:
 # Get the system prompt from the YAML file
 assistant_system_prompt = prompt_templates["assistant_system_prompt"]
 
-class Settings(BaseSettings):
-    """Application settings."""
-    # Milvus Configuration
-    MILVUS_HOST: str = Field(..., description="Milvus service hostname")
-    MILVUS_PORT: int = Field(..., description="Milvus service port")
-    
-    # Ollama Configuration
-    OLLAMA_HOST: str = Field(..., description="Ollama service URL")
-    OLLAMA_MODEL: str = Field(default="qwen2:7b", description="Default Ollama model to use")
-    
-    ALLOWED_MODELS: str = Field(
-        default="",
-        description="Comma-separated extra Ollama models clients may request via ChatRequest.model "
-        "(OLLAMA_MODEL is always allowed)",
-    )
-
-    # RAG Configuration
-    CHUNK_SIZE: int = Field(default=500, description="Size of text chunks for processing")
-    CHUNK_OVERLAP: int = Field(default=100, description="Overlap between chunks")
-    MAX_TOKENS: int = Field(default=2048, description="Maximum tokens for model output")
-    TEMPERATURE: float = Field(default=0.7, description="Model temperature setting")
-    
-    # Logging Configuration
-    LOG_LEVEL: str = Field(default="INFO", description="Logging level")
-    
-    # Security Configuration
-    API_KEY: str = Field(
-        ...,
-        min_length=16,
-        description="Shared secret clients must send in the X-API-Key header (required; no default)",
-    )
-    CORS_ORIGINS: str = Field(
-        default="http://localhost:8501,http://localhost:3000",
-        description="Comma-separated list of allowed CORS origins"
-    )
-
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
-        extra = "ignore"
-
-    @property
-    def allowed_models(self) -> list[str]:
-        """Models a request may select: the default plus ALLOWED_MODELS."""
-        extra = [m.strip() for m in self.ALLOWED_MODELS.split(",") if m.strip()]
-        return [self.OLLAMA_MODEL, *[m for m in extra if m != self.OLLAMA_MODEL]]
-
-    @property
-    def allowed_origins(self) -> list[str]:
-        """Get list of allowed CORS origins."""
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
-
 # Load settings
 try:
-    settings = Settings()
+    settings = get_settings()
     # Configure logging based on settings
     logging.getLogger().setLevel(settings.LOG_LEVEL)
 except Exception as e:
@@ -230,7 +178,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
         model_name = resolve_model(request.model)
         agent_graph = create_agent_graph(tools, assistant_system_prompt, False, model_name)
         # Use the LangGraph agent
-        response = run_agent_graph(agent_graph, request.user_prompt, _history(request))
+        response = await run_agent_graph(agent_graph, request.user_prompt, _history(request))
         return ChatResponse(response=response)
     except HTTPException:
         raise

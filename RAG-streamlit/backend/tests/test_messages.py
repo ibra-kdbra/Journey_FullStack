@@ -1,5 +1,6 @@
 """The agent must send [system, *history] to the model and leave state alone."""
 
+import asyncio
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
@@ -16,7 +17,7 @@ class RecordingModel:
     def bind_tools(self, tools: Any, **kwargs: Any) -> "RecordingModel":
         return self
 
-    def invoke(self, messages: list[Any], **kwargs: Any) -> AIMessage:
+    async def ainvoke(self, messages: list[Any], **kwargs: Any) -> AIMessage:
         self.calls.append(list(messages))
         return AIMessage(content="answer")
 
@@ -41,7 +42,7 @@ def test_assistant_sends_system_message_first_and_does_not_mutate_state(monkeypa
     human = HumanMessage(content="hi")
     state = {"messages": [human]}
 
-    langgraph_agent.assistant(state, [], SYSTEM)
+    asyncio.run(langgraph_agent.assistant(state, [], SYSTEM))
 
     sent = model.calls[0]
     assert isinstance(sent[0], SystemMessage)
@@ -61,7 +62,7 @@ def test_final_answer_has_no_fake_assistant_turn_and_does_not_mutate_state(monke
     ]
     state = {"messages": list(history)}
 
-    langgraph_agent.final_answer_sync(state, SYSTEM)
+    asyncio.run(langgraph_agent.final_answer_sync(state, SYSTEM))
 
     sent = model.calls[0]
     assert isinstance(sent[0], SystemMessage)

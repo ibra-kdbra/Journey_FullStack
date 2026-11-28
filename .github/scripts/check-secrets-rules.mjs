@@ -76,10 +76,6 @@ export const ENV_FILE = /^(\.env([.-].+)?|.+\.env)$/i;
 // a reason, and only for a file that holds no secret.
 export const ENV_FILE_ALLOWLIST = new Map([
   [
-    'nestjs-s.o.l.i.d/.env',
-    'holds only a relative SQLite DATABASE_URL (file:./...); Prisma 7 reads it from here',
-  ],
-  [
     'rn_clean_architecture/ios/.xcode.env',
     'the Xcode-versioned file that sets NODE_BINARY; the local override is .xcode.env.local',
   ],

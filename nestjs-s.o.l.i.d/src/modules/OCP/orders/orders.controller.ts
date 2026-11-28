@@ -3,7 +3,7 @@ import { Controller } from '@nestjs/common';
 import { PaymentService } from '../payment/payment.service';
 import { CreditCardGateway, PAYMENT_METHOD } from '../payment/payment.gateway';
 
-@Controller('/orders')
+@Controller('/OCP/orders')
 export class OrdersController {
   constructor(private paymentService: PaymentService) {
     this.paymentService.registerPaymentGateway(

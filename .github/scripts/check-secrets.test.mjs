@@ -78,7 +78,7 @@ test('tracked env files are forbidden unless they are templates or allowlisted',
   assert.equal(isForbiddenEnvFile('app/.env.example'), false);
   assert.equal(isForbiddenEnvFile('app/.env.sample'), false);
   assert.equal(isForbiddenEnvFile('app/.env-template'), false);
-  assert.equal(isForbiddenEnvFile('nestjs-s.o.l.i.d/.env'), false); // allowlisted
+  assert.equal(isForbiddenEnvFile('nestjs-s.o.l.i.d/.env'), true); // no longer allowlisted (#1888)
   assert.equal(isForbiddenEnvFile('src/environment.ts'), false);
   assert.equal(isForbiddenEnvFile('src/env.d.ts'), false);
 });

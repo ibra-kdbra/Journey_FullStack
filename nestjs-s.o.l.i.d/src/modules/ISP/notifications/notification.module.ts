@@ -1,4 +1,4 @@
-// app.module.ts
+// notification.module.ts
 import { Module } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import { EmailController } from './email.controller';
@@ -9,4 +9,4 @@ import { PushNotificationController } from './push-notification.controller';
   providers: [NotificationService],
   controllers: [EmailController, SMSController, PushNotificationController],
 })
-export class AppModule {}
+export class NotificationModule {}

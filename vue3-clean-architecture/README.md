@@ -85,13 +85,13 @@ should still be loud.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 42 unit tests, no browser needed
-npm run lint
+npm test           # 49 unit tests, no browser needed
+npm run lint        # check only; `npm run lint:fix` applies fixes
 npm run build      # vue-tsc type-check + vite build
 ```
 
-E2E specs are not wired up; `CYPRESS_INSTALL_BINARY=0` is set in CI so the binary
-download is skipped.
+There are no end-to-end specs; the unit suite covers the domain, the adapters and
+the store.
 
 ## Read next
 

@@ -13,7 +13,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
   constructor() {
     super({
       adapter: new PrismaBetterSqlite3({
-        url: process.env.DATABASE_URL ?? 'file:./dev.db',
+        url: process.env.DATABASE_URL ?? 'file:./prisma/dev.db',
       }),
     });
   }

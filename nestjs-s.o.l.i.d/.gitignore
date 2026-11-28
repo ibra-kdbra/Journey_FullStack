@@ -39,3 +39,8 @@ lerna-debug.log*
 
 # Local SQLite database created by prisma, `npm start` and the e2e suite
 *.db
+
+# Local environment (copy .env.example)
+.env
+.env.*
+!.env.example

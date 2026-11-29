@@ -12,12 +12,7 @@ type DaisyUIButtonColor =
   | 'error'
 
 type DaisyUIButtonStyle =
-  | 'outline'
-  | 'dash'
-  | 'soft'
-  | 'ghost'
-  | 'link'
-  | 'outline'
+  'outline' | 'dash' | 'soft' | 'ghost' | 'link' | 'outline'
 
 type DaisyUIButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
@@ -46,7 +41,7 @@ export function Button(props: {
         props.style ? `btn-${props.style}` : undefined,
         props.size ? `btn-${props.size}` : undefined,
         (props.isLoading || props.disabled) && 'btn-disabled',
-        props.class
+        props.class,
       )}
       type={props.type ?? 'button'}
       onClick={(event) => props.onClick?.(event)}
@@ -61,7 +56,7 @@ export function Button(props: {
         <span
           class={clsx(
             'loading loading-ball',
-            props.size ? `loading-${props.size}` : undefined
+            props.size ? `loading-${props.size}` : undefined,
           )}
         />
       </Show>
@@ -86,7 +81,7 @@ export function IconButton(props: {
         props.style ? `btn-${props.style}` : 'btn-ghost',
         props.size ? `btn-${props.size}` : 'btn-sm',
         props.isLoading && 'btn-disabled',
-        props.class
+        props.class,
       )}
       onClick={() => props.onClick?.()}
       disabled={props.disabled}

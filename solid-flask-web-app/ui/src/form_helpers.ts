@@ -74,14 +74,14 @@ interface FormState<TType extends FieldValues, TResponse extends ResponseData> {
             Omit<FieldProps<TType, TResponse, TFieldName>, 'of'>,
             'type'
           >
-        : Omit<FieldProps<TType, TResponse, TFieldName>, 'of'>
+        : Omit<FieldProps<TType, TResponse, TFieldName>, 'of'>,
     ) => JSXElement
 
     /**
      * The FieldArray component used for array-type form fields
      */
     FieldArray: <TFieldArrayName extends FieldArrayPath<TType>>(
-      props: Omit<FieldArrayProps<TType, TResponse, TFieldArrayName>, 'of'>
+      props: Omit<FieldArrayProps<TType, TResponse, TFieldArrayName>, 'of'>,
     ) => JSXElement
   }
 }
@@ -163,13 +163,13 @@ export function createFormState<
   resetOnFinish?: boolean
 }): FormState<TType, TResponse> {
   const [state, { Form, Field, FieldArray }] = createForm<TType, TResponse>(
-    options.formOptions
+    options.formOptions,
   )
 
   const [data, setter] = createSignal<Partial<TType>>()
 
   const accessor: Accessor<PartialValues<TType>> = createMemo(() =>
-    getValues(state, { shouldActive: false })
+    getValues(state, { shouldActive: false }),
   )
 
   const onSubmit = createSubmitHandler({

@@ -36,7 +36,7 @@ export async function forgotPassword(data: ForgotPasswordData) {
 
 export async function getUsers(
   page: number,
-  perPage: number
+  perPage: number,
 ): Promise<PaginationResult<UserAttributes>> {
   const response = await get(`api/users?page=${page}&per_page=${perPage}`)
   if (!response.ok) {

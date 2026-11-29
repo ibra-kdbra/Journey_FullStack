@@ -2,14 +2,14 @@ import { createSignal, createEffect, JSXElement } from 'solid-js'
 
 export function ThemeSwitcher(): JSXElement {
   const [isDark, setIsDark] = createSignal<boolean>(
-    JSON.parse(localStorage.getItem('isDark') ?? 'false')
+    JSON.parse(localStorage.getItem('isDark') ?? 'false'),
   )
 
   createEffect(() => {
     localStorage.setItem('isDark', JSON.stringify(isDark()))
     document.documentElement.setAttribute(
       'data-theme',
-      isDark() ? 'dark' : 'light'
+      isDark() ? 'dark' : 'light',
     )
   })
 

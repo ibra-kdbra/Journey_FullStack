@@ -7,7 +7,7 @@ import { createSignal, JSXElement } from 'solid-js'
  */
 export function createModalState<T extends string>(...keys: T[]) {
   const initialState = Object.fromEntries(
-    keys.map((key) => [key, false])
+    keys.map((key) => [key, false]),
   ) as Record<T, boolean>
 
   const [modalState, setModalState] = createSignal(initialState)

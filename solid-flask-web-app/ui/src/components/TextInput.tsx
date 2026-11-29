@@ -25,7 +25,7 @@ export function TextInput(props: TextInputProps) {
         for={props.name}
         class={clsx(
           'input input-bordered flex items-center mt-4 w-full',
-          props.error !== '' && 'input-error'
+          props.error !== '' && 'input-error',
         )}
       >
         {props.label} {props.required && <span>*</span>}

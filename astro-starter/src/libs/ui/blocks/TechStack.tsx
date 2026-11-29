@@ -1,5 +1,4 @@
 import { type FC } from "react";
-import { Zap } from "lucide-react";
 
 type TechItem = {
     name: string;

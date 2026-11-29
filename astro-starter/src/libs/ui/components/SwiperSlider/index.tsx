@@ -20,13 +20,6 @@ export const SwiperSlider: FC<SwiperSliderProps> = ({
     ...rest
 }) => {
     /**
-     * If there is no children return null
-     */
-    if (!children) {
-        return null;
-    }
-
-    /**
      * List of the children is unknown, so to keep better performance
      * memorize the array of children
      */
@@ -39,6 +32,13 @@ export const SwiperSlider: FC<SwiperSliderProps> = ({
             )),
         [children]
     );
+
+    /**
+     * If there is no children return null
+     */
+    if (!children) {
+        return null;
+    }
 
     return (
         <Swiper

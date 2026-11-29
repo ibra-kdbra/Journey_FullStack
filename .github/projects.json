@@ -93,13 +93,11 @@
       "checks": {
         "install": true,
         "build": true,
-        "lint": false,
-        "test": false
+        "lint": true,
+        "test": true,
+        "typecheck": "check"
       },
-      "notes": "@astrojs/check@0.9.10 peers typescript@^5||^6 while this project runs ^7.0.2, so npm ci needs --legacy-peer-deps (recorded in installFlags). Same family as the typescript hold: the tool has not widened for TS 7 yet. Tracked in issue #1289. No lint or test script is defined, so both stay off.",
-      "installFlags": [
-        "--legacy-peer-deps"
-      ]
+      "notes": "lint runs eslint (typescript-eslint, eslint-plugin-astro, react-hooks) over .astro/.ts/.tsx. test runs `vitest run`: 2 tests that render src/pages/index.astro and 404.astro through the Astro container API with the React renderer registered, so the hydrated blocks are exercised too. typecheck runs `astro check` (25 files, 0 errors). typescript is pinned to ^6 because @astrojs/check peers `^5 || ^6` and the CLI refuses TS 7 outright (\"astro check does not currently support TypeScript 7.0\"); with that the peer conflict is gone, so npm ci no longer needs --legacy-peer-deps and installFlags was dropped (issue #1289). Dependabot is told to skip typescript >=7 for this project. Unused packages were pruned (issue #1801); swiper stays because the unexported SwiperSlider component still imports it."
     },
     {
       "path": "sveltekit",

@@ -10,7 +10,8 @@ export async function updateUserProfile(data) {
     return response.data;
   } catch (err) {
     throw new Error(
-      "Error occurred when trying to save your profile changes!"
+      "Error occurred when trying to save your profile changes!",
+      { cause: err }
     );
   }
 }

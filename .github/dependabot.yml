@@ -245,6 +245,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "jest-environment-node"
         update-types: ["version-update:semver-major"]
+      # babel-jest is part of the same jest 29 stack: the preset depends on
+      # babel-jest ^29.7.0, so babel-jest 30 splits it like jest 30 does (#2315).
+      - dependency-name: "babel-jest"
+        update-types: ["version-update:semver-major"]
     groups:
       react-native-platform:
         patterns: ["react-native", "@react-native/*", "@react-native-community/*"]

@@ -310,7 +310,7 @@ const HOLDS = [
 
   {
     name: 'jest held at 29 (rn_clean_architecture)',
-    covers: ['jest', 'jest-environment-node'],
+    covers: ['jest', 'jest-environment-node', 'babel-jest'],
     projects: ['rn_clean_architecture'],
     why:
       '@react-native/jest-preset 0.87 is a jest 29 preset: it depends on babel-jest ^29.7.0, ' +

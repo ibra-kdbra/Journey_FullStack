@@ -21,6 +21,6 @@
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }

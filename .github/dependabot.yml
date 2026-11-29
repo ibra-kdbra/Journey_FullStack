@@ -134,6 +134,12 @@ updates:
     schedule: { interval: "weekly" }
     open-pull-requests-limit: 5
     commit-message: { prefix: "deps(astro)" }
+    # typescript 7 is held: @astrojs/check peers `^5 || ^6` and `astro check`
+    # exits with "astro check does not currently support TypeScript 7.0".
+    # typescript-eslint also stays below 6.1. TS 6 updates are fine. #1802
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     groups:
       astro-minor:
         patterns: ["*"]

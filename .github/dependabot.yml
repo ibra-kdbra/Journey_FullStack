@@ -33,6 +33,11 @@ updates:
     schedule: { interval: "weekly" }
     open-pull-requests-limit: 5
     commit-message: { prefix: "deps(react-solid)" }
+    # typescript 7 is held: typescript-eslint peers `<6.1` and refuses TS 7 by
+    # name, so a TS 7 bump takes `eslint .` out. TS 6 updates are fine. #1761
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     groups:
       react-solid-minor:
         patterns: ["*"]

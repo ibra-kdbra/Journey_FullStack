@@ -66,7 +66,8 @@ export function EditUserProfileBAD() {
       console.log("Data Saved");
     } catch (err) {
       throw new Error(
-        "Error occurred when trying to save your profile changes!"
+        "Error occurred when trying to save your profile changes!",
+        { cause: err }
       );
     }
   };

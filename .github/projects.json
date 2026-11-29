@@ -22,10 +22,11 @@
       "checks": {
         "install": true,
         "build": true,
-        "lint": false,
-        "test": false
+        "lint": true,
+        "test": true,
+        "typecheck": "typecheck"
       },
-      "notes": "No lint or test script defined."
+      "notes": "typecheck runs `tsc --noEmit` over src and tests plus tsconfig.node.json (vite.config.js), exit 0. It could not run before: tsconfig set esModuleInterop false and moduleResolution Node, both removed in TypeScript 7 (TS5108); moduleResolution is bundler now and src/vite-env.d.ts declares the CSS/asset modules. noImplicitAny stays false: turning it on reports 28 errors across 10 files, mostly the deliberately sloppy bad.tsx teaching examples. lint runs eslint with typescript-eslint and react-hooks (rules-of-hooks is an error); unused vars, `any` and empty interfaces are warnings because most of src/ is intentionally bad-versus-good teaching code, 118 warnings and 0 errors today. test runs `vitest run` (jsdom): 15 tests over ProductRepository (axios mocked), ProductRepositoryInMemory and ServicesProvider/useServices. typescript is held at ^6 because typescript-eslint 8.74 peers it below 6.1 and refuses TS 7 (\"typescript-eslint does not support TS 7.0\"); tsc itself is clean under both, so the hold lifts with typescript-eslint#10940 (issue #1430)."
     },
     {
       "path": "vue.js-s.o.l.i.d",

@@ -72,7 +72,7 @@ export function TopBar(): JSXElement {
         class={clsx(
           'fixed inset-y-0 left-0 transform',
           sidebarOpen() ? 'translate-x-0' : '-translate-x-full',
-          'transition-transform duration-300 ease-in-out w-64 bg-base-100 z-30 md:hidden'
+          'transition-transform duration-300 ease-in-out w-64 bg-base-100 z-30 md:hidden',
         )}
       >
         <div class="flex flex-col h-full p-4">

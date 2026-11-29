@@ -62,7 +62,7 @@ export function ProfileMenu(): JSXElement {
               'btn',
               'btn-ghost',
               'justify-start',
-              loggingOut() && 'btn-disabled'
+              loggingOut() && 'btn-disabled',
             )}
             onClick={onLogout}
           >

@@ -32,12 +32,12 @@ export function UsersAdmin(): JSXElement {
   const [users, { refetch }] = createResource(() => getUsers(page(), perPage()))
 
   const [selectedUser, setSelectedUser] = createSignal<UserAttributes | null>(
-    null
+    null,
   )
 
   const [modalState, openModal, closeModal] = createModalState(
     'deleteUser',
-    'createUser'
+    'createUser',
   )
 
   const onPageChange = (newPage: number) => {
@@ -172,7 +172,7 @@ function DeleteUserModal(
   props: {
     user: UserAttributes | null
     onDelete: () => void
-  } & ModalBaseProps
+  } & ModalBaseProps,
 ): JSXElement {
   const { t } = useLocale()
   const user = () => props.user

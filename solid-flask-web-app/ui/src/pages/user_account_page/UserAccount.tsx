@@ -29,7 +29,7 @@ export function UserAccountPage(): JSXElement {
     'password',
     'enable2FA',
     'disable2FA',
-    'deleteAcount'
+    'deleteAcount',
   )
 
   const twoFactorEnabled = () => user()?.twoFactorEnabled

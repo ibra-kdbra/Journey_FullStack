@@ -78,10 +78,10 @@
       "checks": {
         "install": true,
         "build": true,
-        "lint": false,
+        "lint": true,
         "test": true
       },
-      "notes": "Angular 22 + Material. typescript majors are held: @angular/compiler-cli peers `>=6.0 <6.1` and the build dies inside readConfiguration on 7 (issue #1289). test runs the Karma/Jasmine suite headless - the script passes --watch=false --browsers=ChromeHeadless, since bare `ng test` watches and wants a real browser. jasmine is held at 5.x: 6 made its env methods non-writable and zone.js's patchJasmine patches them by assignment, which kills the suite at load (issue #1407) - still true on zone.js 0.16.3 with jasmine-core 7.0.2, re-checked by running it. 13 tests, verified headless. No lint script."
+      "notes": "Angular 22 + Material. typescript majors are held: @angular/compiler-cli peers `>=6.0 <6.1` and the build dies inside readConfiguration on 7 (issue #1289). test runs the Karma/Jasmine suite headless - the script passes --watch=false --browsers=ChromeHeadless, since bare `ng test` watches and wants a real browser. jasmine is held at 5.x: 6 made its env methods non-writable and zone.js's patchJasmine patches them by assignment, which kills the suite at load (issue #1407) - still true on zone.js 0.16.3 with jasmine-core 7.0.2, re-checked by running it. 25 tests, verified headless. lint runs eslint 10 with angular-eslint 22 (flat config, eslint.config.js) and was observed clean; prefer-standalone is off because the app is an NgModule app."
     },
     {
       "path": "astro-starter",

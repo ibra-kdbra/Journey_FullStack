@@ -17,3 +17,10 @@ export interface ITemValue {
   value: string;
   label: string;
 }
+
+/** What TableFilterComponent serialises (as JSON) into the data source filter. */
+export interface IFilterValue {
+  name: string;
+  value: string;
+  columns: string[];
+}

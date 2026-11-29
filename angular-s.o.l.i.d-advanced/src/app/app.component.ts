@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
-import {IItemForm} from "./shared/components/table-filter/table-filter.interface";
-import {MatTable} from "@angular/material/table";
+import {IFilterValue, IItemForm} from "./shared/components/table-filter/table-filter.interface";
+import {TableRow} from "./shared/components/table/table-row";
 
 @Component({
   standalone: false,
@@ -10,7 +10,7 @@ import {MatTable} from "@angular/material/table";
 })
 export class AppComponent implements OnInit {
   title = 'app';
-  public dataSource: any[] = [];
+  public dataSource: TableRow[] = [];
   public itemsForm: IItemForm[] = [
     {
       name: 'search',
@@ -155,23 +155,23 @@ export class AppComponent implements OnInit {
     }, 1000);
   }
 
-  public predicate(item: any, filter: string): boolean {
-    const filters: any[] = JSON.parse(filter);
-    const flags = filters.reduce((acc: any, f: any) => {
-      acc[f.name] = false
-      return acc;
-    }, {});
-    filters.forEach((f: any) => {
-      if (f.name === 'search'){
-        flags[f.name] =
-          f.columns.some((column: string) => String(item[column]).toLowerCase().includes(String(f.value).toLowerCase())) || !f.value;
+  /**
+   * Row predicate for the filter forms. `filter` is the JSON written by
+   * TableFilterComponent.applyFilter: the "search" entry matches when any of
+   * its columns contains the text, every other entry when all of its columns
+   * equal the value. An empty value always matches.
+   */
+  public predicate(item: TableRow, filter: string): boolean {
+    const filters: IFilterValue[] = JSON.parse(filter);
+    return filters.every((f: IFilterValue) => {
+      if (!f.value) {
+        return true;
       }
-      else{
-        flags[f.name] =
-          f.columns.every((column: string) => String(item[column]).toLowerCase() === String(f.value).toLowerCase()) || !f.value;
-      }
+      const wanted = String(f.value).toLowerCase();
+      const cell = (column: string) => String(item[column]).toLowerCase();
+      return f.name === 'search'
+        ? f.columns.some((column: string) => cell(column).includes(wanted))
+        : f.columns.every((column: string) => cell(column) === wanted);
     });
-    // @ts-ignore
-    return Object.values(flags).every((flag: boolean) => flag);
   }
 }

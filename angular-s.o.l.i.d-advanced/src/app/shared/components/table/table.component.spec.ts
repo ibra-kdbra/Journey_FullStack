@@ -49,4 +49,37 @@ describe('TableComponent', () => {
 
     expect(fixture.nativeElement.querySelector('mat-paginator')).toBeTruthy();
   });
+
+  it('renders a single table whether or not sorting is on', () => {
+    fixture.componentRef.setInput('displayedColumns', ['name']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('table').length).toBe(1);
+
+    fixture.componentRef.setInput('isSort', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('table').length).toBe(1);
+  });
+
+  it('only makes headers sortable when isSort is set', () => {
+    fixture.componentRef.setInput('displayedColumns', ['name']);
+    fixture.detectChanges();
+    const header = () => fixture.nativeElement.querySelector('th');
+    expect(header().classList).toContain('mat-sort-header-disabled');
+
+    fixture.componentRef.setInput('isSort', true);
+    fixture.detectChanges();
+    expect(header().classList).not.toContain('mat-sort-header-disabled');
+  });
+
+  it('uses the filterPredicate it is given on its own data source', () => {
+    const predicate = (row: Record<string, unknown>, filter: string) => row['name'] === filter;
+    fixture.componentRef.setInput('filterPredicate', predicate);
+    component.ngOnChanges({
+      filterPredicate: { previousValue: undefined, currentValue: predicate, firstChange: false, isFirstChange: () => false }
+    });
+    component.load([{ name: 'John' }, { name: 'Juan' }]);
+    component.dataSource.filter = 'Juan';
+
+    expect(component.dataSource.filteredData).toEqual([{ name: 'Juan' }]);
+  });
 });

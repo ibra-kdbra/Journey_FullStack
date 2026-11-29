@@ -12,5 +12,5 @@ marshmallow==4.4.0
 mysqlclient==2.3.2
 pyotp==2.12.1
 qrcode[pil]==8.2
-redis==8.1.0
+redis==8.2.0
 sqlalchemy==2.1.9

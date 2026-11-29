@@ -35,21 +35,21 @@
   <section class="my-10">
     <h1>Table Filter + Export Excel</h1>
     <div class="flex-col  my-4 gap-x-5">
-      <app-table-filter class="w-full" [predicate]="predicate" [classes]="'flex gap-x-5 !w-full'" [matTableDataSource]="tableExportFilter.dataSource" [items]="itemsForm"></app-table-filter>
+      <app-table-filter class="w-full" [classes]="'flex gap-x-5 !w-full'" [matTableDataSource]="tableExportFilter.dataSource" [items]="itemsForm"></app-table-filter>
 
       <app-table-export [label]="'Descargar Excel'" [matTableDataSource]="tableExportFilter.dataSource"></app-table-export>
     </div>
-    <app-table [isSort]="true" #tableExportFilter [displayedColumns]="['name','age','email','status']" [data]="dataSource"></app-table>
+    <app-table [isSort]="true" #tableExportFilter [filterPredicate]="predicate" [displayedColumns]="['name','age','email','status']" [data]="dataSource"></app-table>
   </section>
   <hr class="my-4">
   <section class="my-10">
     <h1>Table Filter + Export Excel + Paginator</h1>
     <div class="flex-col  my-4 gap-x-5">
-      <app-table-filter class="w-full" [predicate]="predicate" [classes]="'flex gap-x-5 !w-full'" [matTableDataSource]="tableExportFilterPaginator.dataSource" [items]="itemsForm"></app-table-filter>
+      <app-table-filter class="w-full" [classes]="'flex gap-x-5 !w-full'" [matTableDataSource]="tableExportFilterPaginator.dataSource" [items]="itemsForm"></app-table-filter>
 
       <app-table-export [label]="'Descargar Excel'" [matTableDataSource]="tableExportFilterPaginator.dataSource"></app-table-export>
     </div>
-    <app-table [isPaginator]="true" [pageSizeOptions]="[5,15,25,100]" [isSort]="true" #tableExportFilterPaginator [displayedColumns]="['name','age','email','status']" [data]="dataSource"></app-table>
+    <app-table [isPaginator]="true" [pageSizeOptions]="[5,15,25,100]" [isSort]="true" #tableExportFilterPaginator [filterPredicate]="predicate" [displayedColumns]="['name','age','email','status']" [data]="dataSource"></app-table>
   </section>
 </main>
 

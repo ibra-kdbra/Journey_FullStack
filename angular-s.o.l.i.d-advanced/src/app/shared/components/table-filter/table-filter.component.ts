@@ -1,8 +1,9 @@
-import {Component, Input, OnInit} from '@angular/core';
-
+import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {MatTableDataSource} from "@angular/material/table";
 import {FormBuilder, FormGroup} from "@angular/forms";
-import {IItemForm} from "./table-filter.interface";
+import {IFilterValue, IItemForm} from "./table-filter.interface";
+import {TableRow} from "../table/table-row";
 
 @Component({
   standalone: false,
@@ -11,31 +12,24 @@ import {IItemForm} from "./table-filter.interface";
 })
 export class TableFilterComponent implements OnInit{
   @Input()
-  matTableDataSource!: MatTableDataSource<any>;
+  matTableDataSource!: MatTableDataSource<TableRow>;
   @Input() items: IItemForm[] = [];
-  @Input() classes: string = '';
-  @Input() predicate!: (item: any, filter: string) => boolean;
+  @Input() classes = '';
   public formGroup!: FormGroup;
-  constructor(
-    private _formBuilder: FormBuilder
-  ) {
-  }
+  private readonly _formBuilder = inject(FormBuilder);
+  private readonly _destroyRef = inject(DestroyRef);
 
   ngOnInit() {
-    if (this.predicate){
-      this.matTableDataSource.filterPredicate = this.predicate;
-    }
-
     this.buildFormGroup();
 
-    this.formGroup.valueChanges.subscribe((value: any) => {
-      this.applyFilter();
-    });
+    this.formGroup.valueChanges
+      .pipe(takeUntilDestroyed(this._destroyRef))
+      .subscribe(() => this.applyFilter());
   }
 
   public buildFormGroup(): void {
     this.formGroup = this._formBuilder.group(
-      this.items.reduce((acc: any, item: IItemForm) => {
+      this.items.reduce((acc: Record<string, string[]>, item: IItemForm) => {
         acc[item.name] = [''];
         return acc;
       }, {})
@@ -43,11 +37,11 @@ export class TableFilterComponent implements OnInit{
   }
 
   public applyFilter(): void {
-    const filters = Object.keys(this.formGroup.value).map((key: string) => {
+    const filters: IFilterValue[] = Object.keys(this.formGroup.value).map((key: string) => {
       return {
         name: key,
         value: this.formGroup.value[key],
-        columns: this.items.find((item: IItemForm) => item.name === key)?.columns
+        columns: this.items.find((item: IItemForm) => item.name === key)?.columns ?? []
       }
     });
     this.matTableDataSource.filter = JSON.stringify(filters);

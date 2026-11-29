@@ -8,7 +8,7 @@ import { TableComponent } from './shared/components/table/table.component';
 describe('AppComponent', () => {
   beforeEach(async () => {
     // The template composes app-table, app-table-filter, app-table-export and
-    // app-paginator over Angular Material. Rather than restate that wiring,
+    // mat-paginator over Angular Material. Rather than restate that wiring,
     // import the module that already declares all of it.
     await TestBed.configureTestingModule({
       imports: [AppModule]
@@ -46,8 +46,47 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     for (const t of tables) {
-      const rows: any[] = (t.componentInstance as TableComponent).dataSource.data;
-      expect(rows.some(r => r.name === 'Gonzalo')).toBeTrue();
+      const rows = (t.componentInstance as TableComponent).dataSource.data;
+      expect(rows.some(r => r['name'] === 'Gonzalo')).toBeTrue();
     }
   }));
+});
+
+describe('AppComponent.predicate', () => {
+  const app = new AppComponent();
+  const john = { name: 'John', age: 20, email: 'gonza@duoc.cl', status: 'active' };
+  const juan = { name: 'Juan', age: 40, email: 'juan@duocuc.', status: 'disabled' };
+  const search = (value: string) => ({ name: 'search', value, columns: ['name', 'email'] });
+  const age = (value: string) => ({ name: 'age', value, columns: ['age'] });
+  const status = (value: string) => ({ name: 'status', value, columns: ['status'] });
+  const run = (row: Record<string, unknown>, ...filters: object[]) =>
+    app.predicate(row, JSON.stringify(filters));
+
+  it('matches every row when every filter is empty', () => {
+    expect(run(john, search(''), age(''), status(''))).toBeTrue();
+    expect(run(juan, search(''), age(''), status(''))).toBeTrue();
+  });
+
+  it('matches every row when there are no filters at all', () => {
+    expect(run(john)).toBeTrue();
+  });
+
+  it('search is a case-insensitive substring match on any of its columns', () => {
+    expect(run(john, search('JOH'))).toBeTrue();
+    expect(run(john, search('duoc.cl'))).toBeTrue();
+    expect(run(john, search('zzz'))).toBeFalse();
+  });
+
+  it('select filters need an exact (case-insensitive) match, coercing numbers', () => {
+    expect(run(john, age('20'))).toBeTrue();
+    expect(run(john, age('2'))).toBeFalse();
+    expect(run(john, status('ACTIVE'))).toBeTrue();
+    expect(run(john, status('act'))).toBeFalse();
+  });
+
+  it('combines filters with AND', () => {
+    expect(run(john, search('jo'), age('20'), status('active'))).toBeTrue();
+    expect(run(john, search('jo'), age('40'), status('active'))).toBeFalse();
+    expect(run(juan, search('jo'), age('40'))).toBeFalse();
+  });
 });

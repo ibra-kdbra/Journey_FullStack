@@ -15,7 +15,6 @@ import {MatIconModule} from "@angular/material/icon";
 import {MatSortModule} from "@angular/material/sort";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatSelectModule} from "@angular/material/select";
-import { PaginatorComponent } from './shared/components/paginator/paginator.component';
 import {MatPaginatorModule} from "@angular/material/paginator";
 
 @NgModule({
@@ -23,8 +22,7 @@ import {MatPaginatorModule} from "@angular/material/paginator";
     AppComponent,
     TableComponent,
     TableFilterComponent,
-    TableExportComponent,
-    PaginatorComponent
+    TableExportComponent
   ],
   imports: [
     BrowserModule,

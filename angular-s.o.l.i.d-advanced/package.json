@@ -7,7 +7,8 @@
     "start": "ng serve",
     "test": "ng test --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "lint": "eslint ."
   },
   "private": true,
   "dependencies": {
@@ -30,8 +31,11 @@
     "@angular-devkit/build-angular": "^22.3.0",
     "@angular/cli": "~22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/jasmine": "~5.1.0",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
     "jasmine-core": "~5.13.0",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.2.0",
@@ -40,6 +44,7 @@
     "karma-jasmine-html-reporter": "~2.3.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.0.3",
-    "typescript": "~6.0.0"
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

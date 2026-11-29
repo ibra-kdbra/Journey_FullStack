@@ -21,7 +21,7 @@
     "react-native-fast-image": "10.11.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "^7.8.1",
-    "styled-components": "6.6.0"
+    "styled-components": "6.7.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -36,7 +36,7 @@
     "@react-native/typescript-config": "0.88.1",
     "@tsconfig/react-native": "^3.0.10",
     "@types/jest": "^29.5.14",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-test-renderer": "^19.3.1",
     "@types/styled-components": "^5.1.26",
     "babel-jest": "^30.5.2",

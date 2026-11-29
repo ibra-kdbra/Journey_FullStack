@@ -1,8 +1,8 @@
+import {inject, injectable} from 'inversify';
+
 import {ApiResType} from 'common/helper/APIHelper';
+import {TYPES} from 'common/di/tokens';
 import RestApiGateway from 'data/gateway/RestApiGateway';
-import {container} from 'di';
-import {TYPES} from 'di/types';
-import {injectable} from 'inversify';
 import {Photos} from 'data/models/photo';
 import {getAppConfig} from 'data/config/Config';
 
@@ -12,6 +12,11 @@ export interface PhotoRemoteDataSource {
 
 @injectable()
 export class PhotoRemoteDataSourceImpl implements PhotoRemoteDataSource {
+  constructor(
+    @inject(TYPES.RestApiGateway)
+    private readonly _api: RestApiGateway,
+  ) {}
+
   async getPhoto(page: number, query?: string): Promise<ApiResType<Photos>> {
     const apiKey = getAppConfig().pixabayApiKey;
     if (!apiKey) {
@@ -19,9 +24,7 @@ export class PhotoRemoteDataSourceImpl implements PhotoRemoteDataSource {
         'PIXABAY_API_KEY is not set. Copy .env.example to .env and add your key.',
       );
     }
-    const api = container.get<RestApiGateway>(TYPES.RestApiGateway);
-    console.log('PhotoRemoteDataSourceImpl:', query);
-    return await api.request<Photos>({
+    return await this._api.request<Photos>({
       path: '',
       params: {
         key: apiKey,

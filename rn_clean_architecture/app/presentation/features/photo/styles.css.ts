@@ -27,7 +27,7 @@ export const RecycleView = styled.FlatList`
 export const ViewColumn = styled.View.attrs((props: ViewStyle) => ({
   marginLeft: props.marginLeft || 0,
 }))`
-  margin-left: ${(props: ViewStyle) => props.marginLeft};
+  margin-left: ${(props: ViewStyle) => props.marginLeft}px;
 `;
 
 export const TextPrimary = styled.Text.attrs((props: TextStyle) => ({

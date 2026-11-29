@@ -3,8 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 import {of} from 'rxjs';
 import {exhaustMap} from 'rxjs/operators';
 
-import {container, TYPES} from 'di';
-import {GetPhotoUseCase} from 'domain/usecases/photo/GetPhotoUseCase';
+import {useUseCases} from 'presentation/providers/UseCaseProvider';
 import {Hit} from 'domain/entities/photo';
 
 export function useBloc() {
@@ -13,7 +12,7 @@ export function useBloc() {
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState<string>();
   const [canLoadMore, setLoadMore] = useState<boolean>(false);
-  const getPhotoUseCase = container.get<GetPhotoUseCase>(TYPES.GetPhotoUseCase);
+  const {getPhoto: getPhotoUseCase} = useUseCases();
   let currentPageRef = useRef<number>(1);
 
   useEffect(() => {
@@ -26,9 +25,9 @@ export function useBloc() {
       getPhotoUseCase.execute({page: page, query: query}),
     ).pipe(exhaustMap(value => value));
     resultPhoto.subscribe({
-      next: (result: any) => {
+      next: result => {
         if (result.status === 'success') {
-          const hits: Hit[] = result?.result?.hits ?? [];
+          const hits: Hit[] = result.data.hits ?? [];
           setError(null);
           if (page === 1) {
             setPhotos(hits);
@@ -38,11 +37,13 @@ export function useBloc() {
           setLoadMore(hits.length >= 20);
         } else {
           setLoadMore(false);
-          const err = Array.isArray(result?.errors)
-            ? result.errors[0]
-            : result?.errors;
-          setError(err?.message ?? 'Failed to load photos');
+          setError(result.error.message || 'Failed to load photos');
         }
+      },
+      error: (e: unknown) => {
+        setLoadMore(false);
+        setError(e instanceof Error ? e.message : 'Failed to load photos');
+        setLoading(false);
       },
       complete: () => {
         setLoading(false);

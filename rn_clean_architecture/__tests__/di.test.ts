@@ -1,22 +1,42 @@
 import 'reflect-metadata';
-import {container} from 'di';
-import {TYPES} from 'di/types';
+import {beforeEach, describe, expect, it, jest} from '@jest/globals';
+
+const mockHttpRequest = jest.fn<(cfg: any) => Promise<any>>();
+jest.mock('axios', () => ({
+  __esModule: true,
+  default: {create: () => ({request: (cfg: any) => mockHttpRequest(cfg)})},
+}));
+jest.mock('data/config/Config', () => ({
+  getAppConfig: () => ({endpoint: 'http://test.invalid/', pixabayApiKey: 'k'}),
+}));
+
+import {container, TYPES} from 'di';
 import {GetPhotoUseCase} from 'domain/usecases/photo/GetPhotoUseCase';
-import {PhotoRepositoryImpl} from 'data/repositories/PhotoRepositoryImpl';
 
 describe('container wiring', () => {
-  it('injects the repository into the use case, not undefined', () => {
-    const useCase = container.get<GetPhotoUseCase>(TYPES.GetPhotoUseCase);
-    expect(useCase).toBeInstanceOf(GetPhotoUseCase);
-    // The whole point: a dropped parameter decorator injects undefined and the
-    // failure only shows up at the first call site.
-    expect((useCase as any)._repository).toBeDefined();
-    expect((useCase as any)._repository).toBeInstanceOf(PhotoRepositoryImpl);
+  beforeEach(() => {
+    mockHttpRequest.mockReset();
   });
 
-  it('injects the data source into the repository', () => {
-    const repo = container.get<PhotoRepositoryImpl>(TYPES.PhotoRepository);
-    expect((repo as any)._dataSource).toBeDefined();
-    expect(typeof (repo as any)._dataSource.getPhoto).toBe('function');
+  // A dropped parameter decorator injects undefined and only fails at the first
+  // call, so exercise the whole chain use case -> repository -> data source ->
+  // gateway instead of peeking at private fields.
+  it('resolves a use case whose dependencies reach the HTTP client', async () => {
+    mockHttpRequest.mockResolvedValue({
+      data: {total: 1, hits: [{id: 5, user: 1}]},
+    });
+
+    const useCase = container.get<GetPhotoUseCase>(TYPES.GetPhotoUseCase);
+    const out = await useCase.execute({page: 2, query: 'x'});
+
+    expect(mockHttpRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        params: expect.objectContaining({page: 2, q: 'x', key: 'k'}),
+      }),
+    );
+    expect(out).toMatchObject({
+      status: 'success',
+      data: {hits: [{id: 5, user: 1}]},
+    });
   });
 });

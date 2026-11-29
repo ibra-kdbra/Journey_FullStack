@@ -8,24 +8,14 @@ export type NetError = {
 
 export type ApiSuccessType<D> = {
   status: 'success';
-  result?: ApiResultType<D>;
+  // The parsed response body, as the server sent it.
+  result?: D;
 };
 
 export type ApiFailureType = {
   status: 'failed';
   errors: ErrorType[] | ErrorType;
   statusCode: number;
-};
-
-type StandardApiResult = {
-  currentPage: number;
-  totalPages: number;
-  perPage: number;
-  totalEntries: number;
-};
-
-export type ApiResultType<D> = StandardApiResult & {
-  data: D;
 };
 
 export type ErrorType = {

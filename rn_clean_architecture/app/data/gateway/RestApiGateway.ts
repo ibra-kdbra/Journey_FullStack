@@ -1,6 +1,6 @@
 import Axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
 import {getAppConfig} from 'data/config/Config';
-import {ApiReqType, ApiResType} from 'common/helper/APIHelper';
+import {ApiReqType, ApiResType, ErrorType} from 'common/helper/APIHelper';
 import {injectable} from 'inversify';
 
 @injectable()
@@ -28,20 +28,23 @@ export default class RestApiGateway {
         headers: req.headers,
       };
       const res = await this.http.request(config);
-      console.log('request:', res);
       return this.parseData<D>(res);
     } catch (err: any) {
-      const errors = this.handleError(err?.response?.data);
       return {
         status: 'failed',
-        errors,
+        errors: this.handleError(err),
         statusCode: err?.response?.status,
       };
     }
   }
 
-  handleError = (errResponse: any) => {
-    return errResponse?.message;
+  // Prefer the server's own message, then the transport's (timeout, no
+  // network), so a failure always carries a displayable { code, message }.
+  handleError = (err: any): ErrorType => {
+    return {
+      code: String(err?.response?.status ?? err?.code ?? 'UNKNOWN'),
+      message: err?.response?.data?.message ?? err?.message ?? 'Request failed',
+    };
   };
 
   parseData<D>(res: AxiosResponse): ApiResType<D> {

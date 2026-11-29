@@ -1,52 +1,77 @@
-/**
- * @format
- */
-
-import 'react-native';
+import {Text} from 'react-native';
 import React from 'react';
-import App from '../App';
-import {describe, expect, test} from '@jest/globals';
-import {container, TYPES} from 'di';
-// Note: import explicitly to use the types shiped with jest.
-import {it} from '@jest/globals';
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import renderer, {act} from 'react-test-renderer';
 
-// Note: test renderer must be required after react-native.
-import renderer from 'react-test-renderer';
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
-function sum(a: number, b: number) {
-  return a + b;
-}
-
-function filterByTerm(inputArr: {url: string}[], searchTerm: string) {
-  return inputArr.filter(function (arrayElement: {url: string}) {
-    return arrayElement.url.match(searchTerm);
-  });
-}
-
-it('renders correctly', () => {
-  // let ninja;
-  //
-  // beforeEach(() => {
-  //   ninja = myContainer.get<Warrior>(TYPES.Warrior);
-  // });
-  renderer.create(<App />);
+const mockExecute = jest.fn<(args: any) => Promise<any>>();
+// App.tsx is the composition root: replace the container so nothing real is
+// built, and replace axios so any stray request fails the test loudly.
+jest.mock('di', () => ({
+  container: {get: () => ({execute: (args: any) => mockExecute(args)})},
+  TYPES: {GetPhotoUseCase: 'GetPhotoUseCase'},
+}));
+jest.mock('axios', () => {
+  const fail = () => {
+    throw new Error('App test must not touch the network');
+  };
+  return {__esModule: true, default: {create: fail, request: fail}};
 });
 
-describe('sum module', () => {
-  test('adds 1 + 2 to equal 3', () => {
-    expect(sum(1, 2)).toBe(3);
-  });
-  test('adds 2 + 2 to equal 4', () => {
-    expect(sum(2, 2)).toBe(4);
-  });
-  test('it should filter by a search term (link)', () => {
-    const input = [
-      {id: 1, url: 'https://www.url1.dev'},
-      {id: 2, url: 'https://www.url2.dev'},
-      {id: 3, url: 'https://www.link3.dev'},
-    ];
+import App from '../App';
 
-    const output = [{id: 3, url: 'https://www.link3.dev'}];
-    expect(filterByTerm(input, 'link')).toEqual(output);
+const texts = (tree: renderer.ReactTestRenderer) =>
+  tree.root
+    .findAllByType(Text)
+    .map(n => n.props.children)
+    .flat();
+
+const mounted: renderer.ReactTestRenderer[] = [];
+async function render() {
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => {
+    tree = renderer.create(<App />);
+  });
+  mounted.push(tree);
+  return tree;
+}
+
+describe('App', () => {
+  // Unmount so VirtualizedList's batching timers die with the test instead of
+  // firing after Jest has torn the environment down.
+  afterEach(async () => {
+    await act(async () => {
+      mounted.splice(0).forEach(t => t.unmount());
+    });
+  });
+
+  beforeEach(() => {
+    mockExecute.mockReset();
+  });
+
+  it('loads page 1 through the use case and renders the photos', async () => {
+    mockExecute.mockResolvedValue({
+      status: 'success',
+      data: {
+        hits: [{id: 1, user: 'alice', tags: 'cat', likes: 3, comments: 1}],
+      },
+    });
+
+    const tree = await render();
+
+    expect(mockExecute).toHaveBeenCalledWith({page: 1, query: undefined});
+    expect(texts(tree)).toContain('alice');
+  });
+
+  it('shows the error message when the use case fails', async () => {
+    mockExecute.mockResolvedValue({
+      status: 'failed',
+      error: {code: '500', message: 'boom'},
+    });
+
+    const tree = await render();
+
+    expect(texts(tree)).toContain('boom');
   });
 });

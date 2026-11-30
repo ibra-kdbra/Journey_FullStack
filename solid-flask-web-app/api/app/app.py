@@ -3,6 +3,7 @@ from logging.handlers import RotatingFileHandler
 
 from celery import Celery, Task
 from flask import Flask, request
+from flask.typing import ResponseReturnValue
 from flask_limiter import RateLimitExceeded
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -72,10 +73,11 @@ def create_app(config_object: DevConfig | ProdConfig | TestConfig | None = None)
         ).to_response()
 
     @app.errorhandler(HTTPException)
-    def handle_http_error(error):
+    def handle_http_error(error: HTTPException) -> ResponseReturnValue:
         # Without this, the catch-all below turns werkzeug's NotFound,
         # MethodNotAllowed, etc. into 500 unknown_error responses.
-        if error.code is not None and error.code >= 500:
+        status = error.code or 500
+        if status >= 500:
             return handle_generic_error(error)
         app.logger.info(
             "%s %s - %s %s", request.method, request.path, error.code, error.name
@@ -83,7 +85,7 @@ def create_app(config_object: DevConfig | ProdConfig | TestConfig | None = None)
         return {
             "error": APIErrorEnum.invalid_request.value,
             "message": error.name,
-        }, error.code
+        }, status
 
     @app.errorhandler(Exception)
     def handle_generic_error(error):

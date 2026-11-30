@@ -132,6 +132,11 @@ const config: Config = {
 
   // The paths to modules that run some code to configure or set up the testing environment before each test
   setupFiles: ["<rootDir>/src/test/setupEnv.ts"],
+  // Three integration specs (CarsRepository, ListCategories, RentalsRepository)
+  // each initialise the shared test database and run its migrations. In
+  // parallel workers those races fail with "duplicate key value violates
+  // unique constraint pg_type_typname_nsp_index". Run suites one at a time.
+  maxWorkers: 1,
 
   // A list of paths to modules that run some code to configure or set up the testing framework before each test
   // setupFilesAfterEnv: [],

@@ -1,9 +1,10 @@
 import AnimatedTitle from "./AnimatedTitle";
 import Button from "./Button";
 
-const ImageClipBox = ({ src, clipClass }) => (
+// Images here are decorative, so alt defaults to empty.
+const ImageClipBox = ({ src, clipClass, alt = "" }) => (
   <div className={clipClass}>
-    <img src={src} />
+    <img src={src} alt={alt} />
   </div>
 );
 

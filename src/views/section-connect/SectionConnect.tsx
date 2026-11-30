@@ -13,6 +13,16 @@ type Props = {
   videoURL: string;
 };
 
+// Render each string as a text node, separated by <br />. Text is escaped by React.
+function renderLines(lines?: string[]): React.ReactNode {
+  return lines?.map((line, index) => (
+    <React.Fragment key={index}>
+      {index > 0 && <br />}
+      {line}
+    </React.Fragment>
+  ));
+}
+
 function SectionConnect(props: Props): React.ReactElement {
   const connectRef = useRef<HTMLDivElement | null>(null);
   const videoInfoRef = useRef<HTMLDivElement | null>(null);
@@ -65,14 +75,8 @@ function SectionConnect(props: Props): React.ReactElement {
     <section className="section-connect" ref={connectRef}>
       <div className="section-wrapper">
         <div className="video-info" ref={videoInfoRef}>
-          <h2
-            className="title"
-            dangerouslySetInnerHTML={{ __html: props.title?.join?.('<br />') }}
-          ></h2>
-          <h2
-            className="intro"
-            dangerouslySetInnerHTML={{ __html: props.intro?.join?.('<br />') }}
-          ></h2>
+          <h2 className="title">{renderLines(props.title)}</h2>
+          <h2 className="intro">{renderLines(props.intro)}</h2>
         </div>
         <video className="video" autoPlay playsInline loop muted ref={videoRef}>
           <source src={getImageUrl(props.videoURL)} />

@@ -313,6 +313,12 @@ updates:
     schedule: { interval: "weekly" }
     open-pull-requests-limit: 5
     commit-message: { prefix: "deps(node-solid)" }
+    # typescript majors are held: lint needs typescript-eslint, which peers
+    # `typescript <6.1` and refuses TS 7 ("typescript-eslint does not support
+    # TS 7.0"). TS 6 updates are fine. See docs/ENGINEERING.md.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       node-solid-minor:
         patterns: ["*"]
@@ -432,9 +438,18 @@ updates:
         update-types: ["major"]
 
   # ------------------------------------------------------------------ java
-  # hospital-management has no aggregator POM, so each service is its own entry.
-  # billing-service / clinical-service / scheduling-service ship sources but no
-  # pom.xml yet — add entries here once their POMs land.
+  # hospital-management has an aggregator POM (plugins and the module list) and
+  # one POM per service. Each is its own entry so a service's updates stay in one PR.
+  - package-ecosystem: "maven"
+    directory: "/hospital-management"
+    schedule: { interval: "weekly" }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: "deps(hospital-management)" }
+    groups:
+      hospital-management-minor:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
   - package-ecosystem: "maven"
     directory: "/hospital-management/billing-service"
     schedule: { interval: "weekly" }
@@ -505,6 +520,7 @@ updates:
   - package-ecosystem: "docker"
     directories:
       - "/solid-flask-web-app/ui"
+      - "/solid-flask-web-app/api"
       - "/RAG-streamlit/backend"
       - "/RAG-streamlit/frontend"
     schedule: { interval: "monthly" }
@@ -518,4 +534,18 @@ updates:
         versions: [">=3.13"]
     groups:
       base-images:
+        patterns: ["*"]
+
+  # Compose files carry the databases, caches and mail catchers the projects run
+  # against. They were unwatched, and `:latest` tags hid that nobody was looking.
+  - package-ecosystem: "docker-compose"
+    directories:
+      - "/solid-flask-web-app"
+      - "/RAG-streamlit/deployment"
+      - "/Hono-Postgres/docker"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: "deps(compose)" }
+    groups:
+      compose-images:
         patterns: ["*"]

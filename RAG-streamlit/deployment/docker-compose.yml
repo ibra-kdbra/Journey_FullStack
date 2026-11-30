@@ -111,8 +111,3 @@ services:
 networks:
   app-network:
     driver: bridge
-
-volumes:
-  milvus-data:
-  milvus-etcd-data:
-  milvus-minio-data:

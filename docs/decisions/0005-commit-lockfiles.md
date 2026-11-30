@@ -1,7 +1,20 @@
-# 0005 — Commit a lockfile for every Node project, and install from it
+# ADR-0005: Commit a lockfile for every Node project, and install from it
 
-**Status:** accepted
-**Date:** 2026-08-26
+- **Status:** accepted, and implemented (see the update below)
+- **Date:** 2026-08-26
+- **Scope:** `repo`
+
+> **Update, 2026-11-30.** The migration this ADR describes is finished. Every
+> Node project in `.github/projects.json` now commits exactly one lockfile for
+> its declared package manager, and `check-manifest.mjs` fails when one is
+> missing or when a second manager's lockfile appears. `learning-doc` replaced
+> its `yarn.lock` with `package-lock.json`, and the stray `pnpm-lock.yaml` files
+> in `sveltekit` and `solid-flask-web-app/ui` were removed in favour of npm.
+> `nuxt-clean-architecture` stays on pnpm and `Hono-Postgres` on Bun. The
+> `installFlags` escape hatch is down to two written-down exceptions
+> (`rn_clean_architecture`, `learning-doc`). The counts and the table below
+> describe the repository as it was on 2026-08-26 and are kept as the record of
+> why the decision was made; for the current state read the manifest.
 
 ## Context
 

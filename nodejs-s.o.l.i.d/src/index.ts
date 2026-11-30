@@ -3,7 +3,9 @@ import app from "./app";
 
 (async () => {
     try {
-        await sequelize.sync()
+        // The schema comes from the sequelize-cli migrations (npm run migrate:up);
+        // sync() would create tables from the models and drift from them.
+        await sequelize.authenticate()
         console.log('Connection has been established successfully.');
 
         app.listen(3000, () => {

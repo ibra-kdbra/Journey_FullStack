@@ -18,7 +18,7 @@ services:
     command: redis-server --appendonly yes
 
   mail:
-    image: maildev/maildev
+    image: maildev/maildev:2.1.0
     container_name: my-solid-app-maildev
     command:
       - "--incoming-user=mysolidapp@mail.com"

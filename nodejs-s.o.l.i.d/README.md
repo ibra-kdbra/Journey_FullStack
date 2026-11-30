@@ -35,6 +35,7 @@ npm run dev #start dev server
 npm run build #build production version
 npm start #build + start production version
 npm test #run the test suite (no database needed)
+npm run lint #eslint
 npm run migrate:up #migrate the tables
 npm run migrate:down #undo migration script
 npm run seed:up #seeding dummy data
@@ -59,7 +60,7 @@ GET /users/orders/:userId  (self or admin)
 
 POST /pay
 POST /notification/send
-POST /transfer/:platform
+POST /transfer/:platform  (paypal or stripe; other platforms get 404)
 
 ```
 

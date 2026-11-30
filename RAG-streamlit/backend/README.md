@@ -31,7 +31,7 @@ This is the backend service for the RAG (Retrieval-Augmented Generation) applica
 2. Clone the repository and navigate to the backend directory:
 
    ```bash
-   cd backend
+   cd RAG-streamlit/backend
    ```
 
 3. Install dependencies:
@@ -40,32 +40,19 @@ This is the backend service for the RAG (Retrieval-Augmented Generation) applica
    poetry install
    ```
 
-4. Create a `.env` file in the `src` directory with the following content:
+4. Create a `.env` file in the `src` directory from the template and fill in `API_KEY`:
 
-   ```env
-   # Shared secret clients send in the X-API-Key header (min 16 chars, required)
-   API_KEY=change-me-to-a-long-random-value
-
-   # Milvus Configuration
-   MILVUS_HOST=localhost
-   MILVUS_PORT=19530
-
-   # Ollama Configuration
-   OLLAMA_HOST=http://host.docker.internal:11434
-   OLLAMA_MODEL=qwen2:7b 
-
-   # RAG Configuration
-   CHUNK_SIZE=500
-   CHUNK_OVERLAP=100
-   MAX_TOKENS=2048
-   TEMPERATURE=0.7
-
-   # Logging Configuration
-   LOG_LEVEL=INFO
-
-   # Security Configuration
-   CORS_ORIGINS=http://localhost:8501,http://localhost:3000
+   ```bash
+   cp src/.env-template src/.env
    ```
+
+   [`src/.env-template`](src/.env-template) lists every variable the service
+   reads; the [Environment Variables](#environment-variables) table below
+   describes each one. `API_KEY` (at least 16 characters) is required and has
+   no default; generate one with
+   `python -c "import secrets; print(secrets.token_urlsafe(32))"` and use the
+   same value in the frontend's `.env`. When running outside Docker, point
+   `MILVUS_HOST` at `localhost` and `OLLAMA_HOST` at `http://localhost:11434`.
 
 5. Run the application locally:
 
@@ -96,6 +83,11 @@ The API will be available at `http://localhost:8000`.
    docker build -t rag-backend .
    ```
 
+   The image downloads the embedding model at build time and then runs
+   offline, so the build must use the same model the service is configured
+   with. Pass it as a build argument if it is not the default:
+   `docker build --build-arg EMBEDDING_MODEL=<model> -t rag-backend .`
+
 2. Run the container with environment variables:
 
    ```bash
@@ -114,10 +106,14 @@ If you prefer to pass environment variables directly:
 docker run -d \
   --name rag-backend \
   -p 8000:8000 \
+  -e API_KEY=change-me-to-a-long-random-value \
   -e MILVUS_HOST=localhost \
   -e MILVUS_PORT=19530 \
+  -e EMBEDDING_MODEL=all-MiniLM-L6-v2 \
+  -e COLLECTION_NAME=knowledge_base \
+  -e TOP_K=3 \
   -e OLLAMA_HOST=http://host.docker.internal:11434 \
-  -e OLLAMA_MODEL=qwen2:7b  \
+  -e OLLAMA_MODEL=qwen2:7b \
   -e CHUNK_SIZE=500 \
   -e CHUNK_OVERLAP=100 \
   -e MAX_TOKENS=2048 \
@@ -137,18 +133,31 @@ docker run -d \
 
 ## Environment Variables
 
+Settings are read by `src/models.py` (`Settings`) from the process environment
+or `src/.env`. [`src/.env-template`](src/.env-template) is the canonical
+example. Matching is case-sensitive and unknown variables are ignored.
+
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
+| API_KEY | Shared secret clients send in the `X-API-Key` header (min 16 chars); must match the frontend's `API_KEY` | - | Yes |
 | MILVUS_HOST | Milvus service hostname | - | Yes |
 | MILVUS_PORT | Milvus service port | - | Yes |
 | OLLAMA_HOST | Ollama service URL | - | Yes |
-| OLLAMA_MODEL | Default Ollama model | qwen2:7b  | No |
+| OLLAMA_MODEL | Default Ollama model | qwen2:7b | No |
+| ALLOWED_MODELS | Comma-separated extra models clients may request per call (`OLLAMA_MODEL` is always allowed) | empty | No |
+| EMBEDDING_MODEL | Sentence-transformers model used to embed queries. The Docker image bakes this model in at build time (build arg of the same name), so keep both in sync | sentence-transformers/all-MiniLM-L6-v2 | No |
+| COLLECTION_NAME | Milvus collection searched for context; must match the pipeline's `collection.name` | knowledge_base | No |
+| TOP_K | Number of chunks retrieved per query | 3 | No |
 | CHUNK_SIZE | Size of text chunks | 500 | No |
 | CHUNK_OVERLAP | Overlap between chunks | 100 | No |
 | MAX_TOKENS | Maximum tokens for output | 2048 | No |
 | TEMPERATURE | Model temperature | 0.7 | No |
 | LOG_LEVEL | Logging level | INFO | No |
 | CORS_ORIGINS | Allowed CORS origins | <http://localhost:8501,http://localhost:3000> | No |
+| LANGSMITH_TRACING | Enable LangSmith tracing (`true`/`false`). Not a `Settings` field: `tools.py` loads `.env` into the process environment so LangChain picks it up | unset (off) | No |
+| LANGSMITH_ENDPOINT | LangSmith API endpoint | LangChain default | No |
+| LANGSMITH_API_KEY | LangSmith API key (only needed when tracing) | - | No |
+| LANGSMITH_PROJECT | LangSmith project name | LangChain default | No |
 
 ## Development
 
@@ -158,12 +167,12 @@ docker run -d \
 poetry run pytest
 ```
 
-### Code Style
+### Linting
 
-This project uses black for code formatting:
+CI lints with [ruff](https://docs.astral.sh/ruff/) (configured in `pyproject.toml`):
 
 ```bash
-poetry run black .
+poetry run ruff check .
 ```
 
 ## Troubleshooting

@@ -66,9 +66,10 @@
         "install": true,
         "build": true,
         "lint": true,
-        "test": true
+        "test": true,
+        "typecheck": "typecheck"
       },
-      "notes": "Nuxt 4 with six numbered layers, each a step in the same refactor. Declares pnpm@9.15.5 and commits pnpm-lock.yaml, and CI honours both: `pnpm install --frozen-lockfile` verifies the lockfile as well as installing from it. All four checks pass: 363 lint errors and a test suite that could not start were both traced to dependencies the project used but never declared - typescript, without which @nuxt/eslint-config silently treats it as a JavaScript project, and a vitest 3 stack that cannot drive nuxt 4's vite 8. 110 tests pass, none skipped."
+      "notes": "Nuxt 4 with six numbered layers, each a step in the same refactor. Declares pnpm@9.15.5 and commits pnpm-lock.yaml, and CI honours both: `pnpm install --frozen-lockfile` verifies the lockfile as well as installing from it. All four checks pass: 363 lint errors and a test suite that could not start were both traced to dependencies the project used but never declared - typescript, without which @nuxt/eslint-config silently treats it as a JavaScript project, and a vitest 3 stack that cannot drive nuxt 4's vite 8. 110 tests pass, none skipped. typecheck runs `nuxt typecheck` (vue-tsc), exit 0; the script sets placeholder SUPABASE_URL/SUPABASE_KEY because nuxt.config registers @nuxtjs/supabase only when both exist and without it useSupabaseClient and the `supabase` config key have no types (issue #1796). typescript stays at ^6: @nuxt/eslint-config's typescript-eslint is the blocker (#1649), vue-tsc itself accepts it. @vitest/coverage-v8 is declared for test:coverage / test:ui (#1795)."
     },
     {
       "path": "angular-s.o.l.i.d-advanced",
@@ -97,7 +98,7 @@
         "test": true,
         "typecheck": "check"
       },
-      "notes": "lint runs eslint (typescript-eslint, eslint-plugin-astro, react-hooks) over .astro/.ts/.tsx. test runs `vitest run`: 2 tests that render src/pages/index.astro and 404.astro through the Astro container API with the React renderer registered, so the hydrated blocks are exercised too. typecheck runs `astro check` (25 files, 0 errors). typescript is pinned to ^6 because @astrojs/check peers `^5 || ^6` and the CLI refuses TS 7 outright (\"astro check does not currently support TypeScript 7.0\"); with that the peer conflict is gone, so npm ci no longer needs --legacy-peer-deps and installFlags was dropped (issue #1289). Dependabot is told to skip typescript >=7 for this project. Unused packages were pruned (issue #1801); swiper stays because the unexported SwiperSlider component still imports it."
+      "notes": "lint runs eslint (typescript-eslint, eslint-plugin-astro, react-hooks) over .astro/.ts/.tsx. test runs `vitest run`: 2 tests that render src/pages/index.astro and 404.astro through the Astro container API with the React renderer registered, so the hydrated blocks are exercised too. typecheck runs `astro check` (25 files, 0 errors). typescript is pinned to ^6 because @astrojs/check peers `^5 || ^6` and the CLI refuses TS 7 outright (\"astro check does not currently support TypeScript 7.0\"); with that the peer conflict is gone, so npm ci no longer needs --legacy-peer-deps and installFlags was dropped (issue #1289). Dependabot is told to skip typescript >=7 for this project. Unused packages were pruned (issues #1801, #1803: the unused SwiperSlider component and the swiper dependency are gone). Tailwind is CSS-first (@theme in src/layouts/global.css, no tailwind.config). The site origin comes from SITE_URL (see .env.example)."
     },
     {
       "path": "sveltekit",
@@ -204,10 +205,10 @@
       "checks": {
         "install": true,
         "build": true,
-        "lint": false,
+        "lint": true,
         "test": true
       },
-      "notes": "build runs tsc. A `typecheck` script is also available. No lint script is defined. test runs `node --test` through tsx over test/*.test.ts: 35 tests covering authentication and authorisation on the /users routes (anonymous 401, forged/expired/alg=none tokens, wrong-user and non-admin 403, login), error responses, the in-memory repositories and loading EnvConfig without a .env file. Controllers depend on the IUserRepository/IOrderRepository interfaces and the tests build the app with the in-memory repositories (createApp), so no MySQL is needed. typecheck stays off: it is `tsc --noEmit` over the same files build already compiles with `tsc`, so it would double the job for no extra signal (issue #1360)."
+      "notes": "build runs tsc. A `typecheck` script is also available. lint is eslint (typescript-eslint recommended, flat config, exit 0); typescript-eslint peers `typescript <6.1`, so this project is held at TypeScript ^6 like API_s.o.l.i.d_TS (docs/ENGINEERING.md). test runs `node --test` through tsx over test/*.test.ts: 39 tests covering the injected DIP/ISP/LSP demo dependencies (POST /transfer/:platform selects the implementation), authentication and authorisation on the /users routes (anonymous 401, forged/expired/alg=none tokens, wrong-user and non-admin 403, login), error responses, the in-memory repositories and loading EnvConfig without a .env file. Controllers depend on the IUserRepository/IOrderRepository interfaces and the tests build the app with the in-memory repositories (createApp), so no MySQL is needed. typecheck stays off: it is `tsc --noEmit` over the same files build already compiles with `tsc`, so it would double the job for no extra signal (issue #1360)."
     },
     {
       "path": "nestjs-s.o.l.i.d",
@@ -251,9 +252,10 @@
         "install": true,
         "build": false,
         "lint": true,
+        "typecheck": "typecheck",
         "test": true
       },
-      "notes": "Bun + Hono + Postgres. Registered under the bun ecosystem so Dependabot writes bun.lock. lint is biome, check-only (22 files, 2 infos, exit 0); the mutating form lives in lint:fix so CI checks rather than rewrites. test is a real integration suite: it applies the committed migrations (db:migrate), refuses to run unless the DATABASE_URL database name ends in _test, and truncates the table between cases, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. That step also exports DATABASE_URL, because a postgresql://user:pass@host string in this env block makes the runner drop the whole matrix as a suspected secret. 13 tests (POST, GET list, GET by id, the test-database guard, error handler), verified against a live Postgres 16. tsc --noEmit also passes (bun run typecheck). .env.test is gitignored and unnecessary - the suite passes with the file absent. No build script is defined; bun runs the TypeScript directly.",
+      "notes": "Bun + Hono + Postgres. Registered under the bun ecosystem so Dependabot writes bun.lock. lint is biome, check-only (22 files, 2 infos, exit 0); the mutating form lives in lint:fix so CI checks rather than rewrites. test is a real integration suite: it applies the committed migrations (db:migrate), refuses to run unless the DATABASE_URL database name ends in _test, and truncates the table between cases, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. That step also exports DATABASE_URL, because a postgresql://user:pass@host string in this env block makes the runner drop the whole matrix as a suspected secret. 13 tests (POST, GET list, GET by id, the test-database guard, error handler), verified against a live Postgres 16. typecheck runs `tsc --noEmit` (bun run typecheck, exit 0; tsconfig types are bun and node, and the spec imports its test functions from bun:test). .env.test is gitignored and unnecessary - the suite passes with the file absent. No build script is defined; bun runs the TypeScript directly.",
       "postgres": "hono_test",
       "env": {
         "NODE_ENV": "test"
@@ -282,10 +284,10 @@
       "checks": {
         "install": true,
         "build": false,
-        "lint": false,
+        "lint": true,
         "test": true
       },
-      "notes": "Streamlit UI. install runs `poetry check --lock` then `poetry install`; 6 tests pass. No build step and no linter configured. No linter is configured, so lint stays off."
+      "notes": "Streamlit UI. install runs `poetry check --lock` then `poetry install`; 40 tests pass. No build step. lint is ruff, run as `poetry run ruff check .` and observed clean, with the same rule selection as RAG-streamlit/backend (E4/E7/E9/F plus I, UP and B) and target py312."
     },
     {
       "path": "RAG-streamlit/pipelines",
@@ -299,7 +301,7 @@
         "lint": true,
         "test": true
       },
-      "notes": "Ingestion pipeline. install verified (~3.5 min; the torch/transformers tree is ~5.7 GB). test is 9 tests, all passing, and needs neither a live Milvus nor network access - verified by running the suite with HF_HUB_OFFLINE=1 and the proxy variables unset. The recorded reason it used to be off was wrong: test_milvus_connector_collection_creation does not need a Milvus server, it was simply missing the mock_models fixture its two sibling tests apply, so constructing a MilvusConnector reached Hugging Face to download all-MiniLM-L6-v2. test_markdown_processor was failing on a real defect - parse_markdown loaded the front matter and then discarded it, returning a header dict built by indexing an HTML string as if it were a mapping, so metadata was always empty. build is off because a Poetry library has no build step. lint is ruff, run as `poetry run ruff check .` and observed clean. It first ran ruff's default set, which found 8 real problems - six unused imports, a dead local in process_markdown and a bare `except` in main's shutdown path that would have swallowed KeyboardInterrupt. The selection is now E4/E7/E9/F plus I, UP and B, matching RAG-streamlit/backend, and B immediately found 11 more: every re-raise in pipeline.py wrapped its cause without `from e`, so __cause__ was None on all of them. target-version is pinned to py39 because pyproject declares ^3.9 and ruff's default target drifts between releases - though nothing exercises that floor, since this entry pins 3.12. black, isort, mypy and pylint stay in the dev group but gate nothing: black alone wanted a 754-line reformat that would have found none of it."
+      "notes": "Ingestion pipeline. install verified (~3.5 min; the torch/transformers tree is ~5.7 GB). test is 9 tests, all passing, and needs neither a live Milvus nor network access - verified by running the suite with HF_HUB_OFFLINE=1 and the proxy variables unset. The recorded reason it used to be off was wrong: test_milvus_connector_collection_creation does not need a Milvus server, it was simply missing the mock_models fixture its two sibling tests apply, so constructing a MilvusConnector reached Hugging Face to download all-MiniLM-L6-v2. test_markdown_processor was failing on a real defect - parse_markdown loaded the front matter and then discarded it, returning a header dict built by indexing an HTML string as if it were a mapping, so metadata was always empty. build is off because a Poetry library has no build step. lint is ruff, run as `poetry run ruff check .` and observed clean. It first ran ruff's default set, which found 8 real problems - six unused imports, a dead local in process_markdown and a bare `except` in main's shutdown path that would have swallowed KeyboardInterrupt. The selection is now E4/E7/E9/F plus I, UP and B, matching RAG-streamlit/backend, and B immediately found 11 more: every re-raise in pipeline.py wrapped its cause without `from e`, so __cause__ was None on all of them. target-version is pinned to py39 because pyproject declares ^3.9 and ruff's default target drifts between releases - though nothing exercises that floor, since this entry pins 3.12. black, isort, mypy and pylint were removed from the dev group (they gated nothing)."
     },
     {
       "path": "RAG-streamlit/backend",

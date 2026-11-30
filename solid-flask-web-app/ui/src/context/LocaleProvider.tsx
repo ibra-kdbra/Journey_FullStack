@@ -4,6 +4,7 @@ import {
   createContext,
   createSignal,
   createResource,
+  createEffect,
   useContext,
   JSXElement,
 } from 'solid-js'
@@ -57,6 +58,11 @@ export function LocaleProvider(props: { children: JSXElement }) {
       console.error(`Could not load locale '${locale}', using 'en'`, error)
       return defaultDict
     }
+  })
+
+  // Keep <html lang> in step with the selected locale (screen readers, hyphenation).
+  createEffect(() => {
+    document.documentElement.lang = locale()
   })
 
   const translationsAccessor = () => translations() ?? defaultDict

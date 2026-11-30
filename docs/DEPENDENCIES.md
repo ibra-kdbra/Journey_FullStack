@@ -24,8 +24,8 @@ version?" It is **"what breaks, and who finds out?"**
    rediscovering them in CI logs.
 5. **One project at a time.** Never fix a shared symptom by bumping the same
    package everywhere in one PR. Each project builds independently here.
-6. **A held dependency needs a written reason and a clearing condition.** The one
-   current hold is recorded in [known open work](ENGINEERING.md#known-open-work).
+6. **A held dependency needs a written reason and a clearing condition.** The
+   current holds are listed in [known open work](ENGINEERING.md#known-open-work).
 7. **A hold needs an `ignore` rule, not just a closed PR.** Dependabot recreates a
    closed PR on its next run unless the target version is already satisfied or
    `dependabot.yml` ignores it. Closing without the rule buys one week of quiet and
@@ -74,7 +74,7 @@ packages named in its manifest `notes`:
 | `rn_clean_architecture` | `react-native-fast-image@8.6.3` peers `react@^17 \|\| ^18`; project is on 19.x |
 | `learning-doc` | `better-sqlite3@13` exceeds `@nuxt/content`'s `peerOptional ^12.5.0` |
 
-That short list is the point. Applied to all sixteen the flag silenced peer
+That short list is the point. Applied to every Node project the flag silenced peer
 conflicts everywhere and deferred them to the build, where they surfaced as
 errors naming neither package involved — the Angular `compiler-cli` row above is
 exactly that. Thirteen projects now fail loudly at install instead.

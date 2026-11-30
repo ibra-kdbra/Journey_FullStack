@@ -8,7 +8,7 @@
     "moduleResolution": "bundler",
     // Best practices
     "strict": true,
-    "types": ["node", "jest"],
+    "types": ["bun", "node"],
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     // Some stricter flags

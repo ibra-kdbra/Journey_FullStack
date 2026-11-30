@@ -47,12 +47,12 @@ export const Commands: FC<CommandsProps> = ({ commands, headers }) => {
                                         {cmd.command}
                                     </td>
                                     <td className="p-4">
-                                        <code className="bg-primary/10 px-2 py-1 rounded text-primary">
+                                        <code className="bg-primary/10 px-2 py-1 rounded-md text-primary">
                                             {cmd.npm}
                                         </code>
                                     </td>
                                     <td className="p-4">
-                                        <code className="bg-primary/10 px-2 py-1 rounded text-primary">
+                                        <code className="bg-primary/10 px-2 py-1 rounded-md text-primary">
                                             {cmd.yarn}
                                         </code>
                                     </td>

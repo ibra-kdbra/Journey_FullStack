@@ -18,23 +18,18 @@ This directory contains the Docker Compose configuration for deploying the RAG (
 ## Directory Structure
 
 ```bash
-.
-├── docker-compose.yml
-├── milvus.yaml
-├── vols/
-│   ├── etcd/
-│   ├── minio/
-│   └── milvus/
-├── backend/
-│   ├── Dockerfile
-│   ├── pyproject.toml
-│   └── src/
-│       └── app.py
-└── frontend/
-    ├── Dockerfile
-    ├── pyproject.toml
-    └── src/
-        └── app.py
+RAG-streamlit/
+├── backend/             # FastAPI service (built by the compose file)
+├── frontend/            # Streamlit UI (built by the compose file)
+└── deployment/
+    ├── docker-compose.yml
+    ├── milvus.yaml
+    ├── .env-template    # copy to .env (EMBEDDING_MODEL, MinIO credentials)
+    ├── README.md
+    └── vols/            # created by you (see below); bind-mounted data
+        ├── etcd/
+        ├── minio/
+        └── milvus/
 ```
 
 ## Deployment Steps
@@ -138,13 +133,13 @@ The deployment uses the following configuration files:
 1. `docker-compose.yml`: Defines all services and their relationships
 2. `milvus.yaml`: Contains Milvus-specific configuration
    - No SSL enabled; Milvus authorization is off by default (ports are bound to localhost only)
-   - Local storage paths configured
+   - Local storage paths configured (data lives in the `./vols` bind mounts, not named volumes)
    - Basic logging settings
 
 ## Production Considerations
 
 1. **Security**
-   - Update CORS settings in backend/app.py
+   - Set `CORS_ORIGINS` in `backend/src/.env` to your real frontend origins
    - MinIO credentials are required env vars (`MINIO_ACCESS_KEY_ID`, `MINIO_SECRET_ACCESS_KEY` in `deployment/.env`); there are no defaults
    - Milvus (19530) and Attu (8088) publish to 127.0.0.1 only; use an SSH tunnel or reverse proxy with auth for remote access, and enable `security.authorizationEnabled` in milvus.yaml (clients then need credentials)
    - Configure proper network isolation

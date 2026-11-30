@@ -9,7 +9,6 @@ export default defineConfig({
   ],
   build: {
     target: 'esnext',
-    polyfillDynamicImport: false,
   },
   server: {
     port: 5173,

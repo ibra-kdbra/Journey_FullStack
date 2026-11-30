@@ -6,7 +6,7 @@ import { FlatCompat } from '@eslint/eslintrc'
  * Flat config. ESLint 10 no longer reads `.eslintrc.js`, so the old config
  * could not load and `npm run lint` failed before linting anything.
  *
- * @react-native/eslint-config 0.87 is still an eslintrc-style object, so
+ * @react-native/eslint-config 0.88 is still an eslintrc-style object, so
  * FlatCompat translates it rather than us restating its rule set. Two things
  * that translation needs, neither of them obvious:
  *

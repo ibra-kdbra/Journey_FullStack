@@ -1,6 +1,6 @@
 ## 🚀 Project using Clean Architecture recommend by Google Developer
 This guide encompasses best practices and recommended architecture for building robust, high-quality apps
-- [Guide to app architecture (Gooogle Developers)](https://developer.android.com/topic/architecture?continue=https%3A%2F%2Fdeveloper.android.com%2Fcourses%2Fpathways%2Fandroid-architecture%3Fhl%3Dvi%23article-https%3A%2F%2Fdeveloper.android.com%2Ftopic%2Farchitecture)
+- [Guide to app architecture (Google Developers)](https://developer.android.com/topic/architecture?continue=https%3A%2F%2Fdeveloper.android.com%2Fcourses%2Fpathways%2Fandroid-architecture%3Fhl%3Dvi%23article-https%3A%2F%2Fdeveloper.android.com%2Ftopic%2Farchitecture)
 ## Introduction
 This sample demonstrates how one can
 
@@ -10,28 +10,39 @@ This sample demonstrates how one can
 
 ```
 ├── common
+|   ├── di (injection tokens)
 |   └── helper
 ├── data
 |   ├── config
 |   ├── datasources
 |   ├── gateway
 |   ├── helper
+|   ├── mappers
 |   ├── models
 |   └── repositories
-├── di (dependency injection)
-├── domain 
+├── di (dependency injection container)
+├── domain
 |   ├── entities
 |   ├── repositories
 |   └── usecases
 └── presentation
-    ├── assests
     ├── components
-    ├── contants
     ├── features
-    ├── localizations
-    ├── navigations
-    └── utils
+    └── providers
 ```
+
+## Getting started
+
+Requires Node 18+ and the React Native [environment setup](https://reactnative.dev/docs/set-up-your-environment) for the platform you target.
+
+```bash
+npm install --legacy-peer-deps   # or `npm ci --legacy-peer-deps` for a clean, locked install
+cp .env.example .env             # then set PIXABAY_API_KEY (see Configuration)
+cd ios && bundle install && bundle exec pod install && cd ..   # iOS only
+npm run android                  # or: npm run ios
+```
+
+Other scripts: `npm start` (Metro), `npm test` (jest), `npm run typecheck` (`tsc --noEmit`), `npm run lint`.
 
 #### Dependencies
 - [Axios](https://github.com/axios/axios) : http client
@@ -40,17 +51,23 @@ This sample demonstrates how one can
 
 # Module Structure
 
-<p align="center">
-  <img src="" />
-</p>
+```
+presentation  ->  domain  <-  data
+(UI, hooks)       (use cases,   (repositories impl,
+                   entities,     data sources,
+                   repository    gateways)
+                   interfaces)
+```
 
-There are 3 main modules to help separate the code. They are Data, Domain, and Presentaion.
+Dependencies point inwards: both `presentation` and `data` depend on `domain`, and `domain` depends on neither. `di` wires the implementations to the interfaces.
+
+There are 3 main modules to help separate the code. They are Data, Domain, and Presentation.
 
 - **Data** contains Local Storage, APIs, Data objects (Request/Response object, DB objects), and the repository implementation.
 
 - **Domain** contains UseCases, Domain Objects/Models, and Repository Interfaces
 
-- **Presentaion** contains UI, View Objects, Widgets, etc. Can be split into separate modules itself if needed. For example, we could have a module called Device handling things like camera, location, etc.
+- **Presentation** contains UI, View Objects, Widgets, etc. Can be split into separate modules itself if needed. For example, we could have a module called Device handling things like camera, location, etc.
 
 
 # Package structure
@@ -82,3 +99,5 @@ cp .env.example .env   # then set PIXABAY_API_KEY
 npx react-native start --reset-cache
 ```
 `PIXABAY_API_KEY` is read by `babel.config.js` (from `.env` or the shell) and inlined at bundle time.
+
+`getAppConfig()` picks the environment from `__DEV__`: development builds use the `Dev` config, release bundles the `Production` one. Dev can point at a local mock or proxy through the optional `API_ENDPOINT` variable; Production always uses `https://pixabay.com/api/`.

@@ -12,7 +12,6 @@
  *   TypeError: Cannot read properties of undefined (reading 'PhotoRemoteDataSource')
  */
 export const TYPES = {
-  StorageGateway: Symbol.for('StorageGateway'),
   RestApiGateway: Symbol.for('RestApiGateway'),
   PhotoRemoteDataSource: Symbol.for('PhotoRemoteDataSource'),
   PhotoRemoteDataSourceImpl: Symbol.for('PhotoRemoteDataSourceImpl'),

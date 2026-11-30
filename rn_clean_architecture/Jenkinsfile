@@ -1,8 +1,11 @@
+// Requires a NodeJS installation named "NodeJS-22" (Node 22) under
+// Manage Jenkins > Tools, with the NodeJS plugin installed. Change NODEJS_TOOL
+// below if your installation is named differently.
 pipeline {
     agent any
 
     environment {
-        PATH = "/usr/bin:$PATH"
+        NODEJS_TOOL = 'NodeJS-22'
     }
 
     stages {
@@ -14,25 +17,29 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                script {
-                    nodejs(nodeJSInstallationName: 'YourNodeJSInstallation') {
-                        sh 'npm install'
-                    }
+                nodejs(nodeJSInstallationName: env.NODEJS_TOOL) {
+                    sh 'npm ci --legacy-peer-deps'
                 }
             }
         }
 
-//         stage('Build') {
-//             steps {
-//                 script {
-//                     nodejs(nodeJSInstallationName: 'YourNodeJSInstallation') {
-//                         sh 'npx react-native build-android'
-//                         sh 'npx react-native build-ios'
-//                     }
-//                 }
-//             }
-//         }
+        stage('Typecheck') {
+            steps {
+                nodejs(nodeJSInstallationName: env.NODEJS_TOOL) {
+                    sh 'npm run typecheck'
+                }
+            }
+        }
 
-        // Add more stages as needed (e.g., testing, deployment)
+        stage('Test') {
+            steps {
+                nodejs(nodeJSInstallationName: env.NODEJS_TOOL) {
+                    sh 'npm test -- --ci'
+                }
+            }
+        }
+
+        // Native builds go through Gradle and Xcode, not npm, so they are left
+        // to a runner with the Android SDK / macOS toolchain.
     }
 }

@@ -26,7 +26,7 @@ module.exports = {
     // `npx react-native start --reset-cache` after changing the value.
     [
       'transform-inline-environment-variables',
-      {include: ['PIXABAY_API_KEY']},
+      {include: ['PIXABAY_API_KEY', 'API_ENDPOINT']},
     ],
     'babel-plugin-transform-typescript-metadata',
     [

@@ -1,5 +1,5 @@
 module.exports = {
-  // React Native 0.87 no longer ships jest-preset.js at its package root; the
+  // React Native 0.87 and later no longer ship jest-preset.js at its package root; the
   // preset was extracted to @react-native/jest-preset. Without this, jest dies
   // with 'Module react-native should have "jest-preset.js" ... at the root'.
   preset: '@react-native/jest-preset',

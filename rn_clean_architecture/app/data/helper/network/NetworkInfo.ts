@@ -1,16 +1,16 @@
 import NetInfo from '@react-native-community/netinfo';
 
 export default class NetworkInfo {
-  static isConnected() {
-    NetInfo.fetch()
-      .then(state => {
-        console.log('Connection type', state.type);
-        console.log('Is connected?', state.isConnected);
-        return state.isConnected;
-      })
-      .catch(() => {
-        return false;
-      });
-    return false;
+  /**
+   * Resolves to the device's current connectivity. An unknown state (netinfo
+   * reports `null` until it has probed) or a failed lookup counts as offline.
+   */
+  static async isConnected(): Promise<boolean> {
+    try {
+      const state = await NetInfo.fetch();
+      return state.isConnected === true;
+    } catch {
+      return false;
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 # Journey FullStack
 
-**One set of architectural ideas, worked through in twelve framework cultures.**
+**One set of architectural ideas, worked through in many framework cultures.**
 
 [![CI](https://github.com/ibra-kdbra/Journey_FullStack/actions/workflows/ci.yml/badge.svg)](https://github.com/ibra-kdbra/Journey_FullStack/actions/workflows/ci.yml)
 [![Hygiene](https://github.com/ibra-kdbra/Journey_FullStack/actions/workflows/hygiene.yml/badge.svg)](https://github.com/ibra-kdbra/Journey_FullStack/actions/workflows/hygiene.yml)
@@ -19,8 +19,8 @@
 
 ## What this is
 
-A **polyrepo living in one repository**: eighteen independent applications across
-five ecosystems, with no workspace file and no shared `node_modules`. That
+A **polyrepo living in one repository**: independent applications across
+several ecosystems, with no workspace file and no shared `node_modules`. That
 independence is deliberate — it is what makes the comparison possible.
 
 Most architectural advice is framework-shaped. "Use a repository pattern" means
@@ -152,15 +152,44 @@ to build.
 
 ---
 
-## Live demos
+## Other projects (separate branches)
 
-- [iPhone 3D Animation](https://iphone-3d-animate-vnext.vercel.app)
-- [Terminal Portfolio](https://terminal-theme-resume.netlify.app/)
-- [Web Avatar Creator](https://avatar-web-blend.netlify.app/)
-- [LeetCode Clone](https://leetcode-copy.netlify.app)
+Beyond the projects above, this repository carries a set of **orphan branches**.
+Each is a separate, unrelated project with its own history, not part of `main`.
+They are outside the manifest and CI contract described above: no `projects.json`
+entry, no Atlas page, and no checks run against them. They are kept as work
+samples, and each is one `git switch <branch>` away. Dates are the branch's last
+commit.
+
+| Branch | What it is | Last commit |
+|:---|:---|:---|
+| [`Beth_template`](https://github.com/ibra-kdbra/Journey_FullStack/tree/Beth_template) | HTMX starter templates (Bun, Drizzle, Turso) and a FastAPI + HTMX variant, with a write-up on HTMX | 2026-11-27 |
+| [`chat_portfolio`](https://github.com/ibra-kdbra/Journey_FullStack/tree/chat_portfolio) | A terminal-style portfolio site in HTML, Tailwind and plain JS commands (the Terminal Portfolio demo) | 2026-11-27 |
+| [`cloudv3`](https://github.com/ibra-kdbra/Journey_FullStack/tree/cloudv3) | A web file manager (Thunar-inspired) with a client and a server, run with docker-compose | 2026-11-27 |
+| [`dominium`](https://github.com/ibra-kdbra/Journey_FullStack/tree/dominium) | A multi-tenant SaaS website builder and agency dashboard with Stripe Connect (Next.js, Prisma, MySQL) | 2026-11-25 |
+| [`editorMark`](https://github.com/ibra-kdbra/Journey_FullStack/tree/editorMark) | A markdown note-taking desktop app (Electron, React) | 2026-11-27 |
+| [`flask_soft_ui_dashboard`](https://github.com/ibra-kdbra/Journey_FullStack/tree/flask_soft_ui_dashboard) | A dashboard template; its README is the Datta Able Django one despite the branch name | 2026-11-27 |
+| [`glider_transition`](https://github.com/ibra-kdbra/Journey_FullStack/tree/glider_transition) | A React, Three.js and GSAP page-transition experiment | 2024-05-19 |
+| [`gsap-honor`](https://github.com/ibra-kdbra/Journey_FullStack/tree/gsap-honor) | An imitation of the Honor MagicOS 7 homepage in React, GSAP and TypeScript | 2026-11-27 |
+| [`hestia-cp`](https://github.com/ibra-kdbra/Journey_FullStack/tree/hestia-cp) | A HestiaCP QuickApp installer that adds several Node.js apps behind nginx and pm2 | 2026-11-27 |
+| [`hypercalendar`](https://github.com/ibra-kdbra/Journey_FullStack/tree/hypercalendar) | A hypermedia-driven calendar proof of concept using HTMX and Hyperscript, no SPA | 2026-11-28 |
+| [`inventory-backend`](https://github.com/ibra-kdbra/Journey_FullStack/tree/inventory-backend) | An order and inventory backend for a seafood restaurant (Express, TypeORM, Jest, Docker) | 2026-11-28 |
+| [`iphone-3d_animation`](https://github.com/ibra-kdbra/Journey_FullStack/tree/iphone-3d_animation) | An iPhone 15 landing page in React, Three.js and GSAP (the iPhone 3D Animation demo) | 2026-11-27 |
+| [`leetCode`](https://github.com/ibra-kdbra/Journey_FullStack/tree/leetCode) | A LeetCode clone (Next.js, Firebase, Recoil; the LeetCode Clone demo) | 2026-11-27 |
+| [`minimap`](https://github.com/ibra-kdbra/Journey_FullStack/tree/minimap) | A react-three-fiber third-person controller with a minimap | 2025-07-09 |
+| [`nubilum`](https://github.com/ibra-kdbra/Journey_FullStack/tree/nubilum) | A Next.js and Convex markdown and diagram document editor in the style of eraser.io | 2026-11-27 |
+| [`padabot`](https://github.com/ibra-kdbra/Journey_FullStack/tree/padabot) | A SaaS event-monitoring app with per-event API endpoints (Next.js, Hono, Prisma) | 2026-11-27 |
+| [`quiz_next_app`](https://github.com/ibra-kdbra/Journey_FullStack/tree/quiz_next_app) | A quiz app in Next.js with Vitest tests, deployed on Netlify | 2026-11-27 |
+| [`web_avatar`](https://github.com/ibra-kdbra/Journey_FullStack/tree/web_avatar) | A 3D avatar hero section in react-three-fiber (the Web Avatar Creator demo) | 2026-11-27 |
+| [`zentry-styled`](https://github.com/ibra-kdbra/Journey_FullStack/tree/zentry-styled) | A clone of the Zentry website in React, GSAP and Tailwind, for study only | 2025-03-16 |
 
 ---
 
-<div align="center">
-<sub>Entries describe what the code <em>is</em>, not what its directory name promises.</sub>
-</div>
+## Live demos
+
+Their source lives on the branches above.
+
+- [iPhone 3D Animation](https://iphone-3d-animate-vnext.vercel.app) — source: [`iphone-3d_animation`](https://github.com/ibra-kdbra/Journey_FullStack/tree/iphone-3d_animation). **Currently unavailable.**
+- [Terminal Portfolio](https://terminal-theme-resume.netlify.app/) — source: [`chat_portfolio`](https://github.com/ibra-kdbra/Journey_FullStack/tree/chat_portfolio)
+- [Web Avatar Creator](https://avatar-web-blend.netlify.app/) — source: [`web_avatar`](https://github.com/ibra-kdbra/Journey_FullStack/tree/web_avatar)
+- [LeetCode Clone](https://leetcode-copy.netlify.app) — source: [`leetCode`](https://github.com/ibra-kdbra/Journey_FullStack/tree/leetCode)

@@ -63,10 +63,10 @@ docker_latest: ## Build a docker container and tag it with 'latest'
 docker_stable: ## Build a docker container and tag it with the current git version tag and 'stable'
 	docker build -t $(DOCKERHUB_NAMESPACE)/my-solid-app-ui:$(VERSION) -t $(DOCKERHUB_NAMESPACE)/my-solid-app-ui:stable .
 
-docker_push_latest: ## Push the odcker container with the tag 'latest'
+docker_push_latest: ## Push the docker container with the tag 'latest'
 	docker push $(DOCKERHUB_NAMESPACE)/my-solid-app-ui:latest
 
-docker_push_stable: ## Push the odcker containers with the current git version tag and 'stable'
+docker_push_stable: ## Push the docker containers with the current git version tag and 'stable'
 	docker push $(DOCKERHUB_NAMESPACE)/my-solid-app-ui:$(VERSION)
 	docker push $(DOCKERHUB_NAMESPACE)/my-solid-app-ui:stable
 

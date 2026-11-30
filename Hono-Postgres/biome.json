@@ -20,8 +20,7 @@
       "!**/dist",
       "!**/migrations",
       "!**/package.json",
-      "!**/tsconfig.json",
-      "!**/jest.config.js"
+      "!**/tsconfig.json"
     ]
   },
   "linter": {
@@ -110,7 +109,6 @@
       "!dist",
       "!migrations",
       "!node_modules",
-      "!jest.config.js",
       "!drizzle.config.ts",
       "!eslint.config.mjs",
       "!commitlint.config.ts"

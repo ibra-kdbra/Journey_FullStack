@@ -3,7 +3,7 @@ title: Engineering Atlas (this site)
 description: The Nuxt Content platform that renders the Atlas and the course material.
 project: learning-doc
 track: tooling
-stack: [Nuxt 4, Nuxt Content, Tailwind, Pinia]
+stack: [Nuxt 4, Nuxt Content, Tailwind]
 status: reference
 compare: [astro-starter, nuxt-clean-architecture]
 ---
@@ -28,7 +28,7 @@ content/
                   from a private repository, not kept in git
 components/
   ui/  common/  content/  course/  docs/  custom/
-composables/      useTheme  useCodeInputAnalysis
+composables/      useTheme
 utils/
   atlas.ts        the project registry this site renders
   academy.ts      the course registry, checked against content/courses/

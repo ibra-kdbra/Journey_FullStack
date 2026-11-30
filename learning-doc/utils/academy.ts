@@ -64,8 +64,8 @@ export function parseLessonPath(path: string): LessonRef | null {
     const parts = path.split('/').filter(Boolean);
     if (parts[0] !== 'courses' || parts.length < 3) return null;
 
-    const course = parts[1];
-    const lesson = parts[parts.length - 1];
+    const course = parts[1]!;
+    const lesson = parts[parts.length - 1]!;
     const group = parts.slice(2, -1).join('/');
     const match = lesson.match(/(\d+)/);
 
@@ -73,7 +73,7 @@ export function parseLessonPath(path: string): LessonRef | null {
         course,
         group,
         lesson,
-        order: match ? parseInt(match[1], 10) : 0,
+        order: match ? parseInt(match[1]!, 10) : 0,
     };
 }
 

@@ -295,6 +295,11 @@ updates:
     schedule: { interval: "weekly" }
     open-pull-requests-limit: 5
     commit-message: { prefix: "deps(atlas)" }
+    # typescript 7 is held: vue-tsc (the typecheck added in #1962) cannot load
+    # TypeScript 7. TS 6 updates are fine. See docs/ENGINEERING.md.
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     groups:
       nuxt-platform:
         patterns: ["nuxt", "@nuxt/*", "@nuxtjs/*", "nitropack", "vue"]

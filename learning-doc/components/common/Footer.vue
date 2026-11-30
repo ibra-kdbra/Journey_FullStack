@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, MessageCircle } from "@lucide/vue";
+import { BookOpen } from "@lucide/vue";
 import GithubIcon from "~/components/ui/GithubIcon.vue";
 
 const year = new Date().getFullYear();
@@ -36,18 +36,6 @@ const year = new Date().getFullYear();
                                 All Courses
                             </NuxtLink>
                         </li>
-                        <li>
-                            <NuxtLink to="/courses/rust/lesson_0"
-                                class="text-xs text-[rgb(var(--color-text-soft))] hover:text-[rgb(var(--color-accent-blue))] transition-colors">
-                                Rust
-                            </NuxtLink>
-                        </li>
-                        <li>
-                            <NuxtLink to="/courses/golang/lesson_0"
-                                class="text-xs text-[rgb(var(--color-text-soft))] hover:text-[rgb(var(--color-accent-blue))] transition-colors">
-                                Go
-                            </NuxtLink>
-                        </li>
                     </ul>
                 </div>
 
@@ -58,17 +46,10 @@ const year = new Date().getFullYear();
                     </h3>
                     <ul class="space-y-2">
                         <li>
-                            <a href="https://github.com" target="_blank" rel="noopener"
+                            <a href="https://github.com/ibra-kdbra/Journey_FullStack" target="_blank" rel="noopener"
                                 class="inline-flex items-center gap-1.5 text-xs text-[rgb(var(--color-text-soft))] hover:text-[rgb(var(--color-accent-blue))] transition-colors">
                                 <GithubIcon :size="13" />
                                 GitHub
-                            </a>
-                        </li>
-                        <li>
-                            <a href="#"
-                                class="inline-flex items-center gap-1.5 text-xs text-[rgb(var(--color-text-soft))] hover:text-[rgb(var(--color-accent-blue))] transition-colors">
-                                <MessageCircle :size="13" />
-                                Discord
                             </a>
                         </li>
                     </ul>

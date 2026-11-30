@@ -101,7 +101,7 @@ see [`.github/projects.json`](.github/projects.json).
 | Project | Stack | Demonstrates | Status |
 |:---|:---|:---|:---|
 | [`astro-starter`](astro-starter/) | Astro 7, React, Tailwind v4 | Islands as dependency inversion for the browser | reference |
-| [`learning-doc`](learning-doc/) | Nuxt 4, Nuxt Content, PocketBase | The Engineering Atlas itself — content as a validated collection | reference |
+| [`learning-doc`](learning-doc/) | Nuxt 4, Nuxt Content | The Engineering Atlas itself — content as a validated collection | reference |
 
 ---
 

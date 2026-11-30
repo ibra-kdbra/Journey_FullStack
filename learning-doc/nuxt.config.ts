@@ -1,7 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   css: ["~/assets/css/courses.css"],
-  modules: ["@nuxt/content", "@nuxtjs/tailwindcss", "@pinia/nuxt", "@nuxt/icon", "@vueuse/motion/nuxt"],
+  modules: ["@nuxt/content", "@nuxtjs/tailwindcss", "@nuxt/icon"],
 
   app: {
     head: {

@@ -6,7 +6,6 @@ import gsap from 'gsap';
 import { useStore } from '../App';
 import { lerp } from '../util/math';
 import { useLocation } from 'react-router-dom';
-import { useControls } from 'leva';
 
 import vertexDefault from './shaders/home/vertexDefault';
 import vertexDE from './shaders/home/vertexDE';

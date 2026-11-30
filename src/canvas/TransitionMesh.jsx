@@ -3,7 +3,6 @@ import { v4 as uuidv4 } from 'uuid';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import gsap from 'gsap';
-// import { useControls } from 'leva';
 
 import { useStore } from '../App';
 

@@ -66,9 +66,10 @@
         "install": true,
         "build": true,
         "lint": true,
-        "test": true
+        "test": true,
+        "typecheck": "typecheck"
       },
-      "notes": "Nuxt 4 with six numbered layers, each a step in the same refactor. Declares pnpm@9.15.5 and commits pnpm-lock.yaml, and CI honours both: `pnpm install --frozen-lockfile` verifies the lockfile as well as installing from it. All four checks pass: 363 lint errors and a test suite that could not start were both traced to dependencies the project used but never declared - typescript, without which @nuxt/eslint-config silently treats it as a JavaScript project, and a vitest 3 stack that cannot drive nuxt 4's vite 8. 110 tests pass, none skipped."
+      "notes": "Nuxt 4 with six numbered layers, each a step in the same refactor. Declares pnpm@9.15.5 and commits pnpm-lock.yaml, and CI honours both: `pnpm install --frozen-lockfile` verifies the lockfile as well as installing from it. All four checks pass: 363 lint errors and a test suite that could not start were both traced to dependencies the project used but never declared - typescript, without which @nuxt/eslint-config silently treats it as a JavaScript project, and a vitest 3 stack that cannot drive nuxt 4's vite 8. 110 tests pass, none skipped. typecheck runs `nuxt typecheck` (vue-tsc), exit 0; the script sets placeholder SUPABASE_URL/SUPABASE_KEY because nuxt.config registers @nuxtjs/supabase only when both exist and without it useSupabaseClient and the `supabase` config key have no types (issue #1796). typescript stays at ^6: @nuxt/eslint-config's typescript-eslint is the blocker (#1649), vue-tsc itself accepts it. @vitest/coverage-v8 is declared for test:coverage / test:ui (#1795)."
     },
     {
       "path": "angular-s.o.l.i.d-advanced",

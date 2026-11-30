@@ -27,3 +27,6 @@ node-compile-cache
 .env
 .env.*
 !.env.example
+
+# vitest coverage output
+coverage

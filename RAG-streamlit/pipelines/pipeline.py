@@ -10,10 +10,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 import frontmatter
-import markdown
 import yaml
 from keybert import KeyBERT
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pymilvus import (
     Collection,
     CollectionSchema,
@@ -324,33 +323,6 @@ class MarkdownProcessor:
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
 
-    @staticmethod
-    def parse_markdown(file_path: str) -> tuple[dict[str, Any], str]:
-        """Return a document's YAML front matter and its rendered HTML.
-
-        The front matter is the document's own metadata - title, author and
-        whatever else the author put there - so it is what the caller gets
-        back. Header text is already in the rendered HTML as <h1>..<h6>.
-        """
-        try:
-            with open(file_path, encoding="utf-8") as f:
-                post = frontmatter.load(f)
-            return dict(post.metadata), markdown.markdown(post.content)
-        except Exception as e:
-            raise ConfigError(f"Failed to parse markdown file {file_path}: {str(e)}") from e
-
-    @staticmethod
-    def chunk_text(text: str, chunk_size: int = 500, overlap: int = 100) -> list[str]:
-        """Split text into overlapping chunks of at most chunk_size."""
-        try:
-            splitter = RecursiveCharacterTextSplitter(
-                chunk_size=chunk_size,
-                chunk_overlap=overlap,
-            )
-            return splitter.split_text(text)
-        except Exception as e:
-            raise ModelError(f"Failed to chunk text: {str(e)}") from e
-
     def process_markdown(self, file_path: str) -> list[dict]:
         """Process a markdown file and return chunks with metadata."""
         # frontmatter.load strips the YAML preamble; reading the file raw left
@@ -400,11 +372,28 @@ class MarkdownProcessor:
         flush_section()
         return chunks
 
-def load_config(config_path="config.yaml") -> Config:
-    """Load and validate configuration."""
+DEFAULT_CONFIG_PATH = "config.yaml"
+
+
+def load_config(config_path: Optional[str] = None) -> Config:
+    """Load and validate configuration.
+
+    The file is ``config_path``, else ``$CONFIG_PATH``, else ``config.yaml``
+    (relative to the working directory). ``MILVUS_HOST`` and ``MILVUS_PORT``,
+    when set and non-empty, override ``milvus.host`` / ``milvus.port`` from the
+    file, so the same config works inside a Docker network without editing it.
+    """
+    config_path = config_path or os.getenv("CONFIG_PATH") or DEFAULT_CONFIG_PATH
     try:
         with open(config_path) as f:
             config_dict = yaml.safe_load(f)
+        milvus = dict(config_dict.get("milvus") or {})
+        if os.getenv("MILVUS_HOST"):
+            milvus["host"] = os.environ["MILVUS_HOST"]
+        if os.getenv("MILVUS_PORT"):
+            milvus["port"] = os.environ["MILVUS_PORT"]
+        if milvus:
+            config_dict["milvus"] = milvus
         return Config.from_dict(config_dict)
     except Exception as e:
         raise ConfigError(f"Failed to load config file: {str(e)}") from e
@@ -459,6 +448,12 @@ def process_documents(
 def parse_args(argv: Optional[list] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ingest markdown documents into Milvus.")
     parser.add_argument(
+        "--config",
+        default=None,
+        help="Path to the YAML config (default: $CONFIG_PATH, else config.yaml in the "
+        "current directory). MILVUS_HOST and MILVUS_PORT override the Milvus address in it.",
+    )
+    parser.add_argument(
         "--recreate",
         action="store_true",
         help="Drop and rebuild the collection if its schema differs from config.yaml "
@@ -470,7 +465,7 @@ def main(argv: Optional[list] = None):
     args = parse_args(argv)
     try:
         # Load and validate config
-        config = load_config()
+        config = load_config(args.config)
         
         # Initialize Milvus connector
         milvus_client = MilvusConnector(config)

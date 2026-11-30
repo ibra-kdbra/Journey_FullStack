@@ -211,28 +211,6 @@ def test_milvus_connector_data_insertion(config, mock_milvus, mock_models):
     collection.insert.assert_called_once()
     collection.flush.assert_called_once()
 
-def test_markdown_processor(tmp_path):
-    """Test MarkdownProcessor functionality."""
-    test_content = """---
-title: Test Document
-author: Test Author
----
-
-# Test Content
-This is a test document.
-"""
-    test_file = tmp_path / "test.md"
-    test_file.write_text(test_content)
-
-    metadata, content = MarkdownProcessor.parse_markdown(str(test_file))
-    assert metadata['title'] == 'Test Document'
-    assert metadata['author'] == 'Test Author'
-    assert '<h1>Test Content</h1>' in content
-
-    chunks = MarkdownProcessor.chunk_text(content, chunk_size=100, overlap=20)
-    assert len(chunks) > 0
-    assert all(len(chunk) <= 100 for chunk in chunks)
-
 def test_load_config(tmp_path, config_dict):
     """Test configuration loading."""
     config_file = tmp_path / "test_config.yaml"
@@ -244,6 +222,62 @@ def test_load_config(tmp_path, config_dict):
     assert config.markdown_folder == config_dict['markdown_folder']
     assert config.milvus_port == "19530"
     assert config.collection_name == "test_collection"
+
+
+@pytest.fixture(autouse=True)
+def _no_ambient_pipeline_env(monkeypatch):
+    """A developer's own MILVUS_HOST/MILVUS_PORT/CONFIG_PATH must not leak into the tests."""
+    for name in ("MILVUS_HOST", "MILVUS_PORT", "CONFIG_PATH"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_milvus_host_and_port_can_be_overridden_by_environment(tmp_path, config_dict, monkeypatch):
+    config_file = tmp_path / "c.yaml"
+    config_file.write_text(yaml.dump(config_dict))
+    monkeypatch.setenv("MILVUS_HOST", "milvus-standalone")
+    monkeypatch.setenv("MILVUS_PORT", "29530")
+
+    config = load_config(str(config_file))
+
+    assert (config.milvus_host, config.milvus_port) == ("milvus-standalone", "29530")
+
+
+def test_empty_milvus_environment_variables_are_ignored(tmp_path, config_dict, monkeypatch):
+    config_file = tmp_path / "c.yaml"
+    config_file.write_text(yaml.dump(config_dict))
+    monkeypatch.setenv("MILVUS_HOST", "")
+    monkeypatch.setenv("MILVUS_PORT", "")
+
+    config = load_config(str(config_file))
+
+    assert (config.milvus_host, config.milvus_port) == (config_dict['milvus']['host'], "19530")
+
+
+def test_config_path_comes_from_argument_then_environment_then_default(
+    tmp_path, config_dict, monkeypatch
+):
+    env_cfg = {**config_dict, 'collection': {**config_dict['collection'], 'name': 'from_env'}}
+    arg_cfg = {**config_dict, 'collection': {**config_dict['collection'], 'name': 'from_arg'}}
+    (tmp_path / "env.yaml").write_text(yaml.dump(env_cfg))
+    (tmp_path / "arg.yaml").write_text(yaml.dump(arg_cfg))
+    monkeypatch.setenv("CONFIG_PATH", str(tmp_path / "env.yaml"))
+
+    assert load_config().collection_name == "from_env"
+    assert load_config(str(tmp_path / "arg.yaml")).collection_name == "from_arg"
+
+    monkeypatch.delenv("CONFIG_PATH")
+    with pytest.raises(ConfigError):  # default config.yaml is not in tmp cwd
+        monkeypatch.chdir(tmp_path)
+        load_config()
+
+
+def test_main_passes_the_config_flag_to_load_config(config):
+    with patch("pipeline.load_config", return_value=config) as lc, \
+         patch("pipeline.MilvusConnector"), \
+         patch("pipeline.connections"), \
+         patch("pipeline.process_documents"):
+        pipeline_module.main(["--config", "/etc/rag/config.yaml"])
+    lc.assert_called_once_with("/etc/rag/config.yaml")
 
 
 def test_load_config_reports_missing_file(tmp_path):

@@ -17,13 +17,21 @@ npm install
 ```
 
 ```
-npm dev
+npm run dev
 ```
+
+The dev server listens on http://localhost:3030 (see `vite.config.ts`).
 
 Build the Project
 
 ```
-npm build
+npm run build
+```
+
+Preview the production build locally (after `npm run build`)
+
+```
+npm run preview
 ```
 
 ## Preview

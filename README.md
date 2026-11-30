@@ -1,32 +1,50 @@
-# Getting Started
+# Quiz App
 
-First, run the development server:
+A trivia quiz built with Next.js (App Router), React 19, TypeScript, Tailwind CSS 4 and Zustand. Questions come from the free [Open Trivia Database](https://opentdb.com) (OpenTDB) API; no API key is needed.
+
+## Features
+
+- Choose a category, difficulty, question type (multiple choice / true-false) and number of questions
+- Timed mode with a per-question countdown (default 15 s); an unanswered question reveals the correct answer when time runs out
+- Answer order is shuffled for every question (Fisher-Yates)
+- Score tracking with a results screen, confetti for good scores and a "New Personal Best" badge
+- Score history (last 10 runs) stored in the browser's `localStorage`
+- Light/dark theme toggle, sound effects and background music toggle
+- API layer with caching of the category list, request rate limiting, retry with backoff and friendly error messages (rate limit, no results, network failure)
+
+## Getting started
+
+Requires Node.js 20.9 or newer (`.nvmrc` pins 20).
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| Command                 | What it does                                  |
+| ----------------------- | --------------------------------------------- |
+| `npm run dev`           | Start the dev server                          |
+| `npm run build`         | Production build                              |
+| `npm start`             | Serve the production build                    |
+| `npm run lint`          | Run ESLint                                    |
+| `npm test`              | Run the Vitest unit tests (watch mode)        |
+| `npm run test:ui`       | Run Vitest with its browser UI                |
+| `npm run test:coverage` | Run the tests with coverage                   |
 
-## Learn More
+Use `npx vitest run` for a single non-watch test run (for example in CI).
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `app/` - App Router pages (`app/page.tsx` is the quiz setup screen, `app/@quiz/page.tsx` the quiz itself)
+- `components/` - UI components (dropdowns, buttons, toggles, confetti)
+- `lib/` - OpenTDB API client (`api.ts`), score history, sounds and utilities
+- `store/` - Zustand store holding the quiz configuration and score
+- `__tests__/` - unit tests for the API layer, store, score history and shuffle
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The app is configured for [Netlify](https://www.netlify.com) via `netlify.toml` (`npm run build`, publish `.next`, `NODE_VERSION = "20"`, matching `.nvmrc` and the `engines` field in `package.json`). Connect the repository branch in Netlify and it builds on every push; no environment variables are required.

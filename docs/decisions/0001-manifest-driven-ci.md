@@ -6,6 +6,8 @@
 
 ## Context
 
+_Counts below are as of 2026-08-25; the live project list is `.github/projects.json`._
+
 This repository holds seventeen independent applications across five ecosystems
 (npm, Bun, Poetry, Maven, pip). There is no workspace tooling to enumerate them,
 and no single command that builds everything.

@@ -1,10 +1,19 @@
 # ADR-0003: Reframe `learning-doc` as the Engineering Atlas
 
-- **Status:** accepted
+- **Status:** accepted; the courses decision is superseded in part by [ADR-0006](0006-courses-in-private-repository.md)
 - **Date:** 2026-08-25
 - **Scope:** `learning-doc`
 
+> **Update, 2026-11-30.** The decision to "keep the existing courses" in the
+> tree no longer holds: the lessons now live in a private repository and are
+> fetched at build time, recorded in
+> [ADR-0006](0006-courses-in-private-repository.md). The Atlas decision itself
+> stands. The auth and progress-tracking description in Context is as of
+> 2026-08-25.
+
 ## Context
+
+_Counts below are as of 2026-08-25; the live project list is `.github/projects.json`._
 
 `learning-doc/` is a Nuxt 4 + Nuxt Content application with a genuinely good
 foundation: a discipline-centric navigation model, a token-driven design system,

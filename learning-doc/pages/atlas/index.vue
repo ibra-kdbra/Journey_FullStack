@@ -55,7 +55,7 @@ const inProgressCount = atlasProjects.filter((p) => p.status === "in-progress").
                         A polyrepo living in one repository. The point is not any single
                         project — it is the comparison between them: the same ideas about
                         dependency inversion, layering, and testable boundaries, worked
-                        through in twelve framework cultures.
+                        through many framework cultures.
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-3">

@@ -133,7 +133,7 @@ const activeTab = ref(ecosystemTools[0]);
 
                     <h1 class="mb-6 text-4xl sm:text-6xl font-black tracking-tight leading-[1.1] text-[rgb(var(--color-text))]">
                         One set of ideas,<br />
-                        <span class="text-[rgb(var(--color-accent-violet))]">twelve framework cultures</span>
+                        <span class="text-[rgb(var(--color-accent-violet))]">many framework cultures</span>
                     </h1>
 
                     <p class="mb-10 text-base sm:text-lg leading-relaxed max-w-2xl text-[rgb(var(--color-text-soft))]">

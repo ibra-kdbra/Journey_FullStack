@@ -93,7 +93,6 @@ const SideNavBottomMenu = ({ onFileCreate, length }: any) => {
                 defaultValue={fileName}
                 className="col-span-3 bg-transparent focus:border-none"
                 onChange={(e) => setFileName(e.target.value)}
-                onSubmit={() => console.log("submit")}
               />
             </div>
           </div>

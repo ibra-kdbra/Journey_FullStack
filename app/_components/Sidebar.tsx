@@ -22,9 +22,6 @@ const Sidebar = () => {
 
   const onFileCreate = (fileName: string) => {
     try {
-      console.log(
-        "payload" + JSON.stringify({ fileName, team: activeTeam.teamName })
-      );
       createFile({
         fileName,
         teamId: activeTeam?._id,
@@ -32,18 +29,16 @@ const Sidebar = () => {
         document: "",
         whiteboard: "",
       }).then(
-        (res) => {
+        () => {
           toast.success("File created successfully");
           getFiles();
-          console.log(res);
         },
-        (error) => {
+        () => {
           toast.error("Error creating file");
-          console.log(error);
         }
       );
-    } catch (error) {
-      console.log(error);
+    } catch {
+      toast.error("Error creating file");
     }
   };
 

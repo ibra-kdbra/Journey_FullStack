@@ -20,7 +20,6 @@ const page = () => {
     await createTeam({
       teamName,
     }).then((res) => {
-      console.log(res);
       if (res) {
         router.push("/dashboard");
         toast.success("Team created successfully");

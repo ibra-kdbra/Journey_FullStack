@@ -1,6 +1,8 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/types/element/types";
 import { Excalidraw, MainMenu, WelcomeScreen } from "@excalidraw/excalidraw";
+import { Id } from "@/convex/_generated/dataModel";
 import { FILE } from "../../dashboard/_components/DashboardTable";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -11,11 +13,11 @@ const Canvas = ({
   fileId,
   fileData,
 }: {
-  onSaveTrigger: any;
-  fileId: any;
+  onSaveTrigger: boolean;
+  fileId: Id<"files">;
   fileData: FILE;
 }) => {
-  const [whiteBoard, setWhiteBoard] = useState<any>();
+  const [whiteBoard, setWhiteBoard] = useState<readonly ExcalidrawElement[]>();
 
   useEffect(() => {
     whiteBoard && saveWhiteboard();

@@ -29,10 +29,18 @@ const NavBar = () => {
 
   // Manage audio playback
   useEffect(() => {
+    const audio = audioElementRef.current;
+    if (!audio) return;
+
     if (isAudioPlaying) {
-      audioElementRef.current.play();
+      // play() rejects when the browser's autoplay policy blocks it; reset the
+      // toggle so the UI matches what is actually playing.
+      audio.play()?.catch(() => {
+        setIsAudioPlaying(false);
+        setIsIndicatorActive(false);
+      });
     } else {
-      audioElementRef.current.pause();
+      audio.pause();
     }
   }, [isAudioPlaying]);
 

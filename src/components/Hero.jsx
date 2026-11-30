@@ -16,7 +16,12 @@ const Hero = () => {
   const [loading, setLoading] = useState(true);
   const [loadedVideos, setLoadedVideos] = useState(0);
 
+  // Number of hero video files (hero-1.mp4 ... hero-4.mp4), used to cycle.
   const totalVideos = 4;
+  // Number of <video> elements rendered below that report onLoadedData
+  // (mini preview, next video, background video). The loader clears once
+  // all of them have loaded.
+  const videosToLoad = 3;
   const nextVdRef = useRef(null);
 
   const handleVideoLoad = () => {
@@ -24,7 +29,7 @@ const Hero = () => {
   };
 
   useEffect(() => {
-    if (loadedVideos === totalVideos - 1) {
+    if (loadedVideos >= videosToLoad) {
       setLoading(false);
     }
   }, [loadedVideos]);
@@ -46,7 +51,10 @@ const Hero = () => {
           height: "100%",
           duration: 1,
           ease: "power1.inOut",
-          onStart: () => nextVdRef.current.play(),
+          onStart: () => {
+            // play() returns a promise that rejects if playback is blocked.
+            nextVdRef.current?.play()?.catch(() => {});
+          },
         });
         gsap.from("#current-video", {
           transformOrigin: "center center",

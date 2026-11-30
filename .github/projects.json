@@ -282,10 +282,10 @@
       "checks": {
         "install": true,
         "build": false,
-        "lint": false,
+        "lint": true,
         "test": true
       },
-      "notes": "Streamlit UI. install runs `poetry check --lock` then `poetry install`; 6 tests pass. No build step and no linter configured. No linter is configured, so lint stays off."
+      "notes": "Streamlit UI. install runs `poetry check --lock` then `poetry install`; 40 tests pass. No build step. lint is ruff, run as `poetry run ruff check .` and observed clean, with the same rule selection as RAG-streamlit/backend (E4/E7/E9/F plus I, UP and B) and target py312."
     },
     {
       "path": "RAG-streamlit/pipelines",

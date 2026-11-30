@@ -1,14 +1,11 @@
-import pytest
-from unittest.mock import MagicMock, patch, AsyncMock
-import streamlit as st
 import os
-import sys
-import asyncio
+from unittest.mock import MagicMock, patch
 
-# Add the parent directory to Python path
-#sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import pytest
 
-from src.app import ChatApp
+from api_client import APIError
+from app import BACKEND_ERROR_MESSAGE, ChatApp
+
 
 @pytest.fixture
 def mock_streamlit():
@@ -17,6 +14,7 @@ def mock_streamlit():
          patch('streamlit.title') as mock_title, \
          patch('streamlit.chat_input') as mock_chat_input, \
          patch('streamlit.chat_message') as mock_chat_message, \
+         patch('streamlit.error') as mock_error, \
          patch('streamlit.markdown') as mock_markdown, \
          patch('streamlit.empty') as mock_empty, \
          patch('streamlit.sidebar.checkbox') as mock_checkbox, \
@@ -37,6 +35,7 @@ def mock_streamlit():
             'title': mock_title,
             'chat_input': mock_chat_input,
             'chat_message': mock_chat_message,
+            'error': mock_error,
             'markdown': mock_markdown,
             'empty': mock_empty,
             'checkbox': mock_checkbox,
@@ -47,8 +46,8 @@ def mock_streamlit():
 def mock_api_client():
     """Fixture to mock API client."""
     # Mock the get_response function
-    with patch('src.app.get_response') as mock_get_response, \
-         patch('src.app.get_streaming_response') as mock_get_streaming_response:
+    with patch('app.get_response') as mock_get_response, \
+         patch('app.get_streaming_response') as mock_get_streaming_response:
         
         # Setup the regular response mock
         mock_get_response.return_value = "Test response"
@@ -70,16 +69,10 @@ def mock_api_client():
 @pytest.fixture
 def chat_app(mock_streamlit):
     """Fixture to create a ChatApp instance."""
-    with patch('src.app.load_dotenv'), \
-         patch('src.app.os.getenv', return_value='8501'):
-        app = ChatApp(use_streaming=True)
-        return app
+    return ChatApp(use_streaming=True)
 
 def test_chat_app_initialization(chat_app, mock_streamlit):
     """Test ChatApp initialization."""
-    # Verify port is set correctly
-    assert chat_app.port == 8501
-    
     # Verify page config was set
     mock_streamlit['set_page_config'].assert_called_once_with(
         page_title="Chat with RAG",
@@ -117,7 +110,7 @@ def test_handle_streaming_response_renders_progressively_and_saves_full_text(cha
         {'role': 'assistant', 'content': 'reply'},
         {'role': 'user', 'content': 'now'},
     ]
-    with patch('src.app.get_streaming_response', _fake_streaming(["Hello", " world", "!"], calls)):
+    with patch('app.get_streaming_response', _fake_streaming(["Hello", " world", "!"], calls)):
         chat_app._handle_streaming_response("now", placeholder)
 
     assert [c.args[0] for c in placeholder.markdown.call_args_list] == [
@@ -137,7 +130,7 @@ def test_handle_user_input_streams_into_the_assistant_message(chat_app, mock_str
     mock_placeholder = MagicMock()
     mock_streamlit['empty'].return_value = mock_placeholder
 
-    with patch('src.app.get_streaming_response', _fake_streaming(["Hi ", "there"])):
+    with patch('app.get_streaming_response', _fake_streaming(["Hi ", "there"])):
         chat_app._handle_user_input("Hello, how are you?")
 
     mock_streamlit['markdown'].assert_called_once_with("Hello, how are you?")
@@ -273,3 +266,45 @@ def test_non_streaming_sends_history(chat_app, mock_streamlit, mock_api_client):
         "follow up",
         [{'role': 'user', 'content': 'q1'}, {'role': 'assistant', 'content': 'a1'}],
     )
+
+
+def _failing_streaming(chunks_before_failure=()):
+    async def fake(user_input, callback=None, history=None):
+        for chunk in chunks_before_failure:
+            if callback:
+                callback(chunk)
+            yield chunk
+        raise APIError("backend down")
+    return fake
+
+
+def test_streaming_backend_error_shows_st_error_and_stores_no_assistant_turn(chat_app, mock_streamlit):
+    placeholder = MagicMock()
+    mock_streamlit['session_state']['messages'] = [{'role': 'user', 'content': 'hi'}]
+
+    with patch('app.get_streaming_response', _failing_streaming()):
+        chat_app._handle_streaming_response("hi", placeholder)
+
+    mock_streamlit['error'].assert_called_once_with(BACKEND_ERROR_MESSAGE)
+    assert mock_streamlit['session_state']['messages'] == [{'role': 'user', 'content': 'hi'}]
+
+
+def test_streaming_failure_after_partial_output_is_not_stored(chat_app, mock_streamlit):
+    placeholder = MagicMock()
+    mock_streamlit['session_state']['messages'] = [{'role': 'user', 'content': 'hi'}]
+
+    with patch('app.get_streaming_response', _failing_streaming(["Par"])):
+        chat_app._handle_streaming_response("hi", placeholder)
+
+    mock_streamlit['error'].assert_called_once_with(BACKEND_ERROR_MESSAGE)
+    assert [m['role'] for m in mock_streamlit['session_state']['messages']] == ['user']
+
+
+def test_non_streaming_backend_error_shows_st_error_and_stores_no_assistant_turn(chat_app, mock_streamlit):
+    chat_app.use_streaming = False
+
+    with patch('app.get_response', side_effect=APIError("backend down")):
+        chat_app._handle_user_input("hi")
+
+    mock_streamlit['error'].assert_called_once_with(BACKEND_ERROR_MESSAGE)
+    assert mock_streamlit['session_state']['messages'] == [{'role': 'user', 'content': 'hi'}]

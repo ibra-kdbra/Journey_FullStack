@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from src.api_client import APIClientError, APIClientFactory, RAGAPIClient
+from api_client import APIError, RAGAPIClient
 
 
 class FakeContent:
@@ -67,8 +67,8 @@ def _chunk(text):
 
 def test_422_raises_on_first_attempt():
     session = FakeSession([FakeResponse(status=422)])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(APIClientError, match="422"):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="422"):
             asyncio.run(_client()._get_response_async("hi"))
     assert session.calls == 1
 
@@ -79,15 +79,15 @@ def test_streaming_422_raises_on_first_attempt():
     async def consume():
         return [c async for c in _client()._get_streaming_response_async("hi")]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(APIClientError, match="422"):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="422"):
             asyncio.run(consume())
     assert session.calls == 1
 
 
 def test_5xx_is_still_retried():
     session = FakeSession([FakeResponse(status=503), FakeResponse(status=200)])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert asyncio.run(_client()._get_response_async("hi")) == "ok"
     assert session.calls == 2
 
@@ -103,8 +103,8 @@ def test_stream_failure_after_chunk_does_not_replay():
         async for c in _client()._get_streaming_response_async("hi"):
             seen.append(c)
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(APIClientError):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError):
             asyncio.run(consume())
     assert seen == ["a", "b"]
     assert session.calls == 1
@@ -119,7 +119,7 @@ def test_stream_failure_before_first_chunk_is_retried():
     async def consume():
         return [c async for c in _client()._get_streaming_response_async("hi")]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert asyncio.run(consume()) == ["a"]
     assert session.calls == 2
 
@@ -133,7 +133,7 @@ def test_history_is_sent_in_payload():
             return super().post(url, json=json, headers=headers)
 
     history = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
-    with patch("src.api_client.aiohttp.ClientSession", return_value=Spy([FakeResponse()])):
+    with patch("api_client.aiohttp.ClientSession", return_value=Spy([FakeResponse()])):
         asyncio.run(_client()._get_response_async("c", history))
     assert sent == [{"user_prompt": "c", "history": history}]
 
@@ -151,7 +151,7 @@ def test_api_key_is_sent_as_header():
             return super().post(url, json=json, headers=headers)
 
     client = RAGAPIClient(base_url="http://test", max_retries=1, retry_delay=0, api_key="k" * 16)
-    with patch("src.api_client.aiohttp.ClientSession", return_value=Spy([FakeResponse()])):
+    with patch("api_client.aiohttp.ClientSession", return_value=Spy([FakeResponse()])):
         asyncio.run(client._get_response_async("hi"))
     assert seen == [{"X-API-Key": "k" * 16}]
 
@@ -160,23 +160,22 @@ def test_api_key_is_sent_as_header():
 
 def test_200_returns_the_response_field():
     session = FakeSession([FakeResponse(body={"response": "hello"})])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert asyncio.run(_client()._get_response_async("hi")) == "hello"
     assert session.calls == 1
 
 
 def test_200_without_response_field_returns_empty_string():
     session = FakeSession([FakeResponse(body={})])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert asyncio.run(_client()._get_response_async("hi")) == ""
 
 
 def test_500_is_retried_then_raises_after_max_attempts():
     session = FakeSession([FakeResponse(status=500)])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(Exception, match="500") as exc:
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="500"):
             asyncio.run(_client()._get_response_async("hi"))
-    assert not isinstance(exc.value, APIClientError)
     assert session.calls == 3
 
 
@@ -187,8 +186,8 @@ def test_connection_error_is_retried_then_reported():
             raise ConnectionRefusedError("nope")
 
     session = Refusing([])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(Exception, match="Failed to get response after 3 attempts"):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="Failed to get response after 3 attempts"):
             asyncio.run(_client()._get_response_async("hi"))
     assert session.calls == 3
 
@@ -199,15 +198,15 @@ def test_streaming_500_is_retried_then_raises():
     async def consume():
         return [c async for c in _client()._get_streaming_response_async("hi")]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(Exception, match="500"):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="500"):
             asyncio.run(consume())
     assert session.calls == 3
 
 
 def test_sync_get_response_runs_the_async_path():
     session = FakeSession([FakeResponse(body={"response": "sync ok"})])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert _client().get_response("hi") == "sync ok"
 
 
@@ -225,9 +224,9 @@ def test_requests_go_to_the_documented_endpoints():
     async def consume():
         return [c async for c in _client()._get_streaming_response_async("hi")]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=chat):
+    with patch("api_client.aiohttp.ClientSession", return_value=chat):
         asyncio.run(_client()._get_response_async("hi"))
-    with patch("src.api_client.aiohttp.ClientSession", return_value=stream):
+    with patch("api_client.aiohttp.ClientSession", return_value=stream):
         asyncio.run(consume())
     assert urls == ["http://test/chat", "http://test/chat/stream"]
 
@@ -240,7 +239,7 @@ def _stream(lines, callback=None):
     async def consume():
         return [c async for c in _client()._get_streaming_response_async("hi", callback)]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         return asyncio.run(consume())
 
 
@@ -286,18 +285,11 @@ def test_public_streaming_wrapper_yields_the_same_chunks():
     async def consume():
         return [c async for c in _client().get_streaming_response("hi")]
 
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
         assert asyncio.run(consume()) == ["a", "b"]
 
 
 # --- configuration ------------------------------------------------------------
-
-def test_factory_builds_a_rag_client_and_rejects_unknown_types():
-    client = APIClientFactory.create_client("RAG", base_url="http://x", api_key="")
-    assert isinstance(client, RAGAPIClient) and client.base_url == "http://x"
-    with pytest.raises(ValueError, match="Unsupported"):
-        APIClientFactory.create_client("graphql")
-
 
 def test_base_url_and_key_default_from_environment(monkeypatch):
     monkeypatch.setenv("API_BASE_URL", "http://from-env:9000")
@@ -317,7 +309,7 @@ def test_non_json_200_body_is_retried_then_reported():
             raise ValueError("not json")
 
     session = FakeSession([BadJson()])
-    with patch("src.api_client.aiohttp.ClientSession", return_value=session):
-        with pytest.raises(Exception, match="not json"):
+    with patch("api_client.aiohttp.ClientSession", return_value=session):
+        with pytest.raises(APIError, match="not json"):
             asyncio.run(_client()._get_response_async("hi"))
     assert session.calls == 3

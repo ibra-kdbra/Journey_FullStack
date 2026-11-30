@@ -1,38 +1,34 @@
-from abc import ABC, abstractmethod
-from typing import Optional, AsyncGenerator, Callable
-import os
-import json
 import asyncio
-import aiohttp
+import json
 import logging
+import os
+from collections.abc import AsyncGenerator, Callable
+
+import aiohttp
 from dotenv import load_dotenv
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-class APIClientError(Exception):
-    """A failure that retrying cannot fix (4xx response, or a stream that already produced output)."""
+class APIError(Exception):
+    """The backend could not be reached or returned an error.
+
+    Every failure of the client surfaces as this type, so callers only need to
+    catch one exception. Some failures are raised immediately because retrying
+    cannot fix them (a 4xx response, or a stream that already produced output).
+    """
 
 
-class APIClientInterface(ABC):
-    @abstractmethod
-    def get_response(self, user_input: str, history: Optional[list] = None) -> str:
-        pass
-
-    @abstractmethod
-    async def get_streaming_response(self, user_input: str, callback: Optional[Callable[[str], None]] = None, history: Optional[list] = None) -> AsyncGenerator[str, None]:
-        pass
-
-class RAGAPIClient(APIClientInterface):
-    def __init__(self, base_url: Optional[str] = None, max_retries: int = 3, retry_delay: float = 1.0, api_key: Optional[str] = None):
+class RAGAPIClient:
+    def __init__(self, base_url: str | None = None, max_retries: int = 3, retry_delay: float = 1.0, api_key: str | None = None):
         load_dotenv()
         self.base_url = base_url or os.getenv("API_BASE_URL", "http://localhost:8000")
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         self.api_key = api_key if api_key is not None else os.getenv("API_KEY", "")
 
-    def get_response(self, user_input: str, history: Optional[list] = None) -> str:
+    def get_response(self, user_input: str, history: list | None = None) -> str:
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
@@ -40,7 +36,7 @@ class RAGAPIClient(APIClientInterface):
         finally:
             loop.close()
 
-    async def get_streaming_response(self, user_input: str, callback: Optional[Callable[[str], None]] = None, history: Optional[list] = None) -> AsyncGenerator[str, None]:
+    async def get_streaming_response(self, user_input: str, callback: Callable[[str], None] | None = None, history: list | None = None) -> AsyncGenerator[str, None]:
         async for chunk in self._get_streaming_response_async(user_input, callback, history):
             yield chunk
 
@@ -49,7 +45,7 @@ class RAGAPIClient(APIClientInterface):
         return {"X-API-Key": self.api_key} if self.api_key else {}
 
     @staticmethod
-    def _build_payload(user_input: str, history: Optional[list]) -> dict:
+    def _build_payload(user_input: str, history: list | None) -> dict:
         """Chat request body: the new prompt plus the earlier turns (oldest first)."""
         return {
             "user_prompt": user_input,
@@ -58,7 +54,7 @@ class RAGAPIClient(APIClientInterface):
             ],
         }
 
-    async def _get_response_async(self, user_input: str, history: Optional[list] = None) -> str:
+    async def _get_response_async(self, user_input: str, history: list | None = None) -> str:
         url = f"{self.base_url}/chat"
         payload = self._build_payload(user_input, history)
 
@@ -71,16 +67,16 @@ class RAGAPIClient(APIClientInterface):
                             return data.get("response", "")
                         else:
                             await self._log_and_retry(response, attempt)
-            except APIClientError:
+            except APIError:
                 raise
             except Exception as e:
                 if attempt < self.max_retries - 1:
                     logger.error(f"Request error (attempt {attempt+1}): {str(e)}")
                     await asyncio.sleep(self.retry_delay)
                 else:
-                    raise Exception(f"Failed to get response after {self.max_retries} attempts: {str(e)}")
+                    raise APIError(f"Failed to get response after {self.max_retries} attempts: {str(e)}") from e
 
-    async def _get_streaming_response_async(self, user_input: str, callback: Optional[Callable[[str], None]] = None, history: Optional[list] = None) -> AsyncGenerator[str, None]:
+    async def _get_streaming_response_async(self, user_input: str, callback: Callable[[str], None] | None = None, history: list | None = None) -> AsyncGenerator[str, None]:
         url = f"{self.base_url}/chat/stream"
         payload = self._build_payload(user_input, history)
 
@@ -96,20 +92,20 @@ class RAGAPIClient(APIClientInterface):
                             return
                         else:
                             await self._log_and_retry(response, attempt)
-            except APIClientError:
+            except APIError:
                 raise
             except Exception as e:
                 if yielded_any:
                     # Re-POSTing would replay chunks the caller already has.
                     logger.error(f"Streaming request failed after partial output: {str(e)}")
-                    raise APIClientError(f"Streaming response failed after partial output: {str(e)}") from e
+                    raise APIError(f"Streaming response failed after partial output: {str(e)}") from e
                 if attempt < self.max_retries - 1:
                     logger.error(f"Streaming request error (attempt {attempt+1}): {str(e)}")
                     await asyncio.sleep(self.retry_delay)
                 else:
-                    raise Exception(f"Failed to get streaming response after {self.max_retries} attempts: {str(e)}")
+                    raise APIError(f"Failed to get streaming response after {self.max_retries} attempts: {str(e)}") from e
 
-    async def _handle_response_stream(self, response: aiohttp.ClientResponse, callback: Optional[Callable[[str], None]]) -> AsyncGenerator[str, None]:
+    async def _handle_response_stream(self, response: aiohttp.ClientResponse, callback: Callable[[str], None] | None) -> AsyncGenerator[str, None]:
         async for line in response.content:
             line = line.decode('utf-8').strip()
             if not line.startswith("data: "):
@@ -123,7 +119,7 @@ class RAGAPIClient(APIClientInterface):
                     callback(content_or_error)
                 yield content_or_error
 
-    def _parse_stream_line(self, data: str) -> Optional[str]:
+    def _parse_stream_line(self, data: str) -> str | None:
         try:
             json_data = json.loads(data)
             if 'content' in json_data:
@@ -140,24 +136,20 @@ class RAGAPIClient(APIClientInterface):
         logger.error(f"API error (attempt {attempt+1}/{self.max_retries}): {response.status} - {error_text}")
         if 400 <= response.status < 500:
             # Client errors (e.g. 422 validation) will not succeed on retry.
-            raise APIClientError(f"API error: {response.status} - {error_text}")
+            raise APIError(f"API error: {response.status} - {error_text}")
         if attempt < self.max_retries - 1:
             await asyncio.sleep(self.retry_delay)
         else:
-            raise Exception(f"API error: {response.status} - {error_text}")
+            raise APIError(f"API error: {response.status} - {error_text}")
 
-class APIClientFactory:
-    @staticmethod
-    def create_client(client_type: str = "rag", **kwargs) -> APIClientInterface:
-        if client_type.lower() == "rag":
-            return RAGAPIClient(**kwargs)
-        raise ValueError(f"Unsupported client type: {client_type}")
+def get_response(user_input: str, history: list | None = None) -> str:
+    return RAGAPIClient().get_response(user_input, history)
 
-def get_response(user_input: str, history: Optional[list] = None) -> str:
-    client = APIClientFactory.create_client()
-    return client.get_response(user_input, history)
 
-async def get_streaming_response(user_input: str, callback: Optional[Callable[[str], None]] = None, history: Optional[list] = None) -> AsyncGenerator[str, None]:
-    client = APIClientFactory.create_client()
-    async for chunk in client.get_streaming_response(user_input, callback, history):
+async def get_streaming_response(
+    user_input: str,
+    callback: Callable[[str], None] | None = None,
+    history: list | None = None,
+) -> AsyncGenerator[str, None]:
+    async for chunk in RAGAPIClient().get_streaming_response(user_input, callback, history):
         yield chunk

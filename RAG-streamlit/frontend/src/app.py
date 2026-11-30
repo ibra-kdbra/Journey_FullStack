@@ -1,14 +1,20 @@
-import streamlit as st
-import os
 import asyncio
-from api_client import get_response, get_streaming_response
-from dotenv import load_dotenv
-from typing import List, Dict, Optional
+import logging
+
+import streamlit as st
+
+from api_client import APIError, get_response, get_streaming_response
+
+logger = logging.getLogger(__name__)
+
+BACKEND_ERROR_MESSAGE = (
+    "Sorry, I couldn't get a response from the backend. "
+    "Please check that it is running and try again."
+)
+
 
 class ChatApp:
     def __init__(self, use_streaming: bool = True):
-        load_dotenv()
-        self.port = int(os.getenv("STREAMLIT_PORT", 8501))
         self.use_streaming = use_streaming
         self._initialize_session_state()
         self._setup_page_config()
@@ -48,7 +54,11 @@ class ChatApp:
                 self._handle_streaming_response(user_input, response_placeholder)
             else:
                 # Use non-streaming response (backward compatibility)
-                response = get_response(user_input, self._previous_turns())
+                try:
+                    response = get_response(user_input, self._previous_turns())
+                except APIError as e:
+                    self._show_backend_error(response_placeholder, e)
+                    return
                 response_placeholder.markdown(response)
                 st.session_state["messages"].append({"role": "assistant", "content": response})
     
@@ -65,14 +75,25 @@ class ChatApp:
         
         # Run the async streaming function
         async def run_streaming():
-            async for chunk in get_streaming_response(user_input, update_placeholder, self._previous_turns()):
+            async for _chunk in get_streaming_response(user_input, update_placeholder, self._previous_turns()):
                 pass  # The callback handles the updates
         
         # Execute the async function
-        asyncio.run(run_streaming())
-        
+        try:
+            asyncio.run(run_streaming())
+        except APIError as e:
+            self._show_backend_error(placeholder, e)
+            return
+
         # Add the complete response to session state
         st.session_state["messages"].append({"role": "assistant", "content": full_response})
+
+    @staticmethod
+    def _show_backend_error(placeholder, error: APIError) -> None:
+        """Replace the pending assistant message with an error; nothing is stored in the history."""
+        logger.error("Backend request failed: %s", error)
+        placeholder.empty()
+        st.error(BACKEND_ERROR_MESSAGE)
 
     def run(self) -> None:
         """Run the chat application."""

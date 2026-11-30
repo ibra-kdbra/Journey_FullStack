@@ -252,9 +252,10 @@
         "install": true,
         "build": false,
         "lint": true,
+        "typecheck": "typecheck",
         "test": true
       },
-      "notes": "Bun + Hono + Postgres. Registered under the bun ecosystem so Dependabot writes bun.lock. lint is biome, check-only (22 files, 2 infos, exit 0); the mutating form lives in lint:fix so CI checks rather than rewrites. test is a real integration suite: it applies the committed migrations (db:migrate), refuses to run unless the DATABASE_URL database name ends in _test, and truncates the table between cases, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. That step also exports DATABASE_URL, because a postgresql://user:pass@host string in this env block makes the runner drop the whole matrix as a suspected secret. 13 tests (POST, GET list, GET by id, the test-database guard, error handler), verified against a live Postgres 16. tsc --noEmit also passes (bun run typecheck). .env.test is gitignored and unnecessary - the suite passes with the file absent. No build script is defined; bun runs the TypeScript directly.",
+      "notes": "Bun + Hono + Postgres. Registered under the bun ecosystem so Dependabot writes bun.lock. lint is biome, check-only (22 files, 2 infos, exit 0); the mutating form lives in lint:fix so CI checks rather than rewrites. test is a real integration suite: it applies the committed migrations (db:migrate), refuses to run unless the DATABASE_URL database name ends in _test, and truncates the table between cases, so CI starts the runner's PostgreSQL and creates the database named in the postgres field. That step also exports DATABASE_URL, because a postgresql://user:pass@host string in this env block makes the runner drop the whole matrix as a suspected secret. 13 tests (POST, GET list, GET by id, the test-database guard, error handler), verified against a live Postgres 16. typecheck runs `tsc --noEmit` (bun run typecheck, exit 0; tsconfig types are bun and node, and the spec imports its test functions from bun:test). .env.test is gitignored and unnecessary - the suite passes with the file absent. No build script is defined; bun runs the TypeScript directly.",
       "postgres": "hono_test",
       "env": {
         "NODE_ENV": "test"

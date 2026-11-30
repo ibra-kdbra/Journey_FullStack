@@ -60,10 +60,10 @@ export const CharacterController = () => {
   const isClicking = useRef(false);
 
   useEffect(() => {
-    const onMouseDown = (e) => {
+    const onMouseDown = () => {
       isClicking.current = true;
     };
-    const onMouseUp = (e) => {
+    const onMouseUp = () => {
       isClicking.current = false;
     };
     document.addEventListener("mousedown", onMouseDown);
@@ -98,7 +98,6 @@ export const CharacterController = () => {
       let speed = get().run ? RUN_SPEED : WALK_SPEED;
 
       if (isClicking.current) {
-        console.log("clicking", mouse.x, mouse.y);
         if (Math.abs(mouse.x) > 0.1) {
           movement.x = -mouse.x;
         }

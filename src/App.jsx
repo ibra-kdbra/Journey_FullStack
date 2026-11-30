@@ -1,5 +1,6 @@
 import { KeyboardControls, View } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
+import { Leva } from "leva";
 import { Vector3 } from "three";
 import { proxy } from "valtio";
 import { Experience } from "./components/Experience";
@@ -22,6 +23,8 @@ const keyboardMap = [
 function App() {
   return (
     <KeyboardControls map={keyboardMap}>
+      {/* Debug panel (leva): hidden in production builds, controls keep their defaults. */}
+      <Leva hidden={import.meta.env.PROD} />
       <Canvas
         shadows
         camera={{ position: [3, 3, 3], near: 0.1, fov: 40 }}

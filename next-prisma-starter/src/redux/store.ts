@@ -1,12 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit'
 
-import { user, post } from '@/redux/features'
 import { userApi } from '@/redux/api'
 import config from '@/config/default'
 
 const reducer = {
-	[user.name]: user.reducer,
-	[post.name]: post.reducer,
 	[userApi.reducerPath]: userApi.reducer,
 }
 

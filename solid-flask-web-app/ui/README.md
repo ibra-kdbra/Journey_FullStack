@@ -56,5 +56,5 @@ project and says so.
 
 ## Versions
 
-- Node v23
+- Node 22 (see `.nvmrc` and the `engines` field in `package.json`; the Dockerfile and CI use the same major)
 - For the rest see `package.json`

@@ -2,7 +2,6 @@ import { parse } from "csv-parse";
 import fs from "fs";
 import { inject, injectable } from "tsyringe";
 
-import { CategoryRepository } from "../../infra/typeorm/repositories/CategoryRepository";
 import { ICategoryRepository } from "../../repositories/ICategoriesRepository";
 
 interface IImportCategory {
@@ -12,7 +11,7 @@ interface IImportCategory {
 @injectable()
 class ImportCategoryUseCase {
     constructor(
-        @inject(CategoryRepository)
+        @inject("CategoryRepository")
         private categoriesRepository: ICategoryRepository,
     ) {}
 

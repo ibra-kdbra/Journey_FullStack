@@ -45,15 +45,15 @@ class CarsRepository implements ICarsRepository {
     async findAvaliable(brand?: string, categoryId?: string, name?: string): Promise<Car[]> {
         const carsQuery = this.repository
             .createQueryBuilder("c")
-            .where("available = :available", { available: true });
+            .where("c.available = :available", { available: true });
         if (brand) {
-            carsQuery.andWhere("brand = :brand", { brand });
+            carsQuery.andWhere("c.brand = :brand", { brand });
         }
         if (categoryId) {
-            carsQuery.andWhere("categoryId = :categoryId", { categoryId });
+            carsQuery.andWhere("c.categoryId = :categoryId", { categoryId });
         }
         if (name) {
-            carsQuery.andWhere("name = :name", { name });
+            carsQuery.andWhere("c.name = :name", { name });
         }
         const cars = await carsQuery.getMany();
         return cars;

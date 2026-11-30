@@ -1,3 +1,22 @@
+# RentX API
+
+Express 5 + TypeORM + tsyringe car-rental API (PostgreSQL). Interactive API docs are served at `/api-docs` (generated from `src/swagger.json`, which covers every route: session, user, categories, specifications, cars and rentals).
+
+## Setup
+
+Requirements: Node 22 and a running PostgreSQL.
+
+```bash
+npm ci                    # install dependencies
+cp .env.example .env      # then fill it in (see Configuration below)
+createdb rentx            # or any database named by DB_NAME
+npm run migration:run     # create the tables
+ADMIN_PASSWORD=change-me npm run seed:admin   # optional: create the admin user
+npm run dev               # http://localhost:3333, docs at /api-docs
+```
+
+Other scripts: `npm run build` (tsc to `dist/`), `npm run lint`, `npm test` (the integration specs need PostgreSQL; set `DATABASE_URL` or the `DB_*` variables), `npm run migration:revert`.
+
 # Car Registration
 
 **Functional Requirements (RF)**

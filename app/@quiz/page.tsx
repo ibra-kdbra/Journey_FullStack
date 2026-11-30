@@ -1,6 +1,6 @@
 "use client";
 
-import { cn, decodeHtmlEntities } from "@/lib/utils";
+import { cn, decodeHtmlEntities, shuffle } from "@/lib/utils";
 import { playSound } from "@/lib/sounds";
 import { saveScore, getBestScore, type ScoreRecord } from "@/lib/scoreHistory";
 import { fetchQuestions, RateLimitError, NoResultsError } from "@/lib/api";
@@ -40,11 +40,11 @@ export default function Quiz() {
       });
       
       if (data.results && data.results.length > 0) {
-        const shuffled = data.results.map((e: Question) => {
-          const allAnswers = [...e.incorrect_answers, e.correct_answer];
-          e.answers = allAnswers.sort(() => Math.random() - 0.5);
-          return e;
-        });
+        // Build new question objects; never mutate the objects returned by the API.
+        const shuffled = data.results.map((e: Question) => ({
+          ...e,
+          answers: shuffle([...e.incorrect_answers, e.correct_answer]),
+        }));
         setQuestions(shuffled);
       } else {
         setError("No questions available for this selection.");

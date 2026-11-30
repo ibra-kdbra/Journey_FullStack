@@ -1,5 +1,5 @@
 import {Injectable, Logger} from "@nestjs/common";
-import AWS from "aws-sdk";
+import {GetObjectCommand, PutObjectCommand, S3Client} from "@aws-sdk/client-s3";
 import {ConfigService} from "@nestjs/config";
 import {ProductService} from "../../product/service/product.service";
 import moment from "moment-timezone";
@@ -13,7 +13,7 @@ import {OrderService} from "../../order/service/order.service";
 @Injectable()
 export class ReportService {
 
-  private readonly s3Client: any;
+  private readonly s3Client: S3Client;
   private readonly bucketName: string;
   private readonly dailyReportGenerationTime: string;
   private readonly logger: Logger = new Logger(ReportService.name);
@@ -22,7 +22,12 @@ export class ReportService {
               private productService: ProductService,
               private orderService: OrderService) {
     const awsConfig = JSON.parse(this.configService.get<string>("AWS_KEY"));
-    this.s3Client = new AWS.S3(awsConfig);
+    // AWS_KEY keeps the SDK v2 shape: {accessKeyId, secretAccessKey, region}
+    const {accessKeyId, secretAccessKey, sessionToken, ...s3Options} = awsConfig;
+    this.s3Client = new S3Client({
+      ...s3Options,
+      ...(accessKeyId && secretAccessKey ? {credentials: {accessKeyId, secretAccessKey, sessionToken}} : {})
+    });
     this.bucketName = this.configService.get<string>("AWS_BUCKET_NAME");
     this.dailyReportGenerationTime = this.configService.get<string>("DAILY_REPORT_GENERATION_TIME");
   }
@@ -183,19 +188,21 @@ export class ReportService {
   }
 
   public async uploadFileToS3(imageBuffer: any, fileName: string) {
-    const params = { Bucket: this.bucketName, Key: fileName, Body: imageBuffer, ContentType: 'image/png', ACL: 'public-read' };
-    const { Location } = await this.s3Client.upload(params).promise();
-    return Location;
+    await this.s3Client.send(new PutObjectCommand({
+      Bucket: this.bucketName, Key: fileName, Body: imageBuffer, ContentType: 'image/png', ACL: 'public-read'
+    }));
+    const region = await this.s3Client.config.region();
+    return `https://${this.bucketName}.s3.${region}.amazonaws.com/${encodeURIComponent(fileName).replace(/%2F/g, '/')}`;
   }
 
   public async getFileFromS3(fileName: string) {
-    const params = {
+    const { Body } = await this.s3Client.send(new GetObjectCommand({
       Bucket: this.bucketName,
       Key: fileName
-    };
-    const { Body } = await this.s3Client.getObject(params).promise();
-    this.logger.log(`file: ${Body}`)
-    return Body;
+    }));
+    const buffer = Buffer.from(await Body.transformToByteArray());
+    this.logger.log(`file: ${fileName} (${buffer.length} bytes)`)
+    return buffer;
   }
 
 }

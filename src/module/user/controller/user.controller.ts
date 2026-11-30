@@ -1,4 +1,4 @@
-import {Body, Controller, Delete, Get, Logger, Param, Patch, Post} from "@nestjs/common";
+import {Body, Controller, Delete, Get, Param, Post} from "@nestjs/common";
 import {ApiBearerAuth, ApiOperation, ApiTags} from "@nestjs/swagger";
 import { UserService } from "../service/user.service";
 import {CurrentUser} from "../../../decorator/current-user.decorator";
@@ -8,8 +8,6 @@ import {UserInfoRequestDto} from "../dto/request/user-info.request.dto";
 @Controller('users')
 @ApiTags('users')
 export class UserController {
-  private readonly logger = new Logger(UserController.name);
-
   constructor(private readonly userService: UserService) {
   }
 

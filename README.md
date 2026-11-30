@@ -1,14 +1,14 @@
 # Winful fish restaurant Automation Solution
 
 ## Background
-Winful fish restaurant is a family-owned business with over a decade of experience in the seafood industry. The company heavily relies on QuickBooks for essential tasks such as invoicing, stocking, and accounting. However, manual processes have led to frequent errors in daily operations, prompting the need for an automated solution.
+Winful fish restaurant is a family-owned business with over a decade of experience in the seafood industry. The company heavily relies on QuickBooks for essential tasks such as invoicing, stocking, and accounting (this service does not integrate with QuickBooks). However, manual processes have led to frequent errors in daily operations, prompting the need for an automated solution.
 
 ## Challenges
 - Lack of a defined and automated process from order-taking to packaging, resulting in a notable number of human errors.
 - Absence of a digital product catalog, limiting customer engagement and sales opportunities.
 
 ## Solution
-To address these challenges, we have developed a Node.js application integrated with Twilio for real-time inventory tracking and order processing. The solution allows sales, warehouse, and admin personnel to use their smartphones to interact with a WhatsApp chatbot, enabling seamless communication and access to inventory information and reports.
+To address these challenges, we have developed a NestJS application integrated with Twilio for real-time inventory tracking and order processing. The solution allows sales, warehouse, and admin personnel to use their smartphones to interact with a WhatsApp chatbot, enabling seamless communication and access to inventory information and reports.
 
 ## Benefits of WhatsApp Integration
 - **Platform Portability**: WhatsApp is available on various platforms, ensuring accessibility for users regardless of their device.
@@ -31,12 +31,20 @@ To address these challenges, we have developed a Node.js application integrated 
 - Digital product catalog: Provide customers with a digital catalog for easy browsing and ordering.
 - WhatsApp chatbot: Enable sales, warehouse, and admin personnel to interact with the system via WhatsApp for convenience and efficiency.
 
+## Tech stack
+NestJS 10 (Node.js, TypeScript), TypeORM with MySQL (migrations only), Firebase Auth for bearer tokens, Twilio WhatsApp webhooks, and chartjs-node-canvas + AWS S3 (SDK v3) for the report charts.
+
 ## How to Use
-1. **Setup Twilio Integration**: Configure Twilio to enable communication between the Node.js application and WhatsApp.
-2. **Install Dependencies**: Install the necessary dependencies by running `npm install`.
-3. **Configure QuickBooks Integration**: Integrate the application with QuickBooks to enable seamless data exchange.
-4. **Run the Application**: Start the Node.js application using `npm start`.
-5. **Interact via WhatsApp**: Sales, warehouse, and admin personnel can now interact with the system via WhatsApp to access inventory information, place orders, and generate reports.
+Prerequisites: Node.js 18+, a MySQL 8 database (docker compose can start one), a Firebase service account, a Twilio account with a WhatsApp sender, and an S3 bucket for report images.
+
+1. **Install dependencies**: `npm ci`. The `canvas` package used for charts needs Cairo/Pango system libraries when no prebuilt binary exists for your Node version.
+2. **Configure the environment**: copy `.env.example` to `.env` and fill in every variable (see the comments in that file).
+3. **Start MySQL**: `docker compose up -d mysqldb` (published on port 8989), or point `MYSQLDB_*` at an existing MySQL server.
+4. **Run the application**: `npm start` (or `npm run start:dev` to watch). Pending migrations run at startup.
+5. **Connect Twilio**: set the WhatsApp incoming-message webhook to `POST <TWILIO_WEBHOOK_URL>` (`/notifications/incoming-message`) and have your scheduler call `POST /notifications/cronjob/send-message` with the `x-cron-secret` header.
+6. **Interact via WhatsApp**: sales, warehouse, and admin personnel can now access inventory information, place orders, and generate reports.
+
+Tests: `npm test`. Build: `npm run build`.
 
 ## Contributors
 - Calvin Tsang - Backend Developer / Leader
@@ -56,7 +64,7 @@ To address these challenges, we have developed a Node.js application integrated 
 - `POST /notifications/cronjob/send-message` requires `CRON_SECRET` (`x-cron-secret` header).
 - `GET /notifications/message/test` needs a JWT and is disabled when `NODE_ENV=production`.
 
-See `.env.example` for the variable names.
+See `.env.example` for the full list of variables.
 
 ## Database and migrations
 

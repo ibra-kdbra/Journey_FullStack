@@ -1,4 +1,4 @@
-import {Controller, Get, Logger, Param, Query} from "@nestjs/common";
+import {Controller, Get, Param} from "@nestjs/common";
 import {ApiTags} from "@nestjs/swagger";
 import {ReportService} from "../service/report.service";
 import {CategoryTypeEnum} from "../../product/enum/category-type.enum";
@@ -6,8 +6,6 @@ import {CategoryTypeEnum} from "../../product/enum/category-type.enum";
 @Controller("reports")
 @ApiTags("reports")
 export class ReportController {
-  private readonly logger = new Logger(ReportController.name);
-
   constructor(private reportService: ReportService) {
   }
 

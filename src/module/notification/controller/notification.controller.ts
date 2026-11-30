@@ -1,5 +1,5 @@
 import {Body, Controller, Get, NotFoundException, Post, Query, UseGuards} from "@nestjs/common";
-import {ApiBearerAuth, ApiOperation, ApiTags} from "@nestjs/swagger";
+import {ApiOperation, ApiTags} from "@nestjs/swagger";
 import { NotificationService } from "../service/notification.service";
 import { SendMessageRequestDto } from "../dto/request/send-message.request.dto";
 import {TwilioIncomingMessageRequestDto} from "../dto/request/twilio-incoming-message.request.dto";
@@ -32,7 +32,6 @@ export class NotificationController {
     @Post("cronjob/send-message")
     @ApiOperation({summary: "process scheduled notification message"})
     public async processScheduledNotifications() {
-        console.log(`processScheduledNotifications`)
         return await this.notificationService.processScheduledNotifications();
     }
 

@@ -1,4 +1,7 @@
 import './index.css'
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css'
+import '@fortawesome/fontawesome-free/css/solid.min.css'
+import '@fortawesome/fontawesome-free/css/regular.min.css'
 
 import { Suspense, type ParentProps, For } from 'solid-js'
 import { render } from 'solid-js/web'

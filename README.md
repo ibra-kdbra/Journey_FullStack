@@ -47,7 +47,17 @@ bun run dev
 
 Then you can view the application at [http://localhost:3000](http://localhost:3000).
 
-**NOTE**: You only need to run `bun seed` once, as it will create the database and seed it with some example data.
+**NOTE**: You only need to run `bun run seed` once. It creates the SQLite database file (`DB_URL`) and the empty `events` table; it does **not** insert any example events, so the calendar starts empty. Use the UI to add events.
+
+## Security notes
+
+This is a single-user proof of concept and is **not** meant to be exposed to untrusted networks as-is:
+
+- There is **no authentication or authorization**. Anyone who can reach the server can read, create, update and delete events (`POST /events`, `PUT /events/:id`, `DELETE /events/:id`).
+- There is **no CSRF protection** on those mutating routes, so a malicious web page could submit requests to a locally running instance from the user's browser.
+- The event service logs every SQL query and result count to the console.
+
+If you deploy it beyond localhost, add authentication and CSRF protection (for example Hono's `hono/csrf` middleware and `hono/basic-auth`) and turn down the logging first.
 
 ## Why this stack?
 
@@ -143,6 +153,15 @@ Needing to persist data, I have gone with SQL. It's simple, well-known, and has 
 This application intentionally avoids using an ORM, as plain SQL queries are much simpler and efficient than hoping your ORM does what you want it to do.
 
 Again, minimalism and reduced complexity.
+
+## Scripts
+
+- `bun run dev` - start the server with hot reload
+- `bun run seed` - create the database schema
+- `bun test` - run the tests
+- `bun run lint` - check formatting with prettier (does not modify files)
+- `bun run format` - format `src` with prettier
+- `bun run typecheck` - type-check with `tsc --noEmit`
 
 ## Code Style
 

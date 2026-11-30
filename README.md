@@ -1,4 +1,4 @@
-# Nubilum <img src="./public/lightbulb.png" alt="Nubilum Logo" width="48" height="48" style="vertical-align: middle;"/>
+# Nubilum <img src="./public/logo.svg" alt="Nubilum Logo" width="48" height="48" style="vertical-align: middle;"/>
 
 
 ## Overview
@@ -13,7 +13,7 @@ Nubilum is ideal for users who want to:
 - Integrate rich media, such as diagrams and illustrations, into their content.
 - Enjoy a user-friendly interface that promotes productivity and creativity.
 
-With Nubilum, users can produce high-quality documentation, tutorials, and collaborative content without the steep learning curve often associated with traditional content management systems.
+With Nubilum, users can produce high-quality documentation and tutorials without the steep learning curve often associated with traditional content management systems.
 
 ### Why Use Nubilum?
 
@@ -22,7 +22,7 @@ Nubilum combines the best features of existing platforms while offering a unique
 - **User-Friendly Interface:** Designed with simplicity in mind, making it easy for anyone to get started.
 - **Flexible Markdown Editing:** Utilize Editor.js for a smooth editing experience with markdown support.
 - **Powerful Diagram Creation:** Use Excalidraw to bring your ideas to life with intuitive diagramming tools.
-- **Collaborative Features:** Share your work with others and collaborate in real-time.
+- **Private Workspaces:** Organise files into teams; teams and their files are only accessible to the team's creator.
 
 ## Kinde Authentication
 
@@ -53,16 +53,43 @@ Nubilum is built with a robust tech stack:
 
 ## Getting Started
 
-To get started with Nubilum, run the following command:
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
-To synchronize the database, run the following command:
+
+### 2. Set up Kinde
+
+1. Create an application in the [Kinde dashboard](https://app.kinde.com) (type: **Back-end web**).
+2. Under the application's **Details**, add these URLs (for local development; use your real domain in production):
+   - Allowed callback URL: `http://localhost:3000/api/auth/kinde_callback`
+   - Allowed logout redirect URL: `http://localhost:3000`
+3. Copy the **Client ID**, **Client secret** and your Kinde domain (issuer URL).
+
+### 3. Configure environment variables
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in `KINDE_CLIENT_ID`, `KINDE_CLIENT_SECRET`, `KINDE_ISSUER_URL`, `KINDE_SITE_URL`, `KINDE_POST_LOGIN_REDIRECT_URL` and `KINDE_POST_LOGOUT_REDIRECT_URL`. `NEXT_PUBLIC_CONVEX_URL` is written by the next step.
+
+### 4. Set up Convex
+
 ```bash
 npx convex dev
 ```
-To run the app in development mode, run the following command:
+
+This creates/links a Convex deployment, pushes the functions in `convex/` and writes `NEXT_PUBLIC_CONVEX_URL` to `.env.local`. Convex functions run on the deployment, so `KINDE_ISSUER_URL` and `KINDE_CLIENT_ID` must **also** be set there:
+
+```bash
+npx convex env set KINDE_ISSUER_URL https://<your-subdomain>.kinde.com
+npx convex env set KINDE_CLIENT_ID <your-client-id>
+```
+
+### 5. Run the app
+
 ```bash
 npm run dev
 ```

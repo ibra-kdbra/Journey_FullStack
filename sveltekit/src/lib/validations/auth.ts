@@ -9,12 +9,6 @@ export const registrationSchema = z.object({
     .email({ message: 'Email is invalid' })
     .refine(
       (value) => {
-        return !value.includes('test');
-      },
-      { message: 'Test emails are not allowed' }
-    )
-    .refine(
-      (value) => {
         return !value.includes('+');
       },
       { message: 'Email address tagging is not allowed' }
@@ -22,7 +16,7 @@ export const registrationSchema = z.object({
   firstName: z
     .string({ error: 'First name is required' })
     .trim()
-    .regex(/^[a-zA-Z\s]*$/, { message: 'First name can only contain english letters' })
+    .regex(/^[\p{L}\p{M}\s'.-]*$/u, { message: 'First name can only contain letters' })
     .min(1, { message: 'First name is required' })
     .max(64, { message: 'First name must be less than 64 characters' })
     .transform((value) => {
@@ -31,7 +25,7 @@ export const registrationSchema = z.object({
   lastName: z
     .string({ error: 'Last name is required' })
     .trim()
-    .regex(/^[a-zA-Z\s]*$/, { message: 'Last name can only contain english letters' })
+    .regex(/^[\p{L}\p{M}\s'.-]*$/u, { message: 'Last name can only contain letters' })
     .min(1, { message: 'Last name is required' })
     .max(64, { message: 'Last name must be less than 64 characters' })
     .transform((value) => {

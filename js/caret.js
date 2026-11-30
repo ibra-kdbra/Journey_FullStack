@@ -19,7 +19,7 @@ function typeIt(from, e) {
   var w = $("typer");
   var tw = from.value;
   if (!pw) {
-    w.innerHTML = nl2br(tw);
+    w.textContent = nl2br(tw);
   }
 }
 

@@ -17,7 +17,7 @@ window.addEventListener("keyup", enterKey);
 
 //init
 textarea.value = "";
-command.innerHTML = textarea.value;
+command.textContent = textarea.value;
 
 function enterKey(e) {
   if (e.keyCode == 181) {
@@ -25,17 +25,19 @@ function enterKey(e) {
   }
 
   if (e.keyCode == 13) {
-    commands.push(command.innerHTML);
+    // User-typed text is never parsed as HTML: it is echoed as plain text.
+    var typed = command.textContent;
+    commands.push(typed);
     git = commands.length;
-    addLine("[ibra@metanti]~$" + command.innerHTML, "no-animation", 0);
-    commander(command.innerHTML.toLowerCase());
-    command.innerHTML = "";
+    addLine("[ibra@metanti]~$" + typed, "no-animation", 0, true);
+    commander(typed.toLowerCase());
+    command.textContent = "";
     textarea.value = "";
   }
   if (e.keyCode == 38 && git != 0) {
     git -= 1;
     textarea.value = commands[git];
-    command.innerHTML = textarea.value;
+    command.textContent = textarea.value;
   }
   if (e.keyCode == 40 && git != commands.length) {
     git += 1;
@@ -44,7 +46,7 @@ function enterKey(e) {
     } else {
       textarea.value = commands[git];
     }
-    command.innerHTML = textarea.value;
+    command.textContent = textarea.value;
   }
 }
 
@@ -71,7 +73,7 @@ function commander(cmd) {
       break;
     case "history":
       addLine("<br>", "", 0);
-      loopLines(commands, "color2", 80);
+      loopLines(commands, "color2", 80, true);
       addLine("<br>", "command", 80 * commands.length + 50);
       break;
     case "email":
@@ -131,11 +133,15 @@ function newTab(link) {
   }, 500);
 }
 
-function addLine(text, style, time) {
+// asText: when true, `text` is treated as plain text (use for anything the
+// user typed). When false/omitted, `text` is trusted, hard-coded HTML from this
+// site's own command output (see commands.js).
+function addLine(text, style, time, asText) {
   var t = "";
+  var nbsp = asText ? "\u00a0\u00a0" : "&nbsp;&nbsp;";
   for (let i = 0; i < text.length; i++) {
     if (text.charAt(i) == " " && text.charAt(i + 1) == " ") {
-      t += "&nbsp;&nbsp;";
+      t += nbsp;
       i++;
     } else {
       t += text.charAt(i);
@@ -143,7 +149,11 @@ function addLine(text, style, time) {
   }
   setTimeout(function () {
     var next = document.createElement("p");
-    next.innerHTML = t;
+    if (asText) {
+      next.textContent = t;
+    } else {
+      next.innerHTML = t;
+    }
     next.className = style;
 
     before.parentNode.insertBefore(next, before);
@@ -152,8 +162,8 @@ function addLine(text, style, time) {
   }, time);
 }
 
-function loopLines(name, style, time) {
+function loopLines(name, style, time, asText) {
   name.forEach(function (item, index) {
-    addLine(item, style, index * time);
+    addLine(item, style, index * time, asText);
   });
 }

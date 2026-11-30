@@ -1,10 +1,12 @@
 {
   "name": "portfolio",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Terminal-style portfolio",
   "scripts": {
-    "dev": "npx postcss tailwind.css -o main.css --watch"
+    "dev": "postcss tailwind.css -o main.css --watch & postcss tailwind0.css -o main0.css --watch",
+    "build": "npm run build:main && npm run build:alt",
+    "build:main": "postcss tailwind.css -o main.css",
+    "build:alt": "postcss tailwind0.css -o main0.css"
   },
   "keywords": [],
   "author": "",
@@ -13,11 +15,7 @@
     "autoprefixer": "^10.4.14",
     "postcss": "^8.4.22",
     "postcss-cli": "^10.0.0",
-    "tailwindcss": "^3.3.1"
+    "tailwindcss": "3.4.1"
   },
-  "dependencies": {
-    "@tailwindcss/line-clamp": "^0.4.2",
-    "add": "^2.0.6",
-    "process-env": "^2.0.2"
-  }
+  "private": true
 }

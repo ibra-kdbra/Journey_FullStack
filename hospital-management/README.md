@@ -31,8 +31,8 @@ Clinical, Scheduling and Billing are plain Java libraries, not runnable services
 
 ### Prerequisites
 - **Java 17** (Environment Default)
-- **Maven 3.9+**
-- **PostgreSQL** (Running on port 5432)
+- **Maven 3.9+** (optional: use the bundled `./mvnw` wrapper instead)
+- **PostgreSQL** on port 5432, or Docker to run the one in `docker-compose.yml`
 
 ### Configuration and security
 Nothing is open by default and no credentials are committed. The services read
@@ -54,6 +54,10 @@ A service started without its required variables fails at startup. Generate long
 - **Local development**: run each service with `SPRING_PROFILES_ACTIVE=dev`. That profile supplies fake, well-known credentials (`dev` / `dev-password`, DB `user` / `password`), lets Hibernate update the schema and logs SQL. Never use it on a reachable host.
 
 ### Database setup
+Quickest path: `docker compose up -d` starts PostgreSQL 16 with the `hospital_patient_db` database and the `dev` profile's credentials (`user` / `password`; override with `DB_USER` / `DB_PASSWORD`), bound to localhost only. Then run the services with `SPRING_PROFILES_ACTIVE=dev`. Use `./mvnw` anywhere this README says `mvn`.
+
+To use your own PostgreSQL instead:
+
 `patient-service` needs an existing PostgreSQL database; Flyway creates the tables but not the database itself. With the default `DB_URL`:
 ```bash
 createdb hospital_patient_db     # or: psql -c 'CREATE DATABASE hospital_patient_db;'
@@ -108,8 +112,8 @@ All calls need HTTP Basic credentials, e.g. `curl -u "$HOSPITAL_API_USER:$HOSPIT
 - **Web layer tests**: `@WebMvcTest` with `MockMvc` and the real MapStruct mapper, covering response bodies, validation (400), not found (404), conflicts (409) and security (401).
 - **Persistence tests**: `@DataJpaTest` on in-memory H2 covering entity/domain round trips, paging and name search of `PatientRepositoryImpl`. Not run against PostgreSQL or the Flyway migrations.
 - **Security tests**: gateway and discovery-server have HTTP Basic security tests only.
-- Run everything with `mvn -B verify` from this directory.
-- **Stress Testing**: A bash-based load test script is provided in `stress-test.sh`.
+- Run everything with `mvn -B verify` (or `./mvnw -B verify`) from this directory. The build also runs a Spotless style check (trailing whitespace, unused imports, final newline) in the `validate` phase; fix violations with `mvn spotless:apply`.
+- **Stress Testing**: `stress-test.sh` posts patient registrations through the gateway (`URL`, `TOTAL_REQUESTS` and `CONCURRENT_REQUESTS` are configurable) and exits non-zero if any response is not 2xx.
 
 ## 📊 Monitoring & Debugging
 - **Spring Boot Actuator**: Health, Info and Prometheus exposed at `/actuator` (authenticated except health).

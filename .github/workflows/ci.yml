@@ -249,6 +249,9 @@ jobs:
             else
               ruff check .
             fi
+          elif [ "${{ matrix.project.ecosystem }}" = "maven" ]; then
+            # Spotless style check configured in the aggregator pom.
+            mvn -B spotless:check
           elif [ "${{ matrix.project.packageManager }}" = "pnpm" ]; then
             pnpm run lint
           elif [ "${{ matrix.project.packageManager }}" = "bun" ]; then

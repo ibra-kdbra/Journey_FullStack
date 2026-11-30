@@ -548,6 +548,7 @@ updates:
       - "/solid-flask-web-app"
       - "/RAG-streamlit/deployment"
       - "/Hono-Postgres/docker"
+      - "/hospital-management"
     schedule: { interval: "monthly" }
     open-pull-requests-limit: 3
     commit-message: { prefix: "deps(compose)" }

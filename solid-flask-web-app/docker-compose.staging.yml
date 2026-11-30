@@ -87,7 +87,7 @@ services:
         max-file: '5'
 
   db:
-    image: mariadb:11.4
+    image: mariadb:13.0
     container_name: my-solid-app-mariadb-staging
     restart: always
     environment:
@@ -106,7 +106,7 @@ services:
         max-file: '5'
 
   redis:
-    image: redis:7.4
+    image: redis:8.12
     container_name: my-solid-app-redis-staging
     restart: unless-stopped
     environment:

@@ -1,6 +1,6 @@
 services:
   db:
-    image: mariadb:11.4
+    image: mariadb:13.0
     container_name: my-solid-app-mariadb
     ports:
       - "3306:3306"
@@ -11,14 +11,14 @@ services:
       MYSQL_PASSWORD: my_solid_app_password
 
   redis:
-    image: redis:7.4
+    image: redis:8.12
     container_name: my-solid-app-redis
     ports:
       - "6379:6379"
     command: redis-server --appendonly yes
 
   mail:
-    image: maildev/maildev:2.1.0
+    image: maildev/maildev:3.0.0
     container_name: my-solid-app-maildev
     command:
       - "--incoming-user=mysolidapp@mail.com"

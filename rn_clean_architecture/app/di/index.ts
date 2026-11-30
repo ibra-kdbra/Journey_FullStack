@@ -2,7 +2,6 @@ import {Container} from 'inversify';
 import 'reflect-metadata';
 
 import {TYPES} from 'common/di/tokens';
-import StorageGateway from 'data/gateway/StorageGateway';
 import RestApiGateway from 'data/gateway/RestApiGateway';
 import {
   PhotoRemoteDataSource,
@@ -14,7 +13,6 @@ import {GetPhotoUseCase} from 'domain/usecases/photo/GetPhotoUseCase';
 
 const container = new Container();
 container.bind<RestApiGateway>(TYPES.RestApiGateway).to(RestApiGateway);
-container.bind<StorageGateway>(TYPES.StorageGateway).to(StorageGateway);
 
 /** region Data */
 container

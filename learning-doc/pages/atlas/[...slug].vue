@@ -20,6 +20,9 @@ if (!page.value) {
     throw createError({ statusCode: 404, statusMessage: "Atlas entry not found" });
 }
 
+/** `page` narrowed past the 404 guard above, for the template. */
+const entry = page.value;
+
 /** The `project:` frontmatter field ties an entry back to .github/projects.json. */
 const project = computed(() =>
     page.value?.project ? projectByPath(page.value.project as string) : undefined,
@@ -80,28 +83,28 @@ useHead(() => ({
                     <h1
                         class="mb-4 text-3xl font-black tracking-tight text-[rgb(var(--color-text))] sm:text-4xl"
                     >
-                        {{ page.title }}
+                        {{ entry.title }}
                     </h1>
 
                     <p
-                        v-if="page.description"
+                        v-if="entry.description"
                         class="text-lg leading-relaxed text-[rgb(var(--color-text-soft))]"
                     >
-                        {{ page.description }}
+                        {{ entry.description }}
                     </p>
                 </header>
 
                 <div
                     class="prose prose-slate max-w-none dark:prose-invert prose-headings:scroll-mt-24 prose-headings:font-extrabold prose-a:text-[rgb(var(--color-accent-blue))]"
                 >
-                    <ContentRenderer :value="page" />
+                    <ContentRenderer :value="entry" />
                 </div>
             </article>
 
             <!-- ═══ RAIL ═══ -->
             <aside class="lg:w-64 lg:flex-shrink-0">
                 <div class="space-y-8 lg:sticky lg:top-24">
-                    <nav v-if="page.body?.toc?.links?.length" aria-labelledby="atlas-toc">
+                    <nav v-if="entry.body?.toc?.links?.length" aria-labelledby="atlas-toc">
                         <h2
                             id="atlas-toc"
                             class="mb-4 text-xs font-bold uppercase tracking-widest text-[rgb(var(--color-text-muted))]"
@@ -109,7 +112,7 @@ useHead(() => ({
                             On this page
                         </h2>
                         <ul class="list-none space-y-3 p-0 text-sm">
-                            <li v-for="link in page.body.toc.links" :key="link.id">
+                            <li v-for="link in entry.body.toc.links" :key="link.id">
                                 <a
                                     :href="`#${link.id}`"
                                     class="text-[rgb(var(--color-text-soft))] transition-colors hover:text-[rgb(var(--color-accent-blue))]"

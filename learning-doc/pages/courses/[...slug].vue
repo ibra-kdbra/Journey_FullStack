@@ -68,7 +68,7 @@ function countWords(node: any): number {
 }
 
 const readingTime = computed(() =>
-    Math.max(1, Math.round(countWords(lesson.value?.body?.value ?? lesson.value?.body?.children) / 200))
+    Math.max(1, Math.round(countWords((lesson.value?.body as { value?: unknown; children?: unknown } | undefined)?.value ?? (lesson.value?.body as { children?: unknown } | undefined)?.children) / 200))
 );
 
 const activeTocId = ref("");
@@ -141,7 +141,7 @@ onMounted(() => {
                 </div>
             </div>
 
-            <ContentRenderer :value="lesson" />
+            <ContentRenderer :value="lesson!" />
 
             <!-- Prev / Next Navigation -->
             <nav v-if="prevLesson || nextLesson"

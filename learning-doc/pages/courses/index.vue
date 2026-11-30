@@ -40,9 +40,8 @@ const lessonsByCourse = computed(() => {
     for (const page of rawCourses.value ?? []) {
         const ref_ = parseLessonPath(page.path ?? "");
         if (!ref_) continue;
-        out[ref_.course] ??= {};
-        out[ref_.course][ref_.group] ??= [];
-        out[ref_.course][ref_.group].push({ ...page, ...ref_ });
+        const groups = (out[ref_.course] ??= {});
+        (groups[ref_.group] ??= []).push({ ...page, ...ref_ });
     }
     for (const course of Object.values(out)) {
         for (const group of Object.values(course)) {

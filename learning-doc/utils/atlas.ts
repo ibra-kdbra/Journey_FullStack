@@ -114,7 +114,7 @@ export const atlasProjects: AtlasProject[] = [
         stack: ["Vue 3", "TypeScript", "Vite", "Pinia", "Vitest"],
         summary:
             "The same layering as the Nuxt project, in a plain Vite SPA with no meta-framework.",
-        compare: ["nuxt-clean-architecture", "rn_clean_architecture"],
+        compare: ["nuxt-clean-architecture", "rn_clean_architecture", "vue.js-s.o.l.i.d"],
         status: "reference",
     },
     {
@@ -122,7 +122,7 @@ export const atlasProjects: AtlasProject[] = [
         slug: "nuxt-clean-architecture",
         name: "Nuxt Clean Architecture",
         track: "clean-architecture",
-        stack: ["Nuxt 3", "TypeScript", "Vitest"],
+        stack: ["Nuxt 3", "TypeScript", "Vitest", "Playwright"],
         summary:
             "A six-stage refactor from a naive component to a use case behind a repository interface, each stage its own Nuxt layer with its own tests.",
         compare: ["rn_clean_architecture", "vue3-clean-architecture"],
@@ -136,7 +136,7 @@ export const atlasProjects: AtlasProject[] = [
         stack: ["React Native", "TypeScript", "styled-components"],
         summary:
             "The most literal layer map in the repository: domain, data, presentation, di and common as sibling directories.",
-        compare: ["vue3-clean-architecture", "react-s.o.l.i.d"],
+        compare: ["nuxt-clean-architecture", "react-s.o.l.i.d"],
         status: "reference",
     },
     {
@@ -223,7 +223,7 @@ export const atlasProjects: AtlasProject[] = [
         slug: "solid-flask-web-app",
         name: "SOLID Flask Web App",
         track: "solid",
-        stack: ["Python", "Flask", "Docker", "Nginx"],
+        stack: ["Python", "Flask", "Docker", "Nginx", "Vite"],
         summary:
             "The same principles in a dynamically typed language, where dependency inversion is a convention rather than a compiler-checked contract.",
         compare: ["nodejs-s.o.l.i.d", "RAG-streamlit"],
@@ -247,11 +247,11 @@ export const atlasProjects: AtlasProject[] = [
         slug: "sveltekit",
         name: "SvelteKit Platform Starter",
         track: "edge-runtime",
-        stack: ["Svelte 5", "Drizzle", "Turso", "R2"],
+        stack: ["Svelte 5", "Drizzle", "Turso", "Cloudflare R2"],
         summary:
             "Auth, teams, and object storage against edge-hosted SQLite — the most operationally complete frontend project here.",
         compare: ["next-prisma-starter", "Hono-Postgres"],
-        status: "in-progress",
+        status: "reference",
     },
 
     // ── Distributed systems ───────────────────────────────────────────────────
@@ -260,10 +260,10 @@ export const atlasProjects: AtlasProject[] = [
         slug: "hospital-management",
         name: "Hospital Management",
         track: "microservices",
-        stack: ["Java", "Spring Boot", "Eureka", "Spring Cloud Gateway"],
+        stack: ["Java", "Spring Boot", "Spring Cloud Gateway", "Eureka"],
         summary:
             "One clinical domain split across patient, scheduling, billing, and clinical services behind a gateway and a discovery server.",
-        compare: ["nestjs-s.o.l.i.d"],
+        compare: ["nestjs-s.o.l.i.d", "API_s.o.l.i.d_TS"],
         status: "in-progress",
     },
 
@@ -289,7 +289,7 @@ export const atlasProjects: AtlasProject[] = [
         stack: ["Astro 7", "React", "Tailwind v4", "Sitemap"],
         summary:
             "Content-first rendering with islands, where the interesting constraint is how little JavaScript reaches the browser.",
-        compare: ["sveltekit", "learning-doc"],
+        compare: ["learning-doc", "sveltekit"],
         status: "reference",
     },
     {

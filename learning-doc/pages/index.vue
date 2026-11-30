@@ -117,7 +117,7 @@ const tabMap: Record<string, { label: string, icon: string, link: string }> = {
 };
 
 const ecosystemTools = Object.keys(tabMap);
-const activeTab = ref(ecosystemTools[0]);
+const activeTab = ref<string>(ecosystemTools[0] ?? "");
 </script>
 
 <template>
@@ -323,7 +323,7 @@ const activeTab = ref(ecosystemTools[0]);
                             Dive deep into memory safety, performance benchmarks, concurrency mechanics, and production patterns in {{ tabMap[activeTab]?.label }}.
                         </p>
                     </div>
-                    <NuxtLink :to="tabMap[activeTab]?.link" class="btn-primary whitespace-nowrap">
+                    <NuxtLink :to="tabMap[activeTab]?.link ?? '/courses'" class="btn-primary whitespace-nowrap">
                         Start Lesson 0 <ArrowRight :size="16" />
                     </NuxtLink>
                 </div>

@@ -7,21 +7,20 @@
     "prepare": "husky install",
     "seed": "bun src/seed.ts",
     "dev": "bun --hot run src/index.ts",
-    "lint": "prettier ./src --write",
-    "test": "bun test"
+    "lint": "prettier ./src --check",
+    "test": "bun test",
+    "format": "prettier ./src --write",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "date-fns": "^2.30.0",
-    "hda-calendar": "file:",
     "hono": "^3.9.2"
   },
-  "peerDependencies": {
-    "typescript": "^5.0.0"
-  },
   "devDependencies": {
-    "bun-types": "latest",
+    "bun-types": "1.0.1",
     "husky": "^8.0.3",
     "lint-staged": "^14.0.1",
-    "prettier": "^3.0.3"
+    "prettier": "^3.0.3",
+    "typescript": "^5.0.0"
   }
 }

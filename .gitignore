@@ -176,3 +176,4 @@ dist
 
 # JetBrains IDE
 .idea/
+tsconfig.tsbuildinfo

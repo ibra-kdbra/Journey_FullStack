@@ -9,6 +9,7 @@ import WorkSpaceHeader from "../_components/WorkSpaceHeader";
 import dynamic from "next/dynamic";
 import { useConvex, useConvexAuth } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { FILE } from "../../dashboard/_components/DashboardTable";
 
 const Editor = dynamic(() => import("../_components/Editor"), {
@@ -19,7 +20,7 @@ const Canvas = dynamic(() => import("../_components/Canvas"), {
   ssr: false,
 });
 
-const Workspace = ({ params }: any) => {
+const Workspace = ({ params }: { params: { fileId: Id<"files"> } }) => {
   const convex = useConvex();
   const { isAuthenticated } = useConvexAuth();
 

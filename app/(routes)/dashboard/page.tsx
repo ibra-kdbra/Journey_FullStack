@@ -31,8 +31,6 @@ const page = () => {
         image:
           user?.picture ??
           "https://img.freepik.com/free-vector/graphic-designer-man_78370-159.jpg?size=626&ext=jpg&ga=GA1.1.1395880969.1709251200&semt=ais",
-      }).then((res) => {
-        console.log(res);
       });
     }
   };

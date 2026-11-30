@@ -1,15 +1,14 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import EditorJs from "@editorjs/editorjs";
+import EditorJs, { ToolConstructable } from "@editorjs/editorjs";
 import Header from "@editorjs/header";
-// @ts-ignore
 import List from "@editorjs/list";
-// @ts-ignore
 import checkList from "@editorjs/checklist";
 import { Edu_QLD_Beginner } from "next/font/google";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
+import { Id } from "@/convex/_generated/dataModel";
 import { FILE } from "../../dashboard/_components/DashboardTable";
 
 const rawDocument = {
@@ -32,8 +31,8 @@ const Editor = ({
   fileId,
   fileData,
 }: {
-  onSaveTrigger: any;
-  fileId: any;
+  onSaveTrigger: boolean;
+  fileId: Id<"files">;
   fileData: FILE;
 }) => {
   const ref = useRef<EditorJs>();
@@ -46,7 +45,6 @@ const Editor = ({
   }, [fileData]);
 
   useEffect(() => {
-    console.log("triggered" + onSaveTrigger);
     onDocumentSave();
   }, [onSaveTrigger]);
 
@@ -56,11 +54,11 @@ const Editor = ({
       placeholder: "Let`s write an awesome story!",
       tools: {
         header: {
-          // @ts-ignore
-          class: Header,
+          // @editorjs/header types its constructor args more strictly than EditorJs expects
+          class: Header as unknown as ToolConstructable,
           inlineToolbar: true,
           shortcut: "CMD+SHIFT+H",
-          placeholder: "Enter a heading",
+          config: { placeholder: "Enter a heading" },
         },
         list: List,
         checklist: checkList,

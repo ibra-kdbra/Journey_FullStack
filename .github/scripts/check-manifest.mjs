@@ -171,6 +171,11 @@ for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
   if (isProject && !seen.has(entry.name)) {
     fail(`"${entry.name}" looks like a project but has no entry in projects.json.`);
   }
+
+  // Project contract item 4 (docs/ENGINEERING.md): every project has its own README.
+  if (isProject && !existsSync(join(dir, 'README.md'))) {
+    fail(`"${entry.name}" has no README.md. Every project directory needs one (project contract, docs/ENGINEERING.md).`);
+  }
 }
 
 /* ------------------------------------------------------------------- README */
@@ -178,9 +183,15 @@ for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
 const readmePath = rel('README.md');
 if (existsSync(readmePath)) {
   const readme = readFileSync(readmePath, 'utf8');
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const p of projects) {
-    if (!readme.includes(p.path)) {
-      warn(`"${p.path}" is in projects.json but never mentioned in README.md.`);
+    // A row names the project in backticks (`path`) or links to its directory
+    // (](path) or ](path/)). A bare substring is not enough: `RAG-streamlit/backend`
+    // would otherwise pass whenever `RAG-streamlit` appears.
+    const path = escapeRe(p.path);
+    const named = new RegExp('`' + path + '/?`|\\]\\(' + path + '/?\\)');
+    if (!named.test(readme)) {
+      fail(`"${p.path}" is in projects.json but README.md has no row for it (a \`${p.path}\` mention or a link to ${p.path}/).`);
     }
   }
 } else {
@@ -203,7 +214,7 @@ if (existsSync(atlasDir)) {
     // when its parent has an Atlas entry covering it.
     const coveredByParent = p.path.includes('/') && documented.has(p.path.split('/')[0]);
     if (!documented.has(p.path) && !coveredByParent) {
-      warn(`"${p.path}" has no Atlas entry in learning-doc/content/atlas/.`);
+      fail(`"${p.path}" has no Atlas entry in learning-doc/content/atlas/.`);
     }
   }
   for (const d of documented) {
@@ -234,7 +245,10 @@ if (existsSync(dependabotPath)) {
     bun: ['bun.lock'],
     pip: ['pyproject.toml', 'requirements.txt'],
     maven: ['pom.xml'],
-    docker: ['Dockerfile'],
+    // Dependabot's docker ecosystem reads Dockerfile and Dockerfile.<suffix>
+    // (Dockerfile.api); docker-compose reads docker-compose[.<env>].y(a)ml.
+    docker: [/^Dockerfile(\..+)?$/],
+    'docker-compose': [/^(docker-)?compose(\..+)?\.ya?ml$/],
     'github-actions': ['.github'],
   };
 
@@ -283,10 +297,42 @@ if (existsSync(dependabotPath)) {
       continue;
     }
     const expected = ECOSYSTEM_MANIFEST[t.ecosystem];
-    if (expected && !expected.some((f) => existsSync(join(dir, f)))) {
+    const present = (f) => f instanceof RegExp
+      ? readdirSync(dir).some((name) => f.test(name))
+      : existsSync(join(dir, f));
+    if (expected && !expected.some(present)) {
       fail(`dependabot.yml targets "${t.directory}" for ${t.ecosystem}, but it has no ${expected.join(' or ')}.`);
     }
   }
+}
+
+/* ------------------------------------------------- container files watched */
+
+// Every Dockerfile and compose file must sit in a directory Dependabot's docker /
+// docker-compose entry covers; otherwise its base images are pinned once and then
+// never looked at again (the state RAG-streamlit/deployment was in).
+if (existsSync(dependabotPath)) {
+  const watched = { docker: new Set(), 'docker-compose': new Set() };
+  let eco = null;
+  for (const line of readFileSync(dependabotPath, 'utf8').split('\n')) {
+    const m = line.match(/^\s*-?\s*package-ecosystem:\s*["']?([\w-]+)/);
+    if (m) eco = m[1];
+    const d = line.match(/^\s*-?\s*(?:directory|-)\s*:?\s*["']([^"']+)["']\s*$/);
+    if (d && watched[eco]) watched[eco].add(d[1].replace(/^\//, '').replace(/\/$/, ''));
+  }
+  const walk = (dir, relDir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) {
+        if (['.git', 'node_modules', '.venv', 'dist', 'target'].includes(e.name)) continue;
+        walk(join(dir, e.name), relDir ? `${relDir}/${e.name}` : e.name);
+      } else if (/^Dockerfile(\..+)?$/.test(e.name) && !watched.docker.has(relDir)) {
+        fail(`${relDir}/${e.name} is not under a dependabot.yml "docker" directory.`);
+      } else if (/^(docker-)?compose(\..+)?\.ya?ml$/.test(e.name) && !watched['docker-compose'].has(relDir)) {
+        fail(`${relDir}/${e.name} is not under a dependabot.yml "docker-compose" directory.`);
+      }
+    }
+  };
+  walk(ROOT, '');
 }
 
 /* ----------------------------------------------------------------- workflows */

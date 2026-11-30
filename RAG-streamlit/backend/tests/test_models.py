@@ -60,7 +60,7 @@ def test_settings_defaults_and_allowed_lists():
 
     s = models.Settings(_env_file=None, **ENV, ALLOWED_MODELS="a:1b, b:2b ,qwen2:7b", CORS_ORIGINS="http://x, http://y")
     assert s.MILVUS_PORT == 19530
-    assert s.TOP_K == 3 and s.COLLECTION_NAME == "document_chunks"
+    assert s.TOP_K == 3 and s.COLLECTION_NAME == "knowledge_base"
     assert s.allowed_models == ["qwen2:7b", "a:1b", "b:2b"]
     assert s.allowed_origins == ["http://x", "http://y"]
 

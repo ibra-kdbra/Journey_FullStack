@@ -146,7 +146,7 @@ example. Matching is case-sensitive and unknown variables are ignored.
 | OLLAMA_MODEL | Default Ollama model | qwen2:7b | No |
 | ALLOWED_MODELS | Comma-separated extra models clients may request per call (`OLLAMA_MODEL` is always allowed) | empty | No |
 | EMBEDDING_MODEL | Sentence-transformers model used to embed queries. The Docker image bakes this model in at build time (build arg of the same name), so keep both in sync | sentence-transformers/all-MiniLM-L6-v2 | No |
-| COLLECTION_NAME | Milvus collection searched for context; must match the pipeline's `collection.name` (`knowledge_base`, as set in the template) | document_chunks | No |
+| COLLECTION_NAME | Milvus collection searched for context; must match the pipeline's `collection.name` | knowledge_base | No |
 | TOP_K | Number of chunks retrieved per query | 3 | No |
 | CHUNK_SIZE | Size of text chunks | 500 | No |
 | CHUNK_OVERLAP | Overlap between chunks | 100 | No |

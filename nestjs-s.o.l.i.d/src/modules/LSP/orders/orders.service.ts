@@ -6,7 +6,7 @@ import { PrismaService } from 'src/prisma.service';
 export class OrdersService {
   constructor(private prisma: PrismaService) {}
 
-  public async findOne(orderId: number): Promise<Order> {
+  public async findOne(orderId: number): Promise<Order | null> {
     return this.prisma.order.findFirst({ where: { orderId } });
   }
 }

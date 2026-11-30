@@ -34,7 +34,7 @@ Every module below is imported by `AppModule`.
 
 | Folder | Principle | Module | Routes |
 | --- | --- | --- | --- |
-| `SRP/products`, `SRP/emails`, `SRP/orders` | Single responsibility | `ProductsModule`, `EmailsModule`, `OrdersModule` | `GET /products`, `POST /orders` (body `{ "productId": number }`) |
+| `SRP/products`, `SRP/emails`, `SRP/orders` | Single responsibility | `ProductsModule`, `EmailsModule`, `OrdersModule` | `GET /products` (rows of the `Product` table), `POST /orders` (body `{ "productId": positive integer }`; 400 if invalid, 404 if the product does not exist) |
 | `OCP/payment`, `OCP/orders` | Open/closed: new payment methods are new `PaymentGateway` classes registered with `PaymentService`, no edits to it | `PaymentModule`, `OCPOrdersModule` | none yet; controller prefix is `/OCP/orders` |
 | `LSP/pricing`, `LSP/orders` | Liskov substitution: `RegularPricingStrategy` and `SalePricingStrategy` are interchangeable as `PricingService` | `PricingModule`, `LSPOrdersModule` | `GET /LSP/orders/pricing/:id` (sale price, 20% off) |
 | `ISP/notifications` | Interface segregation: separate `EmailNotification`, `SMSNotification`, `PushNotification` shapes | `NotificationModule` | `POST /email`, `POST /sms`, `POST /push-notification` |

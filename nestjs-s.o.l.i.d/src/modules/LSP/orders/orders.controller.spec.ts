@@ -8,7 +8,7 @@ import { OrdersService } from './orders.service';
 
 describe('OrdersController (GET /LSP/orders/pricing/:id)', () => {
   let app: INestApplication;
-  const findOne = jest.fn();
+  const findOne = jest.fn<(id: number) => Promise<unknown>>();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({

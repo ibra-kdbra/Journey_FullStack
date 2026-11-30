@@ -14,6 +14,7 @@ describe('AppModule wiring', () => {
       .overrideProvider(PrismaService)
       .useValue({
         order: { create: async () => ({ orderId: 1, totalPrice: 0 }) },
+        product: { findMany: async () => [] },
       })
       .compile();
     app = moduleRef.createNestApplication();

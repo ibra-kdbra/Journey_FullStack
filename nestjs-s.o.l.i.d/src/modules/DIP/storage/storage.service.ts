@@ -1,7 +1,26 @@
 import { Injectable } from '@nestjs/common';
 
-const s3: any = {};
-const cloudStorage: any = {};
+//Minimal shapes of the client libraries these teaching stubs stand in for
+export interface S3GetObjectParams {
+  Bucket: string;
+  Key?: string;
+}
+
+export interface S3Client {
+  getObject(
+    params: S3GetObjectParams,
+    callback: (err: Error | null, data?: { Body?: unknown }) => void,
+  ): void;
+}
+
+export interface CloudStorageClient {
+  bucket(name: string): {
+    file(filename: string): { download(): Promise<[Buffer]> };
+  };
+}
+
+const s3 = {} as S3Client;
+const cloudStorage = {} as CloudStorageClient;
 
 @Injectable()
 //Bad ❌
@@ -20,7 +39,7 @@ export class StorageService {
         console.error(err);
         throw new Error('Error fetching the file from S3');
       } else {
-        return data.Body; // Return the file data in the response
+        return data?.Body; // Return the file data in the response
       }
     });
   }
@@ -45,5 +64,5 @@ export class StorageService {
 //Use an abstract class to provide a common structure for different implementations
 //You have to implement each Storage Service using this
 export abstract class StorageFetcher {
-  abstract findFile(filename: string): any;
+  abstract findFile(filename: string): unknown;
 }

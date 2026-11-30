@@ -551,6 +551,16 @@ updates:
     schedule: { interval: "monthly" }
     open-pull-requests-limit: 3
     commit-message: { prefix: "deps(compose)" }
+    # Major versions of compose images are held. These stacks run stateful
+    # services (Postgres, MariaDB, Milvus/etcd, Redis), CI never brings them
+    # up, and a major bump can need a data migration - Postgres cannot start
+    # on an older major's data directory without a dump and restore. #2339
+    # proposed every major at once. Minor and patch updates still come; a
+    # major is a planned migration: bump it by hand and say how data moves.
+    # See docs/ENGINEERING.md.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       compose-images:
         patterns: ["*"]

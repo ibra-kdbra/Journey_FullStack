@@ -2,11 +2,11 @@ import Topbar from "@/components/Topbar/Topbar";
 import Workspace from "@/components/Workspace/Workspace";
 import useHasMounted from "@/hooks/useHasMounted";
 import { problems } from "@/utils/problems";
-import { Problem } from "@/utils/types/problem";
+import { ProblemData } from "@/utils/types/problem";
 import React from "react";
 
 type ProblemPageProps = {
-	problem: Problem;
+	problem: ProblemData;
 };
 
 const ProblemPage: React.FC<ProblemPageProps> = ({ problem }) => {
@@ -48,10 +48,12 @@ export async function getStaticProps({ params }: { params: { pid: string } }) {
 			notFound: true,
 		};
 	}
-	problem.handlerFunction = problem.handlerFunction.toString();
+	// Functions are not serialisable and the shared problems map must not be mutated:
+	// pass a copy without the handler (it stays in the map for the submission worker).
+	const { handlerFunction: _handlerFunction, ...problemData } = problem;
 	return {
 		props: {
-			problem,
+			problem: problemData,
 		},
 	};
 }

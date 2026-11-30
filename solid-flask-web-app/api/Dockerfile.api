@@ -1,4 +1,4 @@
-FROM python:3.13
+FROM python:3.13-bookworm
 
 RUN useradd --create-home my-solid-app
 USER my-solid-app
@@ -15,4 +15,4 @@ COPY --chown=my-solid-app . .
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--log-level", "debug", "-w", "4", "-b", "0.0.0.0:5000", "server:app"]
+CMD ["gunicorn", "--log-level", "info", "-w", "4", "-b", "0.0.0.0:5000", "server:app"]

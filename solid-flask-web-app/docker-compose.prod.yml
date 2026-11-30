@@ -2,6 +2,7 @@ services:
   ui:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-ui:stable
     container_name: my-solid-app-ui
+    restart: unless-stopped
     volumes:
       - '/var/www/certbot:/var/www/certbot'
       - '/etc/letsencrypt/:/etc/letsencrypt/'
@@ -22,6 +23,7 @@ services:
   api:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-api:stable
     container_name: my-solid-app-api
+    restart: unless-stopped
     environment:
       MY_SOLID_APP_FRONTEND_URL: https://my-solid-app.nl
       MY_SOLID_APP_SECRET_KEY: $MY_SOLID_APP_SECRET_KEY
@@ -32,6 +34,7 @@ services:
       MY_SOLID_APP_DB_HOST: 'db'
       MY_SOLID_APP_DB_PORT: '3306'
       MY_SOLID_APP_REDIS_HOST: 'redis'
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
       MY_SOLID_APP_TRUSTED_PROXY_COUNT: '1'
       MY_SOLID_APP_MAIL_SERVER: $MY_SOLID_APP_MAIL_SERVER
       MY_SOLID_APP_MAIL_PORT: $MY_SOLID_APP_MAIL_PORT
@@ -44,6 +47,7 @@ services:
       - my-solid-app-network
     depends_on:
       - db
+      - redis
     logging:
       driver: 'json-file'
       options:
@@ -53,6 +57,7 @@ services:
   tasks:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-tasks:stable
     container_name: my-solid-app-tasks
+    restart: unless-stopped
     environment:
       MY_SOLID_APP_FRONTEND_URL: https://my-solid-app.nl
       MY_SOLID_APP_SECRET_KEY: $MY_SOLID_APP_SECRET_KEY
@@ -63,6 +68,7 @@ services:
       MY_SOLID_APP_DB_HOST: 'db'
       MY_SOLID_APP_DB_PORT: '3306'
       MY_SOLID_APP_REDIS_HOST: 'redis'
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
       MY_SOLID_APP_MAIL_SERVER: $MY_SOLID_APP_MAIL_SERVER
       MY_SOLID_APP_MAIL_PORT: $MY_SOLID_APP_MAIL_PORT
       MY_SOLID_APP_MAIL_USE_SSL: 'True'
@@ -102,7 +108,10 @@ services:
   redis:
     image: redis:7.4
     container_name: my-solid-app-redis
-    command: redis-server --appendonly yes
+    restart: unless-stopped
+    environment:
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
+    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$$MY_SOLID_APP_REDIS_PASSWORD"']
     volumes:
       - redis_data_prod:/data
     networks:
@@ -114,8 +123,9 @@ services:
         max-file: '5'
 
   certbot:
-    image: certbot/certbot:v3.0.1
+    image: certbot/certbot:v4.0.0
     container_name: my-solid-app-certbot
+    restart: unless-stopped
     volumes:
       - '/var/www/certbot:/var/www/certbot'
       - '/var/lib/letsencrypt/:/var/lib/letsencrypt/'

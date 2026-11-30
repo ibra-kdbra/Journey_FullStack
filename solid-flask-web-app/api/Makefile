@@ -1,6 +1,6 @@
 LINT_FILES=server.py app/ tests/ scripts/
 TEST_PATH=tests
-PYTEST=pytest -k $(TEST_FILTER) $(TEST_PATH) --pythonwarnings=once
+PYTEST=pytest $(if $(TEST_FILTER),-k "$(TEST_FILTER)") $(TEST_PATH) --pythonwarnings=once
 PYTEST_COV=--cov=app/ --cov-report=term-missing
 
 VERSION = $(shell git describe --tags --always)

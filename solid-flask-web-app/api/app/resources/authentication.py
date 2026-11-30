@@ -33,7 +33,7 @@ def rate_limits(ip_limit: str, account_limit: str) -> list:
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(user_id)
+    return db.session.get(User, int(user_id))
 
 
 EMAIL_VALIDATORS = [validate.Length(max=100), validate.Email()]

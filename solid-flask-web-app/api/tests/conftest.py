@@ -107,4 +107,4 @@ def logged_in_user(client, user):
 @pytest.fixture
 def logged_in_admin(client, admin):
     client.post("/login", json={"email": admin.email, "password": "password321"})
-    return user
+    return admin

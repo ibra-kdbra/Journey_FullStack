@@ -30,7 +30,10 @@ def create_app(config_object: DevConfig | ProdConfig | TestConfig | None = None)
     if app.config["TRUSTED_PROXY_COUNT"] > 0:
         # Behind nginx the client address is in X-Forwarded-For; without this
         # every client would share the proxy's address for rate limiting.
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=app.config["TRUSTED_PROXY_COUNT"])
+        # X-Forwarded-Proto is trusted for the same reason, so request.scheme and
+        # the Secure-cookie logic see https rather than the proxy hop's http.
+        proxies = app.config["TRUSTED_PROXY_COUNT"]
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxies, x_proto=proxies)
 
     db.init_app(app)
     login_manager.init_app(app)

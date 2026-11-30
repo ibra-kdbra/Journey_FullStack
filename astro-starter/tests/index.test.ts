@@ -23,6 +23,15 @@ test("index page renders its title, description and main sections", async () => 
     expect(html).toContain("<main");
 });
 
+test("contact button takes its link from props and is rel-protected", async () => {
+    const container = await createContainer();
+    const html = await container.renderToString(Index);
+
+    expect(html).toContain("mailto:hello@example.com");
+    expect(html).not.toContain("t.me/");
+    expect(html).toMatch(/rel="noopener noreferrer"/);
+});
+
 test("404 page renders", async () => {
     const container = await createContainer();
     const html = await container.renderToString(NotFound);

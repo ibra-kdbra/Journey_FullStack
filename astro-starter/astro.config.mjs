@@ -1,11 +1,17 @@
 import { defineConfig } from "astro/config";
+import { loadEnv } from "vite";
 import react from "@astrojs/react";
 import CompressionPlugin from "vite-plugin-compression";
 import sitemap from "@astrojs/sitemap";
 import svgr from "vite-plugin-svgr";
 import tailwind from "@tailwindcss/vite";
 
-export const siteUrl = "http://localhost:4321";
+// Canonical origin of the deployed site. Set SITE_URL (shell env or .env, see
+// .env.example) for production builds; defaults to the local dev server.
+const env = loadEnv(process.env.NODE_ENV ?? "production", process.cwd(), "");
+export const siteUrl = (
+    process.env.SITE_URL || env.SITE_URL || "http://localhost:4321"
+).replace(/\/+$/, "");
 
 const date = new Date().toISOString();
 // https://astro.build/config

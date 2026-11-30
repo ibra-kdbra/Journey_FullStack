@@ -40,11 +40,10 @@ import { ContactButton } from "@libs/ui/components/ContactButton";
                                     name: "ui",
                                     type: "folder",
                                     description:
-                                        "All components, blocks, modules - reusable elements",
+                                        "All components and blocks - reusable elements",
                                     items: [
                                         { name: "blocks", type: "folder" },
                                         { name: "components", type: "folder" },
-                                        { name: "modules", type: "folder" },
                                     ],
                                 },
                             ],
@@ -74,9 +73,9 @@ import { ContactButton } from "@libs/ui/components/ContactButton";
                     description: "Astro configuration",
                 },
                 {
-                    name: "tailwind.config.js",
+                    name: "global.css",
                     type: "file",
-                    description: "Tailwind configuration",
+                    description: "Tailwind configuration (@theme) in src/layouts",
                 },
                 {
                     name: "tsconfig.json",
@@ -233,6 +232,6 @@ import { ContactButton } from "@libs/ui/components/ContactButton";
             ]}
             client:visible
         />
-        <ContactButton client:visible />
+        <ContactButton href="mailto:hello@example.com" client:visible />
     </main>
 </Layout>

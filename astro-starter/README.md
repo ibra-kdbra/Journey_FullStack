@@ -22,14 +22,14 @@ To maintain clarity and scalability, we organize the project using a **libs syst
 
 ```
 ├── src/
-│   ├── layouts/           # Base layouts such as the **MainLayout** and **SEO meta configurations**.
+│   ├── layouts/           # Base layouts, **SEO meta configurations** and global.css (Tailwind @theme).
 │   ├── libs/
-│   │   ├── ui/             # All components, blocks, modules - whole structure of the reusable elements that you can use in your project.
+│   │   ├── ui/             # All components and blocks - the reusable elements that you can use in your project.
 │   ├── pages/             # Astro pages (each file maps to a route)
 │   ├── static/            # All static assets - images, icons, fonts, etc.
 ├── public/                # Public assets (served as-is)
-├── astro.config.mjs       # Astro configuration
-├── tailwind.config.js     # Tailwind configuration
+├── astro.config.mjs       # Astro configuration (siteUrl, sitemap, Vite plugins)
+├── .env.example           # Environment variables (SITE_URL)
 ├── tsconfig.json          # TypeScript configuration
 ```
 
@@ -59,20 +59,24 @@ To maintain clarity and scalability, we organize the project using a **libs syst
 
 You can use your own icons or use Lucide React icons - its up to you
 
--   icons - Icons are SVG files that you can use in React components, import all you'r icons in static/index.tsx and use it with
+-   icons - Icons are SVG files that you can use in React components, register all your icons in `src/static/icons/index.tsx` and use them with
 
 ```
   @example
-  <Icon name="icon" />
+  <Icon name="themeDark" alt="dark theme" />
 ```
 
 ## 💻 Sitemap - robots - SEO ⚠️ IMPORTANT ⚠️
 
-⚠️ **Search for** ⚠️ **siteUrl** & change website main link to load properly all preview images & ect
+⚠️ **Set `SITE_URL`** ⚠️ to your production origin (e.g. `SITE_URL=https://example.com npm run build`, or copy `.env.example` to `.env`). `siteUrl` is defined in `astro.config.mjs` and defaults to `http://localhost:4321` when `SITE_URL` is unset. It feeds the sitemap, `robots.txt` and every `og:`/`twitter:` URL.
 
 also you can check if there is any CHANGEME or YOUR META DESCRIPTION FOR SEO - if yes, then you want to change it
 
 **Sitemap** is generated automatically from astro.config file.
+
+### Styling
+
+Tailwind v4 is configured CSS-first: design tokens (colors, breakpoints, font sizes, ...) live in the `@theme` block of `src/layouts/global.css`. There is no `tailwind.config` file.
 
 **Astro.config.mjs** There you can find example usage of sitemap, we add comments with if statements for various scenario, so check it & use it as you like!
 
@@ -84,15 +88,15 @@ also you can check if there is any CHANGEME or YOUR META DESCRIPTION FOR SEO - i
 
 Houses base layouts such as the **MainLayout** and **SEO meta configurations**.
 
-### `/src/ui`
+### `/src/libs/ui`
 
-All components, blocks, modules - whole structure of the reusable elements that you can use in your project.
+All components and blocks - whole structure of the reusable elements that you can use in your project.
 
 ### `/src/pages`
 
 Astro pages that **automatically generate routes** without the need for additional configurations.
 
-### `/src/libs/static`
+### `/src/static`
 
 All static assets - images, icons, fonts, etc.
 

@@ -1,5 +1,5 @@
 import createAuthRoutes from "./AuthRoutes";
-import MainRoutes from "./MainRoutes";
+import createMainRoutes from "./MainRoutes";
 import createUserRoutes from "./UserRoutes";
 
-export { createAuthRoutes, MainRoutes, createUserRoutes }
+export { createAuthRoutes, createMainRoutes, createUserRoutes }

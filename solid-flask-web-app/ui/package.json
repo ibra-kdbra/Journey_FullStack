@@ -13,17 +13,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "7.3.1",
     "@modular-forms/solid": "^0.25.1",
     "@solid-primitives/i18n": "^2.2.1",
     "@solidjs/router": "^1.0.3",
     "clsx": "^2.1.1",
-    "install": "^0.13.0",
     "solid-js": "^1.9.20"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@typescript-eslint/parser": "^8.74.0",
     "cypress": "^16.4.0",
     "daisyui": "^5.8.3",
     "eslint": "^10.15.0",

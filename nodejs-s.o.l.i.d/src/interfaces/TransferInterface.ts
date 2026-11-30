@@ -1,5 +1,5 @@
 interface TransferInterface{
-    transfer($amount: number):boolean
+    transfer(_amount: number):boolean
 }
 
 export default TransferInterface

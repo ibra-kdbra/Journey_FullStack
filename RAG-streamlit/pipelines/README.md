@@ -7,7 +7,7 @@ This pipeline processes markdown documents and uploads them to Milvus for use in
 - Processes markdown files with frontmatter
 - Generates embeddings using sentence-transformers
 - Extracts keywords using KeyBERT
-- Chunks documents using LangChain's RecursiveCharacterTextSplitter
+- Chunks documents using `langchain-text-splitters`' RecursiveCharacterTextSplitter
 - Uploads processed data to Milvus with proper schema validation
 - Comprehensive error handling and logging
 - Configuration validation
@@ -88,6 +88,12 @@ Notes:
   `config.yaml`. The default `../docs` therefore only works when the pipeline is
   run from the `pipelines/` directory (`config.yaml` itself is also read from the
   current directory).
+- `config.yaml` is read from the current directory unless you pass
+  `--config <path>` or set `CONFIG_PATH` (the flag wins).
+- `MILVUS_HOST` and `MILVUS_PORT`, when set and non-empty, override
+  `milvus.host` and `milvus.port` from the file, e.g. inside the Compose network
+  where Milvus is `milvus-standalone`:
+  `MILVUS_HOST=milvus-standalone python pipeline.py`.
 
 ## Running the Pipeline
 

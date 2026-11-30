@@ -42,6 +42,14 @@ git commit -m "fix(<project>): <imperative summary>"
 5. **Dependency majors are reviewed by a human and never auto-merged.** Every
    breakage this repository has suffered came from an unverified major.
 
+## Editor settings
+
+No editor settings are committed at the repository root or in `learning-doc`:
+formatters, icon themes and language-server options differ per project and per
+person. A project that needs shared editor config (`angular-s.o.l.i.d-advanced`,
+`vue3-clean-architecture`) keeps it in its own `.vscode/`, limited to
+`extensions.json`, `launch.json` and `tasks.json`.
+
 ## Adding a project
 
 See the [project contract](docs/ENGINEERING.md#the-project-contract). In short:

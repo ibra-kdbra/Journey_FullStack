@@ -2,7 +2,6 @@ import globals from "globals";
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import solid from "eslint-plugin-solid/configs/typescript";
-import * as tsParser from "@typescript-eslint/parser";
 
 export default [
   eslint.configs.recommended,
@@ -14,7 +13,7 @@ export default [
       globals: {
         ...globals.browser
       },
-      parser: tsParser,
+      parser: tseslint.parser,
       parserOptions: {
         project: "tsconfig.json",
       },

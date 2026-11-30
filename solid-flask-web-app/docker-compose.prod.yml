@@ -81,7 +81,7 @@ services:
         max-file: '5'
 
   db:
-    image: mariadb:latest
+    image: mariadb:11.4
     container_name: my-solid-app-mariadb
     restart: always
     environment:
@@ -100,7 +100,7 @@ services:
         max-file: '5'
 
   redis:
-    image: redis:latest
+    image: redis:7.4
     container_name: my-solid-app-redis
     command: redis-server --appendonly yes
     volumes:
@@ -114,7 +114,7 @@ services:
         max-file: '5'
 
   certbot:
-    image: certbot/certbot:latest
+    image: certbot/certbot:v3.0.1
     container_name: my-solid-app-certbot
     volumes:
       - '/var/www/certbot:/var/www/certbot'

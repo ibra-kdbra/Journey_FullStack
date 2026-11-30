@@ -1,11 +1,13 @@
 export type Subscriber = {
   id?: string
   email: Email
-  created_at: string
+  // Assigned by the persistence layer (the database default), so a subscriber
+  // that has not been stored yet - or one held by the in-memory repository - has none.
+  created_at?: string
 }
 
-// Assume that the inputs it receives are valid?
-// Don't perform email validation with createEmail(email)
+// Decision: the entity trusts its inputs. Validate with createEmail(email)
+// before calling this; createSubscriber itself performs no validation.
 export const createSubscriber = (email: Email, id?: string, created_at?: string): Subscriber => {
-  return { id, email, created_at } as Subscriber
+  return { id, email, created_at }
 }

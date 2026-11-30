@@ -14,6 +14,8 @@ Next-Prisma-Starter is a boilerplate project designed to help you quickly set up
 
 To get started with Next-Prisma-Starter, follow these steps:
 
+Prerequisites: Node.js 22+ and a running PostgreSQL server. This starter is **PostgreSQL only**: the Prisma client is created with the `@prisma/adapter-pg` driver adapter (`src/utils/client.ts`). Using MySQL or SQLite means changing the `provider` in `prisma/schema.prisma` and swapping in the matching Prisma driver adapter.
+
 1. **Install Dependencies**: Navigate to the project directory and install the required dependencies.
 
    ```bash
@@ -21,19 +23,26 @@ To get started with Next-Prisma-Starter, follow these steps:
    npm install
    ```
 
-2. **Set Up the Database**: Configure your database connection in the `prisma/schema.prisma` file. You can use PostgreSQL, MySQL, SQLite, or another supported database.
-
-3. **Run Migrations**: Apply database migrations to create the database schema.
+2. **Configure the Database**: Prisma 7 no longer reads the connection string from `prisma/schema.prisma`. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL database. The CLI reads it through `prisma.config.ts` and the app through the `pg` adapter.
 
    ```bash
-   npx prisma migrate dev --name your_migration_name
+   cp .env.example .env
+   # edit .env: DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/DBNAME?schema=public"
    ```
 
-   For existing schema you can update your schema changes without creating an migration folder with following command:
+3. **Create the Schema**: Two migrations are already committed, so apply them:
+
+   ```bash
+   npx prisma migrate deploy
+   ```
+
+   While prototyping you can instead push the schema without migration files:
 
    ```bash
    npm run push
    ```
+
+   Use `npx prisma migrate dev --name your_migration_name` only when you change `prisma/schema.prisma` and want a new migration.
 
 4. **Seed Database**: To seed your database with dummy data.
 
@@ -55,12 +64,13 @@ To get started with Next-Prisma-Starter, follow these steps:
 
 Next-Prisma-Starter follows a well-organized folder structure to keep your codebase clean and maintainable. Here's a brief overview:
 
-- `src`: Contains the application's source code, including pages, components, Redux Toolkit setup, and React Query API endpoints.
+- `src`: Contains the application's source code, including pages, the Redux Toolkit store, and RTK Query API definitions.
 - `prisma`: Contains Prisma-related files, including the database schema (`schema.prisma`) and migrations.
 - `public`: Public assets such as images and fonts can be placed in this directory.
-- `styles`: Styling files, including Tailwind CSS configurations and global styles.
-- `pages`: Next.js pages for routing and rendering components.
-- `api`: Custom API routes for server-side logic.
+- `src/styles`: Global styles (Tailwind CSS is configured through `postcss.config.js`).
+- `src/pages`: Next.js pages for routing and rendering components.
+- `src/pages/api`: Custom API routes for server-side logic.
+- `tests`: Vitest tests (`npm test`).
 
 ### API access
 
@@ -78,13 +88,13 @@ next-prisma-starter/
 ├── src/
 │   ├── config/
 │   ├── pages/
+│   │   └── api/
 │   ├── redux/
-│   │   ├── api/
-│   │   ├── features/
+│   │   └── api/
 │   ├── styles/
-│   ├── types/
 │   └── utils/
-├── ...
+├── tests/
+├── .env.example
 ├── package.json
 ├── tsconfig.json
 ├── ...

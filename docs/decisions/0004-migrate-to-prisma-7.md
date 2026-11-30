@@ -1,7 +1,8 @@
-# 0004 — Migrate to Prisma 7 with driver adapters
+# ADR-0004: Migrate to Prisma 7 with driver adapters
 
-**Status:** accepted
-**Date:** 2026-08-25
+- **Status:** accepted
+- **Date:** 2026-08-25
+- **Scope:** `nestjs-s.o.l.i.d`, `next-prisma-starter`
 
 ## Context
 

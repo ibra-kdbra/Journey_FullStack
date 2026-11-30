@@ -1,10 +1,26 @@
 import { Router } from "express";
-import { pay, sendNotification, transferMoney } from "../controllers/HomeController";
+import { CardPayment, PayPalTransfer, StripeTransfer } from "../classes";
+import { EmailHandler, PNHandler, SMSHandler } from "../classes/NotificationHandler";
+import { createHomeController, HomeDependencies } from "../controllers/HomeController";
 
-const MainRoutes = Router()
+/** The concrete implementations the demo endpoints run with. */
+export const defaultHomeDependencies = (): HomeDependencies => ({
+    payment: new CardPayment(20),
+    sms: new SMSHandler(),
+    email: new EmailHandler(),
+    push: new PNHandler(),
+    transfers: { paypal: new PayPalTransfer(), stripe: new StripeTransfer() },
+})
 
-MainRoutes.post('/pay', pay)
-MainRoutes.post('/notification/send', sendNotification)
-MainRoutes.post('/transfer/:platform', transferMoney)
+const createMainRoutes = (deps: HomeDependencies = defaultHomeDependencies()) => {
+    const home = createHomeController(deps)
+    const MainRoutes = Router()
 
-export default MainRoutes
+    MainRoutes.post('/pay', home.pay)
+    MainRoutes.post('/notification/send', home.sendNotification)
+    MainRoutes.post('/transfer/:platform', home.transferMoney)
+
+    return MainRoutes
+}
+
+export default createMainRoutes

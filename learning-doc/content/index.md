@@ -1,12 +1,12 @@
 ---
 title: Journey FullStack
-description: Eighteen applications, five ecosystems, one set of architectural ideas.
+description: Independent applications across several ecosystems, one set of architectural ideas.
 ---
 
 # Journey FullStack
 
-A **polyrepo living in one repository**: eighteen independent applications across
-five ecosystems, with no shared build and no workspace file. That independence is
+A **polyrepo living in one repository**: independent applications across
+several ecosystems, with no shared build and no workspace file. That independence is
 deliberate — it is what makes the comparison possible.
 
 The same handful of ideas — dependency inversion, layer separation, testable

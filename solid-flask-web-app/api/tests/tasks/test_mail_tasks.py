@@ -19,7 +19,9 @@ class TestMailTasks:
             assert outbox[0].subject == "🛁 MySolidApp - Email verification"
             assert outbox[0].recipients == [user.email]
             assert outbox[0].html is not None
-            token = re.search(r"verification_token=([\w-]+)", outbox[0].html).group(1)
+            match = re.search(r"verification_token=([\w-]+)", outbox[0].html)
+            assert match is not None
+            token = match.group(1)
 
         assert user.check_email_verification_token(token)
 
@@ -32,7 +34,9 @@ class TestMailTasks:
             assert outbox[0].subject == "🛁 MySolidApp - Password reset"
             assert outbox[0].recipients == [user.email]
             assert outbox[0].html is not None
-            token = re.search(r"reset_token=([\w-]+)", outbox[0].html).group(1)
+            match = re.search(r"reset_token=([\w-]+)", outbox[0].html)
+            assert match is not None
+            token = match.group(1)
 
         assert user.check_password_reset_token(token)
 
@@ -43,5 +47,6 @@ class TestMailTasks:
 
         assert len(outbox) == 2
         for message in outbox:
+            assert message.html is not None
             assert "email=a%2Bb%40x.com" in message.html
             assert "email=a+b@x.com" not in message.html

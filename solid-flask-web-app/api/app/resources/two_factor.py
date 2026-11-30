@@ -7,9 +7,11 @@ from flask import request
 from flask_login import current_user, login_required
 from flask_restx import Resource
 from marshmallow import Schema, fields
+from pyotp.totp import TOTP
 
 from app.errors import APIError, APIErrorEnum
 from app.extensions import api, db
+from app.resources.utils import load_dict
 
 
 @api.route("/generate_2fa_secret")
@@ -23,13 +25,13 @@ class Generate2FASecret(Resource):
                 400,
             )
 
-        totp = pyotp.TOTP(pyotp.random_base32())
+        totp = TOTP(pyotp.random_base32())
 
         uri = totp.provisioning_uri(name=current_user.email, issuer_name="MySolidApp")
         qr = qrcode.make(uri)
 
         buffered = BytesIO()
-        qr.save(buffered, format="PNG")
+        qr.save(buffered, kind="PNG")
 
         return {
             "qr_code": base64.b64encode(buffered.getvalue()).decode(),
@@ -53,11 +55,11 @@ class Enable2FA(Resource):
                 400,
             )
 
-        data: dict = Enable2FASchema().load(request.get_json())
-        totp_secret: str = data.get("totp_secret")
-        totp_code: str = data.get("totp_code")
+        data = load_dict(Enable2FASchema(), request.get_json())
+        totp_secret: str = data["totp_secret"]
+        totp_code: str = data["totp_code"]
 
-        totp = pyotp.TOTP(totp_secret)
+        totp = TOTP(totp_secret)
         if not totp.verify(totp_code):
             raise APIError(
                 APIErrorEnum.incorrect_totp_code,
@@ -88,10 +90,10 @@ class Disable2FA(Resource):
                 400,
             )
 
-        data: dict = Disable2FASchema().load(request.get_json())
-        totp_code: str = data.get("totp_code")
+        data = load_dict(Disable2FASchema(), request.get_json())
+        totp_code: str = data["totp_code"]
 
-        totp = pyotp.TOTP(current_user.totp_secret)
+        totp = TOTP(current_user.totp_secret)
         if not totp.verify(totp_code):
             raise APIError(
                 APIErrorEnum.incorrect_totp_code,

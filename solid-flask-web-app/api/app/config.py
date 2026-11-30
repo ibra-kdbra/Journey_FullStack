@@ -33,6 +33,8 @@ class ConfigurationError(RuntimeError):
 class BaseConfig:
     """Shared settings. Secrets are resolved by `_secret`, which subclasses tune."""
 
+    SQLALCHEMY_DATABASE_URI: str
+
     # None means the variable is required and has no fallback.
     _SECRET_DEFAULTS: dict[str, str | None] = {
         "SECRET_KEY": DEV_SECRET_KEY,
@@ -124,7 +126,7 @@ class BaseConfig:
 
     # Double-submit CSRF token, see app/csrf.py. The cookie must be readable by
     # the SPA, so it is not HttpOnly.
-    CSRF_PROTECTION = True
+    CSRF_PROTECTION: bool = True
     CSRF_COOKIE_SECURE = False
     CSRF_COOKIE_SAMESITE = "Lax"
 

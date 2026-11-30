@@ -35,6 +35,9 @@ ruff_fix: ## Run ruff lint check with auto fix
 ruff: ## Run ruff lint check
 	ruff check $(LINT_FILES)
 
+typecheck: ## Type check with pyright (config in pyproject.toml)
+	pyright
+
 lint: format_check ruff  ## Run ruff format and ruff lint 
 
 formatlint: ruff_fix format lint $(LINT_FILES) ## Format code first, then run linters

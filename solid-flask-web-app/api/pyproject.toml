@@ -29,3 +29,10 @@ select = [
     # all exports defined in a package
     "F401", "F403", "F405",
 ]
+
+[tool.pyright]
+include = ["app", "tests", "scripts", "server.py"]
+# Alembic writes these; they are not hand-typed.
+exclude = ["**/__pycache__", "migrations/versions"]
+pythonVersion = "3.13"
+typeCheckingMode = "basic"

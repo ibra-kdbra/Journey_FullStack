@@ -1,17 +1,17 @@
 import re
 import time
 
-import pyotp
 from flask import current_app, request, session
 from flask_login import current_user, login_required, login_user, logout_user
 from flask_restx import Resource
 from marshmallow import Schema, fields, validate
+from pyotp.totp import TOTP
 
 from app.config import MY_SOLID_APP_PASSWORD_RESET_TOKEN_EXPIRE_HOURS
 from app.db.user import User, UserSchema
 from app.errors import APIError, APIErrorEnum
 from app.extensions import account_key, api, db, limiter, login_manager
-from app.resources.utils import load_or_400
+from app.resources.utils import load_dict, load_or_400
 from app.tasks.mail_tasks import (
     send_email_verification_email,
     send_forgot_password_email,
@@ -58,7 +58,7 @@ class Register(Resource):
             )
 
         new_user = User(email=data.get("email"))
-        new_user.set_password(data.get("password"))
+        new_user.set_password(data["password"])
 
         db.session.add(new_user)
         db.session.commit()
@@ -88,7 +88,7 @@ class Login(Resource):
     decorators = rate_limits("LOGIN_RATE_LIMIT", "LOGIN_ACCOUNT_RATE_LIMIT")
 
     def post(self):
-        data: dict = LoginSchema().load(request.get_json())
+        data = load_dict(LoginSchema(), request.get_json())
 
         user = User.query.filter_by(email=data.get("email")).first()
         if user is None or not user.is_correct_password(data.get("password")):
@@ -122,8 +122,8 @@ class Login2FA(Resource):
     decorators = rate_limits("LOGIN_RATE_LIMIT", "LOGIN_ACCOUNT_RATE_LIMIT")
 
     def post(self):
-        data: dict = Login2FASchema().load(request.get_json())
-        totp_code: str = data.get("totp_code")
+        data = load_dict(Login2FASchema(), request.get_json())
+        totp_code: str = data["totp_code"]
         user_id = session.get("partially_authenticated_user")
 
         user = User.query.filter_by(email=data.get("email")).first()
@@ -139,7 +139,7 @@ class Login2FA(Resource):
                 401,
             )
 
-        totp = pyotp.TOTP(user.totp_secret)
+        totp = TOTP(user.totp_secret)
         if not totp.verify(totp_code):
             failed_attempts = session.get("totp_failed_attempts", 0) + 1
             if failed_attempts >= current_app.config["MAX_2FA_ATTEMPTS"]:
@@ -190,7 +190,7 @@ class ChangePasswordSchema(Schema):
 class ChangePassword(Resource):
     @login_required
     def post(self):
-        data: dict = ChangePasswordSchema().load(request.get_json())
+        data = load_dict(ChangePasswordSchema(), request.get_json())
 
         if not current_user.is_correct_password(data.get("current_password")):
             raise APIError(
@@ -224,7 +224,7 @@ class ForgotPassword(Resource):
     decorators = rate_limits("PASSWORD_RESET_RATE_LIMIT", "PASSWORD_RESET_RATE_LIMIT")
 
     def post(self):
-        data: dict = ForgotPasswordSchema().load(request.get_json())
+        data = load_dict(ForgotPasswordSchema(), request.get_json())
 
         user = User.query.filter_by(email=data.get("email")).first()
         if user is None:
@@ -250,7 +250,7 @@ class ResetPassword(Resource):
     decorators = rate_limits("PASSWORD_RESET_RATE_LIMIT", "PASSWORD_RESET_RATE_LIMIT")
 
     def post(self):
-        data: dict = ResetPasswordSchema().load(request.get_json())
+        data = load_dict(ResetPasswordSchema(), request.get_json())
 
         reset_token = data.get("reset_token")
         user = User.query.filter_by(email=data.get("email")).first()
@@ -295,7 +295,7 @@ class EmailVerificationSchema(Schema):
 @api.route("/verify_email")
 class EmailVerification(Resource):
     def post(self):
-        data: dict = EmailVerificationSchema().load(request.get_json())
+        data = load_dict(EmailVerificationSchema(), request.get_json())
 
         verification_token = data.get("verification_token")
         user = User.query.filter_by(email=data.get("email")).first()

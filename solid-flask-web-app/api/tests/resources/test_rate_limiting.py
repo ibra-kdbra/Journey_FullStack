@@ -1,6 +1,7 @@
 import pyotp
 import pytest
 from flask import session
+from pyotp.totp import TOTP
 
 from app.db.user import User
 from app.errors import APIErrorEnum
@@ -78,7 +79,7 @@ class TestTwoFactorLockout:
         return user
 
     def wrong_code(self, user):
-        valid = pyotp.TOTP(user.totp_secret).now()
+        valid = TOTP(user.totp_secret).now()
         return "000000" if valid != "000000" else "000001"
 
     def test_partial_session_cleared_after_repeated_failures(
@@ -108,7 +109,7 @@ class TestTwoFactorLockout:
                 "/login_2fa",
                 json={
                     "email": user_with_2fa.email,
-                    "totp_code": pyotp.TOTP(user_with_2fa.totp_secret).now(),
+                    "totp_code": TOTP(user_with_2fa.totp_secret).now(),
                 },
             )
             assert response.status_code == 401
@@ -137,7 +138,7 @@ class TestTwoFactorLockout:
                 "/login_2fa",
                 json={
                     "email": user_with_2fa.email,
-                    "totp_code": pyotp.TOTP(user_with_2fa.totp_secret).now(),
+                    "totp_code": TOTP(user_with_2fa.totp_secret).now(),
                 },
             )
             assert response.status_code == 200

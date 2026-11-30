@@ -46,7 +46,7 @@ class UsersAPI(Resource):
             )
 
         new_user = User(email=user_data.get("email"), is_admin=user_data.get("is_admin"))
-        new_user.set_password(user_data.get("password"))
+        new_user.set_password(user_data["password"])
 
         db.session.add(new_user)
         db.session.commit()

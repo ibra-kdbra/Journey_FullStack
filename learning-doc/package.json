@@ -26,7 +26,7 @@
   "devDependencies": {
     "@nuxt/icon": "^2.6.3",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.11",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.3.14",

@@ -14,4 +14,4 @@ prod_db_backup: ## Makes a backup from the prod database using ssh
 	ssh my_solid_app docker exec $(CONTAINER_NAME) mariadb-dump --all-databases -uroot -p$(MYSQL_ROOT_PASSWORD) > ./prod_db_backup.sql
 
 load_prod_db_backup: ## Loads the prod database backup
-	docker exec -i my-solid-app-mariadb sh -c 'exec mariadb -uroot -pmy_solid_app_root_password' < ./prod_db_backup.sql
+	docker exec -i my-solid-app-mariadb sh -c 'exec mariadb -uroot -p$(MYSQL_ROOT_PASSWORD)' < ./prod_db_backup.sql

@@ -8,6 +8,14 @@ MY_SOLID_APP_FRONTEND_URL = os.environ.get(
     "MY_SOLID_APP_FRONTEND_URL", "http://localhost:5173"
 )
 MY_SOLID_APP_REDIS_HOST = os.environ.get("MY_SOLID_APP_REDIS_HOST", "localhost")
+# Optional. When set, Celery and the rate limiter authenticate to Redis with it
+# (the production compose files start Redis with --requirepass).
+MY_SOLID_APP_REDIS_PASSWORD = os.environ.get("MY_SOLID_APP_REDIS_PASSWORD", "")
+MY_SOLID_APP_REDIS_URL = (
+    f"redis://:{quote_plus(MY_SOLID_APP_REDIS_PASSWORD)}@{MY_SOLID_APP_REDIS_HOST}"
+    if MY_SOLID_APP_REDIS_PASSWORD
+    else f"redis://{MY_SOLID_APP_REDIS_HOST}"
+)
 
 # Publicly known, development-only values. They are used by DevConfig and
 # TestConfig and are never reachable from ProdConfig, which refuses to start
@@ -86,14 +94,14 @@ class BaseConfig:
     FILE_LOGGING = os.environ.get("MY_SOLID_APP_FILE_LOGGING", "False") == "True"
 
     CELERY = {
-        "broker_url": f"redis://{MY_SOLID_APP_REDIS_HOST}",
-        "result_backend": f"redis://{MY_SOLID_APP_REDIS_HOST}",
+        "broker_url": MY_SOLID_APP_REDIS_URL,
+        "result_backend": MY_SOLID_APP_REDIS_URL,
         "task_ignore_result": True,
     }
 
     # Rate limiting. Storage defaults to the Redis instance already used by Celery.
     RATELIMIT_STORAGE_URI = os.environ.get(
-        "MY_SOLID_APP_RATELIMIT_STORAGE_URI", f"redis://{MY_SOLID_APP_REDIS_HOST}"
+        "MY_SOLID_APP_RATELIMIT_STORAGE_URI", MY_SOLID_APP_REDIS_URL
     )
     RATELIMIT_ENABLED = True
     LOGIN_RATE_LIMIT = os.environ.get("MY_SOLID_APP_LOGIN_RATE_LIMIT", "10 per minute")

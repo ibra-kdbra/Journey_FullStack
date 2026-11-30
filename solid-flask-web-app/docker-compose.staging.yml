@@ -2,6 +2,7 @@ services:
   ui:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-ui:latest
     container_name: my-solid-app-ui-staging
+    restart: unless-stopped
     volumes:
       - '/var/www/certbot:/var/www/certbot'
       - '/etc/letsencrypt/:/etc/letsencrypt/'
@@ -22,6 +23,7 @@ services:
   api:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-api:latest
     container_name: my-solid-app-api-staging
+    restart: unless-stopped
     environment:
       MY_SOLID_APP_FRONTEND_URL: https://staging.my-solid-app.nl:8443
       MY_SOLID_APP_SECRET_KEY: $MY_SOLID_APP_SECRET_KEY
@@ -32,6 +34,7 @@ services:
       MY_SOLID_APP_DB_HOST: 'db'
       MY_SOLID_APP_DB_PORT: '3306'
       MY_SOLID_APP_REDIS_HOST: 'redis'
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
       MY_SOLID_APP_TRUSTED_PROXY_COUNT: '1'
       MY_SOLID_APP_MAIL_SERVER: $MY_SOLID_APP_MAIL_SERVER
       MY_SOLID_APP_MAIL_PORT: $MY_SOLID_APP_MAIL_PORT
@@ -44,6 +47,7 @@ services:
       - my-solid-app-network-staging
     depends_on:
       - db
+      - redis
     logging:
       driver: 'json-file'
       options:
@@ -53,6 +57,7 @@ services:
   tasks:
     image: $DOCKERHUB_NAMESPACE/my-solid-app-tasks:latest
     container_name: my-solid-app-tasks-staging
+    restart: unless-stopped
     environment:
       MY_SOLID_APP_FRONTEND_URL: https://staging.my-solid-app.nl:8443
       MY_SOLID_APP_SECRET_KEY: $MY_SOLID_APP_SECRET_KEY
@@ -63,6 +68,7 @@ services:
       MY_SOLID_APP_DB_HOST: 'db'
       MY_SOLID_APP_DB_PORT: '3306'
       MY_SOLID_APP_REDIS_HOST: 'redis'
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
       MY_SOLID_APP_MAIL_SERVER: $MY_SOLID_APP_MAIL_SERVER
       MY_SOLID_APP_MAIL_PORT: $MY_SOLID_APP_MAIL_PORT
       MY_SOLID_APP_MAIL_USE_SSL: 'True'
@@ -81,7 +87,7 @@ services:
         max-file: '5'
 
   db:
-    image: mariadb:latest
+    image: mariadb:11.4
     container_name: my-solid-app-mariadb-staging
     restart: always
     environment:
@@ -100,9 +106,12 @@ services:
         max-file: '5'
 
   redis:
-    image: redis:latest
+    image: redis:7.4
     container_name: my-solid-app-redis-staging
-    command: redis-server --appendonly yes
+    restart: unless-stopped
+    environment:
+      MY_SOLID_APP_REDIS_PASSWORD: ${MY_SOLID_APP_REDIS_PASSWORD:?set MY_SOLID_APP_REDIS_PASSWORD}
+    command: ['sh', '-c', 'exec redis-server --appendonly yes --requirepass "$$MY_SOLID_APP_REDIS_PASSWORD"']
     volumes:
       - redis_data_staging:/data
     networks:

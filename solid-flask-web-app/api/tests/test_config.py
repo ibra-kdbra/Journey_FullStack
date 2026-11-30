@@ -78,3 +78,23 @@ def test_create_app_without_config_fails_in_prod_without_secrets(clean_env):
 
     with pytest.raises(ConfigurationError):
         create_app()
+
+
+def test_redis_url_includes_password_when_set():
+    import os
+    import subprocess
+    import sys
+
+    env = {
+        **os.environ,
+        "MY_SOLID_APP_REDIS_HOST": "redis",
+        "MY_SOLID_APP_REDIS_PASSWORD": "p@ss/word",
+    }
+    code = (
+        "from app.config import BaseConfig as C;"
+        "print(C.CELERY['broker_url']);print(C.RATELIMIT_STORAGE_URI)"
+    )
+    out = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    ).stdout.split()
+    assert out == ["redis://:p%40ss%2Fword@redis"] * 2

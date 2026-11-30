@@ -263,7 +263,12 @@ jobs:
       - name: Typecheck
         if: matrix.project.typecheck != ''
         run: |
-          if [ "${{ matrix.project.packageManager }}" = "pnpm" ]; then
+          if [ "${{ matrix.project.ecosystem }}" = "python" ]; then
+            # pip projects name a Makefile target (solid-flask-web-app/api:
+            # `make typecheck`, which runs pyright with the config in
+            # pyproject.toml). Its tools come from requirements_dev.txt.
+            make ${{ matrix.project.typecheck }}
+          elif [ "${{ matrix.project.packageManager }}" = "pnpm" ]; then
             pnpm run ${{ matrix.project.typecheck }}
           elif [ "${{ matrix.project.packageManager }}" = "bun" ]; then
             bun run ${{ matrix.project.typecheck }}

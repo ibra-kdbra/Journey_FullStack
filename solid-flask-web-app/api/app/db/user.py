@@ -1,5 +1,6 @@
 import secrets
 import time
+from typing import TYPE_CHECKING, Any
 
 from flask_login import UserMixin
 from marshmallow import Schema, fields, validate
@@ -30,6 +31,13 @@ class User(db.Model, UserMixin):
 
     two_factor_enabled: Mapped[bool] = mapped_column(default=False)
     encrypted_totp_secret: Mapped[str | None] = mapped_column(String(256), nullable=True)
+
+    if TYPE_CHECKING:
+        # SQLAlchemy's DeclarativeBase is declared a dataclass_transform, so a
+        # type checker synthesises a constructor from the columns. At runtime
+        # the declarative constructor accepts any mapped attribute as a keyword
+        # argument (User(email=...)); say so.
+        def __init__(self, **kwargs: Any) -> None: ...
 
     def set_password(self, password: str):
         self.hashed_password = generate_password_hash(password)

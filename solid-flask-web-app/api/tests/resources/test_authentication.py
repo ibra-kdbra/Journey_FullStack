@@ -5,6 +5,7 @@ import pyotp
 import pytest
 from flask import session
 from flask_login import current_user
+from pyotp.totp import TOTP
 
 from app.db.user import User, UserSchema
 from app.errors import APIErrorEnum
@@ -128,7 +129,7 @@ class TestLoginAPI:
 class TestLogin2FAAPI:
     @pytest.fixture
     def totp(self):
-        return pyotp.TOTP(pyotp.random_base32())
+        return TOTP(pyotp.random_base32())
 
     @pytest.fixture
     def user_with_2fa(self, db, user, totp):

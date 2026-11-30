@@ -1,7 +1,9 @@
+from collections.abc import Callable
 from string import Template
+from typing import cast
 from urllib.parse import urlencode
 
-from celery import shared_task
+from celery import Task, shared_task
 from celery.utils.log import get_task_logger
 from flask_mail import Message
 
@@ -14,7 +16,17 @@ from app.extensions import mail
 logger = get_task_logger(__name__)
 
 
-@shared_task(ignore_result=True)
+def mail_task(func: Callable[..., None]) -> Task:
+    """Register ``func`` as a Celery task that ignores its result.
+
+    ``shared_task`` returns a lazy ``Proxy``, which celery's own annotations
+    describe as ``Any | Proxy`` and then mis-type ``.delay`` on. The cast gives
+    callers the ``Task`` interface they actually get at runtime.
+    """
+    return cast(Task, shared_task(ignore_result=True)(func))
+
+
+@mail_task
 def send_forgot_password_email(*, receiver: str, reset_token: str):
     query = urlencode({"email": receiver, "reset_token": reset_token})
     reset_link = f"{MY_SOLID_APP_FRONTEND_URL}/reset-password?{query}"
@@ -35,7 +47,7 @@ def send_forgot_password_email(*, receiver: str, reset_token: str):
     mail.send(message)
 
 
-@shared_task(ignore_result=True)
+@mail_task
 def send_email_verification_email(*, receiver: str, verification_token: str):
     query = urlencode({"email": receiver, "verification_token": verification_token})
     verification_link = f"{MY_SOLID_APP_FRONTEND_URL}/verify-email?{query}"

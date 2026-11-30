@@ -36,7 +36,9 @@ class CSRFClient(FlaskClient):
             if self.get_cookie(CSRF_COOKIE_NAME) is None:
                 super().open("/whoami")  # any response sets the cookie
             headers = dict(kwargs.get("headers") or {})
-            headers.setdefault(CSRF_HEADER_NAME, self.get_cookie(CSRF_COOKIE_NAME).value)
+            cookie = self.get_cookie(CSRF_COOKIE_NAME)
+            assert cookie is not None
+            headers.setdefault(CSRF_HEADER_NAME, cookie.value)
             kwargs["headers"] = headers
         return super().open(*args, **kwargs)
 

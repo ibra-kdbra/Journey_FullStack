@@ -118,12 +118,25 @@ for (const p of projects) {
     }
   }
 
-  // 6. `checks.typecheck` names a script rather than flipping a boolean, so the
-  // name has to exist. A manifest pointing at a script nobody wrote is a step
+  // 6. `checks.typecheck` names a script (node) or a Makefile target (pip python)
+  // rather than flipping a boolean, so the name has to exist. A manifest pointing at a script nobody wrote is a step
   // that fails on the first run for a reason unrelated to the code.
   if (typeof checks.typecheck === 'string') {
-    if (p.ecosystem !== 'node') {
-      fail(`"${label}" sets \`typecheck\` but is not a node project; only node projects run npm scripts.`);
+    if (p.ecosystem === 'python') {
+      // A pip project names a Makefile target, run as `make <name>`.
+      const makefile = join(dir, 'Makefile');
+      if ((p.packageManager ?? 'pip') !== 'pip') {
+        fail(`"${label}" sets \`typecheck\` but only pip python projects run Makefile targets.`);
+      } else if (existsSync(makefile)) {
+        const targets = readFileSync(makefile, 'utf8');
+        if (!new RegExp(`^${checks.typecheck}:`, 'm').test(targets)) {
+          fail(`"${label}" sets \`typecheck: "${checks.typecheck}"\` but the Makefile defines no such target.`);
+        }
+      } else {
+        fail(`"${label}" sets \`typecheck\` but has no Makefile.`);
+      }
+    } else if (p.ecosystem !== 'node') {
+      fail(`"${label}" sets \`typecheck\` but is neither a node nor a pip python project.`);
     } else {
       const pkgPath = join(dir, 'package.json');
       if (existsSync(pkgPath)) {

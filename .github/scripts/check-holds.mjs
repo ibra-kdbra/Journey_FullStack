@@ -259,6 +259,45 @@ const HOLDS = [
   },
 
   {
+    name: 'compose image majors held (stateful services)',
+    covers: ['*'],
+    projects: ['solid-flask-web-app', 'RAG-streamlit/deployment', 'Hono-Postgres'],
+    why:
+      'The compose stacks run stateful services (Postgres, MariaDB, Milvus/etcd, Redis) and CI ' +
+      'never brings them up. A major image bump can need a data migration: Postgres cannot ' +
+      'start on an older major\'s data directory without a dump and restore. Dependabot ' +
+      'proposed every major at once in #2339. Majors are planned migrations, done by hand.',
+    clearsWhen:
+      'never on its own: this is a policy hold. Lift it only if these stacks get CI that ' +
+      'starts them against persisted data.',
+    async check() {
+      const { readFile } = await import('node:fs/promises')
+      const files = [
+        '../../solid-flask-web-app/docker-compose.dev.yml',
+        '../../solid-flask-web-app/docker-compose.prod.yml',
+        '../../solid-flask-web-app/docker-compose.staging.yml',
+        '../../RAG-streamlit/deployment/docker-compose.yml',
+        '../../Hono-Postgres/docker/docker-compose.yaml',
+      ]
+      const images = new Set()
+      for (const f of files) {
+        try {
+          const text = await readFile(new URL(f, import.meta.url), 'utf8')
+          for (const m of text.matchAll(/^\s*image:\s*(\S+)/gm)) {
+            if (!m[1].startsWith('$')) images.add(m[1])
+          }
+        } catch {
+          // a stack that moved or was removed is reported by check-manifest
+        }
+      }
+      return {
+        clearable: false,
+        notes: [`pinned third-party images: ${[...images].sort().join(', ') || 'none found'}`],
+      }
+    },
+  },
+
+  {
     name: 'python base image held at 3.12 (RAG-streamlit backend/frontend)',
     covers: ['python'],
     projects: ['RAG-streamlit/backend', 'RAG-streamlit/frontend'],

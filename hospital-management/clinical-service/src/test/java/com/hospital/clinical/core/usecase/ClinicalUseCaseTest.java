@@ -138,6 +138,36 @@ class ClinicalUseCaseTest {
         assertEquals("Flu", useCase.getPrimaryDiagnosis("p1"));
     }
 
+    @Test
+    void primaryDiagnosisIsTheMostFrequentOne() {
+        record("p1", "d1", "Flu");
+        record("p1", "d1", "Cold");
+        record("p1", "d2", "Cold");
+        record("p1", "d2", "Cold");
+        record("p2", "d1", "Fracture");
+        assertEquals("Cold", useCase.getPrimaryDiagnosis("p1"));
+    }
+
+    @Test
+    void primaryDiagnosisTieGoesToTheFirstRecordedAndIgnoresMissingDiagnoses() {
+        record("p1", "d1", null);
+        record("p1", "d1", "Flu");
+        record("p1", "d1", "Cold");
+        assertEquals("Flu", useCase.getPrimaryDiagnosis("p1"));
+        record("p3", "d1", null);
+        assertEquals("None", useCase.getPrimaryDiagnosis("p3"));
+    }
+
+    @Test
+    void doctorsWithoutDepartmentOrSpecializationDoNotBreakLookups() {
+        var bare = doctor("Bare", null, null);
+        var full = doctor("Full", "Cardiology", "Heart");
+        assertFalse(useCase.isSpecialist(bare.getId(), "Cardiology"));
+        assertFalse(useCase.isSpecialist(full.getId(), null));
+        assertEquals(List.of(full.getId()), useCase.findSpecialists("cardiology").stream().map(Doctor::getId).toList());
+        assertEquals(List.of(full.getId()), useCase.getDepartmentDoctors("heart").stream().map(Doctor::getId).toList());
+    }
+
     private static class InMemoryDoctors implements DoctorRepository {
         private final Map<String, Doctor> store = new LinkedHashMap<>();
 

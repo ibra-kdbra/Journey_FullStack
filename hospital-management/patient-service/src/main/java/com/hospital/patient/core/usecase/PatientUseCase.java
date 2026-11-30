@@ -130,7 +130,7 @@ public class PatientUseCase {
     // Use Case 15: Generate Patient Summary
     public String getPatientSummary(String id) {
         var p = getPatientById(id);
-        return String.format("Patient: %s %s, Email: %s, Status: %s", 
+        return String.format("Patient: %s %s, Email: %s, Status: %s",
             p.getFirstName(), p.getLastName(), p.getEmail(), p.isArchived() ? "Archived" : "Active");
     }
 }

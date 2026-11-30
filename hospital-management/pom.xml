@@ -3,6 +3,13 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/>
+	</parent>
+
 	<groupId>com.hospital</groupId>
 	<artifactId>hospital-management</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
@@ -11,10 +18,19 @@
 	<description>Aggregator for the hospital management services</description>
 
 	<!--
-	  Aggregation only, deliberately not inheritance. The three Spring services
-	  keep spring-boot-starter-parent as their parent; this POM exists so the
-	  system has one build command and one module list that tooling can read.
+	  Aggregator and shared parent. Every module inherits this POM, which in turn
+	  inherits spring-boot-starter-parent, so the Boot version, the Spring Cloud
+	  BOM, the Java level, Lombok and the style check are each declared once, here.
+	  The domain-only modules (billing, clinical, scheduling) inherit them too but
+	  declare no Spring dependencies of their own.
 	-->
+	<properties>
+		<java.version>17</java.version>
+		<spring-cloud.version>2026.0.0</spring-cloud.version>
+		<lombok.version>1.18.48</lombok.version>
+		<spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
+	</properties>
+
 	<modules>
 		<module>discovery-server</module>
 		<module>api-gateway</module>
@@ -23,4 +39,59 @@
 		<module>clinical-service</module>
 		<module>scheduling-service</module>
 	</modules>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<spring.profiles.active>test</spring.profiles.active>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<!--
+			  Style gate: `mvn verify` fails on a violation, `mvn spotless:apply` fixes
+			  it. Deliberately limited to whitespace and imports so the existing code
+			  base needs no reformatting.
+			-->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>${spotless-maven-plugin.version}</version>
+				<configuration>
+					<java>
+						<includes>
+							<include>src/**/*.java</include>
+						</includes>
+						<removeUnusedImports/>
+						<trimTrailingWhitespace/>
+						<endWithNewline/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<id>spotless-check</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
 </project>

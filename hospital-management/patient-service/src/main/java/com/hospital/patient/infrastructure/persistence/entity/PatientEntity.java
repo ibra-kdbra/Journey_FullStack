@@ -18,20 +18,20 @@ import java.time.LocalDateTime;
 public class PatientEntity {
     @Id
     private String id;
-    
+
     @Column(nullable = false)
     private String firstName;
-    
+
     @Column(nullable = false)
     private String lastName;
-    
+
     @Column(unique = true, nullable = false)
     private String email;
-    
+
     private String phoneNumber;
-    
+
     private LocalDate dateOfBirth;
-    
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

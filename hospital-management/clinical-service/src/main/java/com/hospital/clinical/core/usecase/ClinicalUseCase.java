@@ -6,7 +6,9 @@ import com.hospital.clinical.core.domain.repository.DoctorRepository;
 import com.hospital.clinical.core.domain.repository.MedicalRecordRepository;
 import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -79,7 +81,7 @@ public class ClinicalUseCase {
     // Use Case 26: Validate if doctor is specialized in a field
     public boolean isSpecialist(String doctorId, String spec) {
         return doctorRepository.findById(doctorId)
-                .map(d -> d.getSpecialization().equalsIgnoreCase(spec))
+                .map(d -> spec != null && spec.equalsIgnoreCase(d.getSpecialization()))
                 .orElse(false);
     }
 
@@ -98,10 +100,23 @@ public class ClinicalUseCase {
         ids.forEach(id -> setAvailability(id, status));
     }
 
-    // Use Case 30: Get most frequent diagnosis for a patient
+    // Use Case 30: Get most frequent diagnosis for a patient.
+    // Ties go to the diagnosis recorded first; records without a diagnosis are ignored.
     public String getPrimaryDiagnosis(String patientId) {
-        var records = recordRepository.findAllByPatientId(patientId);
-        if (records.isEmpty()) return "None";
-        return records.get(0).getDiagnosis(); // Simple logic for demo
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (MedicalRecord record : recordRepository.findAllByPatientId(patientId)) {
+            if (record.getDiagnosis() != null) {
+                counts.merge(record.getDiagnosis(), 1, Integer::sum);
+            }
+        }
+        String best = "None";
+        int bestCount = 0;
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            if (e.getValue() > bestCount) {
+                best = e.getKey();
+                bestCount = e.getValue();
+            }
+        }
+        return best;
     }
 }

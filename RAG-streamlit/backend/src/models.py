@@ -26,7 +26,7 @@ class Settings(BaseSettings):
         default="sentence-transformers/all-MiniLM-L6-v2",
         description="Sentence-transformers model used to embed queries",
     )
-    COLLECTION_NAME: str = Field(default="document_chunks", description="Milvus collection to search")
+    COLLECTION_NAME: str = Field(default="knowledge_base", description="Milvus collection to search")
     TOP_K: int = Field(default=3, description="Number of chunks retrieved per query")
 
     # Ollama Configuration

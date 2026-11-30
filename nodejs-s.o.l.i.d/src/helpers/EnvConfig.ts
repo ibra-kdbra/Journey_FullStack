@@ -22,7 +22,7 @@ export default {
     database: process.env.DATABASE,
     host: process.env.DATABASE_HOST,
     salt: process.env.SALT_ROUNDS,
-    pepper: process.env.BCRYPT_PASSWORD,
+    pepper: process.env.BCRYPT_PASSWORD ?? '',
     email_user: process.env.EMAIL_USER,
     email_password: process.env.EMAIL_PASSWORD,
     email_provider: process.env.EMAIL_PROVIDER,

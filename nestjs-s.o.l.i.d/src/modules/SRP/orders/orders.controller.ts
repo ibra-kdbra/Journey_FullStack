@@ -1,12 +1,7 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { EmailsService } from '../emails/emails.service';
-import { IsNumber } from 'class-validator';
-
-class SubmitOrderDto {
-  @IsNumber()
-  productId: number;
-}
+import { SubmitOrderDto } from './submit-order.dto';
 
 @Controller('/orders')
 export class OrdersController {

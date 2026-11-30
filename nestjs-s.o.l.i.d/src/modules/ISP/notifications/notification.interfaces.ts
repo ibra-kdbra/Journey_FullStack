@@ -17,37 +17,37 @@ export interface Notification {
 export class EmailNotification {
   @IsString()
   @IsNotEmpty()
-  to: string;
+  to!: string;
 
   @IsString()
   @IsNotEmpty()
-  subject: string;
+  subject!: string;
 
   @IsString()
   @IsNotEmpty()
-  body: string;
+  body!: string;
 }
 
 export class SMSNotification {
   @IsString()
   @IsNotEmpty()
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @IsString()
   @IsNotEmpty()
-  message: string;
+  message!: string;
 }
 
 export class PushNotification {
   @IsString()
   @IsNotEmpty()
-  userId: string;
+  userId!: string;
 
   @IsString()
   @IsNotEmpty()
-  title: string;
+  title!: string;
 
   @IsString()
   @IsNotEmpty()
-  body: string;
+  body!: string;
 }

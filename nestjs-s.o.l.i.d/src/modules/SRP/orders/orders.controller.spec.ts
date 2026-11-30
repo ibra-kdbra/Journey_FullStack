@@ -55,6 +55,9 @@ describe('SRP OrdersController (POST /orders)', () => {
   it.each([
     ['a missing productId', {}],
     ['a string productId', { productId: 'abc' }],
+    ['a fractional productId', { productId: 1.5 }],
+    ['a zero productId', { productId: 0 }],
+    ['a negative productId', { productId: -4 }],
   ])('rejects %s with 400 before touching the service', async (_n, body) => {
     const res = await request(app.getHttpServer()).post('/orders').send(body);
 

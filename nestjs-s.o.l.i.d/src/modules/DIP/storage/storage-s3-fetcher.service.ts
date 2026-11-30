@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { StorageFetcher } from './storage.service';
+import { S3Client, StorageFetcher } from './storage.service';
 
 //Your S3 Store instance
-const s3: any = {};
+const s3 = {} as S3Client;
 
 //Good ✅
 //This implements S3 API for the StorageFetcher
@@ -23,7 +23,7 @@ export class StorageS3FetcherService implements StorageFetcher {
         console.error(err);
         throw new Error('Error fetching the file from S3');
       } else {
-        return data.Body; // Return the file data in the response
+        return data?.Body; // Return the file data in the response
       }
     });
   }

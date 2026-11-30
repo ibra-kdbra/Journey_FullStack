@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { StorageFetcher } from './storage.service';
+import { CloudStorageClient, StorageFetcher } from './storage.service';
 
 //Your Google Cloud Storage instance
-const cloudStorage: any = {};
+const cloudStorage = {} as CloudStorageClient;
 
 //Good ✅
 //This implements the Google Cloud Storage fetching API

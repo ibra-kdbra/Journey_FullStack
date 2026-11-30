@@ -2,6 +2,8 @@ import { NextFunction, Request, Response } from 'express'
 import { AuthPayload, verifyToken } from '../services/TokenService'
 
 declare global {
+    // Express augments requests through this global namespace; there is no module form.
+    // eslint-disable-next-line @typescript-eslint/no-namespace
     namespace Express {
         interface Request {
             auth?: AuthPayload

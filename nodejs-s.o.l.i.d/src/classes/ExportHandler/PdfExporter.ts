@@ -2,6 +2,8 @@ import path from "path";
 import FileExporter from "../../interfaces/FileExporter";
 import UserAttributes from "../../interfaces/types/UserAttributes";
 import { newExportPath } from "../../helpers/exportPath";
+// pdfmake ships CommonJS typings, so `import =` is the form tsc accepts here.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 import pdfmake = require("pdfmake");
 
 export default class PdfExporter implements FileExporter {
@@ -13,7 +15,7 @@ export default class PdfExporter implements FileExporter {
         const folderPath = path.join(process.cwd(), 'public');
         const filePath = await newExportPath(this.extension);
 
-        var fonts = {
+        const fonts = {
             Roboto: {
                 normal: folderPath + '/fonts/Roboto-Regular.ttf',
                 bold: folderPath + '/fonts/Roboto-Medium.ttf',
@@ -25,7 +27,7 @@ export default class PdfExporter implements FileExporter {
         // pdfmake 0.3 no longer ships pdfmake/src/printer; use the server-side API
         pdfmake.setFonts(fonts);
 
-        var docDefinition = {
+        const docDefinition = {
             content: [
                 { text: 'Users Report', style: 'header' },
 

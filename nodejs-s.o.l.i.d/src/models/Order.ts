@@ -1,7 +1,6 @@
 import { DataTypes, Model, Optional } from "sequelize";
 import sequelize from '../helpers/db';
 import OrderAttributes from "../interfaces/types/OrderAttributes";
-import { User } from "./User";
 
 /**
  * Sequelize fills `id` (autoIncrement) and the timestamps, so they are optional

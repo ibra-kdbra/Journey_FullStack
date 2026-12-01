@@ -87,7 +87,7 @@ services:
         max-file: '5'
 
   db:
-    image: mariadb:11.4
+    image: mariadb:11.7
     container_name: my-solid-app-mariadb
     restart: always
     environment:

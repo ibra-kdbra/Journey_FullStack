@@ -1,4 +1,6 @@
-# Datta Able Django
+# Django Datta Able Dashboard
+
+> This branch is named `flask_soft_ui_dashboard` for historical reasons. The app itself is **Django** with the **Datta Able** admin theme (`django-admin-datta`); it is not built with Flask or Soft UI.
 
 ## Start with `Docker`
 

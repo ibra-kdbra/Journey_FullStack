@@ -2,6 +2,9 @@
   "name": "vue3-clean-architecture",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "run-p type-check build-only",
     "build-only": "vite build",

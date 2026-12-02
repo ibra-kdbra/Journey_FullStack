@@ -58,4 +58,16 @@ describe('Loan', () => {
     const returned = openLoan().returnedOn(daysAfter(2))
     expect(() => returned.returnedOn(daysAfter(3))).toThrow(LoanAlreadyReturned)
   })
+
+  it('round-trips through toSnapshot and fromSnapshot', () => {
+    const open = openLoan()
+    expect(Loan.fromSnapshot(open.toSnapshot())).toEqual(open)
+    expect(Loan.fromSnapshot(open.toSnapshot()).isOpen).toBe(true)
+
+    const returned = open.returnedOn(daysAfter(2))
+    const restored = Loan.fromSnapshot(returned.toSnapshot())
+    expect(restored).toEqual(returned)
+    expect(restored.isOpen).toBe(false)
+    expect(restored.returnedAt).toEqual(daysAfter(2))
+  })
 })

@@ -260,13 +260,16 @@ const HOLDS = [
 
   {
     name: 'compose image majors held (stateful services)',
-    covers: ['*'],
-    projects: ['solid-flask-web-app', 'RAG-streamlit/deployment', 'Hono-Postgres'],
+    covers: ['*', 'mariadb', 'quay.io/coreos/etcd', 'coreos/etcd', 'milvusdb/milvus', 'zilliz/attu'],
+    projects: ['solid-flask-web-app', 'RAG-streamlit/deployment', 'Hono-Postgres', 'hospital-management'],
     why:
       'The compose stacks run stateful services (Postgres, MariaDB, Milvus/etcd, Redis) and CI ' +
       'never brings them up. A major image bump can need a data migration: Postgres cannot ' +
       'start on an older major\'s data directory without a dump and restore. Dependabot ' +
-      'proposed every major at once in #2339. Majors are planned migrations, done by hand.',
+      'proposed every major at once in #2339. Majors are planned migrations, done by hand. ' +
+      'Some minor lines are held for the same reason (#2381): MariaDB stays on the 11.4 LTS ' +
+      'line, etcd must be upgraded one minor at a time, and Milvus 2.6 (with Attu) is an ' +
+      'architecture release.',
     clearsWhen:
       'never on its own: this is a policy hold. Lift it only if these stacks get CI that ' +
       'starts them against persisted data.',
@@ -278,6 +281,7 @@ const HOLDS = [
         '../../solid-flask-web-app/docker-compose.staging.yml',
         '../../RAG-streamlit/deployment/docker-compose.yml',
         '../../Hono-Postgres/docker/docker-compose.yaml',
+        '../../hospital-management/docker-compose.yml',
       ]
       const images = new Set()
       for (const f of files) {
@@ -294,6 +298,30 @@ const HOLDS = [
         clearable: false,
         notes: [`pinned third-party images: ${[...images].sort().join(', ') || 'none found'}`],
       }
+    },
+  },
+
+  {
+    name: 'node base image held at 22 (solid-flask-web-app/ui)',
+    covers: ['node'],
+    projects: ['solid-flask-web-app/ui'],
+    why:
+      'The UI Dockerfile must run the Node the project is tested on, node: "22" in ' +
+      '.github/projects.json (aligned across README, engines and Dockerfile in #2373). ' +
+      'Dependabot proposed node:26-slim (#2380).',
+    clearsWhen: 'the manifest moves solid-flask-web-app/ui past Node 22.',
+    async check() {
+      const { readFile } = await import('node:fs/promises')
+      const manifest = JSON.parse(await readFile(new URL('../projects.json', import.meta.url), 'utf8'))
+      const v = manifest.projects.find((e) => e.path === 'solid-flask-web-app/ui')?.node ?? null
+      const notes = [`solid-flask-web-app/ui node = ${v ?? 'unknown'}`]
+      if (!v) {
+        notes.push('could not read the project from the manifest - treating the hold as still justified')
+        return { clearable: false, notes }
+      }
+      const moved = major(v) > 22
+      notes.push(`manifest has moved past Node 22: ${moved ? 'yes' : 'no'}`)
+      return { clearable: moved, notes }
     },
   },
 

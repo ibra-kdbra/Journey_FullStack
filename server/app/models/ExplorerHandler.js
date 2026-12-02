@@ -28,6 +28,7 @@ module.exports = class {
 }
 
 const TRIGGER_DELAY = 50 // wait 50ms before triggering update
+// eslint-disable-next-line no-unused-vars
 const TRIGGER_TIMEOUT = 5_000 // only trigger updates a minimum 2 second between the last
 class FileWatcher {
   #watchers = new Map()

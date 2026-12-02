@@ -1,5 +1,4 @@
-# DATA_ROOT environment variable based on contents of .env
-version: "3.9"
+# DATA_ROOT and the other variables come from config.env (see deploy.sh)
 services:
   server: # back-end nodejs
     build: ./server

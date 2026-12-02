@@ -524,8 +524,6 @@ updates:
   # ---------------------------------------------------------------- docker
   - package-ecosystem: "docker"
     directories:
-      - "/solid-flask-web-app/ui"
-      - "/solid-flask-web-app/api"
       - "/RAG-streamlit/backend"
       - "/RAG-streamlit/frontend"
     schedule: { interval: "monthly" }
@@ -535,14 +533,38 @@ updates:
       # The RAG images are held at the Python the projects are tested on
       # (python: "3.12" in .github/projects.json). Dependabot moved the frontend
       # to 3.15-slim (#2214), which undid #1927. See docs/ENGINEERING.md.
+      # Kept in its own entry: Dependabot ignore rules apply to every
+      # directory of an entry, and the Flask API image is Python 3.13.
       - dependency-name: "python"
         versions: [">=3.13"]
     groups:
       base-images:
         patterns: ["*"]
 
-  # Compose files carry the databases, caches and mail catchers the projects run
-  # against. They were unwatched, and `:latest` tags hid that nobody was looking.
+  - package-ecosystem: "docker"
+    directory: "/solid-flask-web-app/api"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: "deps(docker)" }
+    groups:
+      base-images:
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/solid-flask-web-app/ui"
+    schedule: { interval: "monthly" }
+    open-pull-requests-limit: 3
+    commit-message: { prefix: "deps(docker)" }
+    ignore:
+      # The UI image runs the Node the project is tested on (node: "22" in
+      # .github/projects.json, aligned in #2373). Dependabot proposed
+      # node:26-slim (#2380). See docs/ENGINEERING.md.
+      - dependency-name: "node"
+        versions: [">=23"]
+    groups:
+      base-images:
+        patterns: ["*"]
+
   - package-ecosystem: "docker-compose"
     directories:
       - "/solid-flask-web-app"
@@ -559,9 +581,24 @@ updates:
     # proposed every major at once. Minor and patch updates still come; a
     # major is a planned migration: bump it by hand and say how data moves.
     # See docs/ENGINEERING.md.
+    #
+    # Some minor lines are held too, for the same reason (#2349, #2381):
+    # MariaDB stays on the 11.4 LTS line (11.5+ are short-term releases),
+    # etcd data must be upgraded one minor at a time, and Milvus 2.6 is an
+    # architecture release (Attu tracks the Milvus version).
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "mariadb"
+        versions: [">=11.5"]
+      - dependency-name: "quay.io/coreos/etcd"
+        versions: [">=3.6"]
+      - dependency-name: "coreos/etcd"
+        versions: [">=3.6"]
+      - dependency-name: "milvusdb/milvus"
+        versions: [">=2.6"]
+      - dependency-name: "zilliz/attu"
+        versions: [">=2.6"]
     groups:
       compose-images:
         patterns: ["*"]

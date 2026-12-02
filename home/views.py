@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 
 from .models import *
 
+@login_required
 def index(request):
 
   context = {
@@ -16,6 +17,7 @@ def index(request):
   }
   return render(request, "pages/index.html", context)
 
+@login_required
 def tables(request):
   context = {
     'segment': 'tables'

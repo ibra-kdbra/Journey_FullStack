@@ -3,6 +3,7 @@ import types
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 
 
@@ -64,7 +65,28 @@ class StaticStorageTests(SimpleTestCase):
 class PagesSmokeTests(TestCase):
     """Guards the template/theme package pins: pages must render."""
 
-    def test_dashboard_and_login_render(self):
-        for url in ("/", "/accounts/login/"):
+    protected = ("/", "/tables/")
+
+    def test_login_page_renders(self):
+        self.assertEqual(self.client.get("/accounts/login/").status_code, 200)
+
+    def test_dashboard_views_require_login(self):
+        for url in self.protected:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(response["Location"].startswith("/accounts/login/"))
+
+    def test_dashboard_views_render_when_logged_in(self):
+        user = get_user_model().objects.create_user("tester", password="pw-for-tests-only")
+        self.client.force_login(user)
+        for url in self.protected:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_login_flow_redirects_to_dashboard(self):
+        get_user_model().objects.create_user("tester", password="pw-for-tests-only")
+        response = self.client.post(
+            "/accounts/login/", {"username": "tester", "password": "pw-for-tests-only"}
+        )
+        self.assertRedirects(response, "/", fetch_redirect_response=False)

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [nubilum]
+  pull_request:
+    branches: [nubilum]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # `next lint` is not configured on this branch (no ESLint setup), so lint is skipped.
+      - run: npx tsc --noEmit
+      - run: npm run build
+        env:
+          # Placeholder values so the build can run; no real Kinde or Convex deployment is contacted.
+          NEXT_PUBLIC_CONVEX_URL: https://dummy-deployment.convex.cloud
+          KINDE_CLIENT_ID: dummy-client-id
+          KINDE_CLIENT_SECRET: dummy-client-secret
+          KINDE_ISSUER_URL: https://dummy.kinde.com
+          KINDE_SITE_URL: http://localhost:3000
+          KINDE_POST_LOGOUT_REDIRECT_URL: http://localhost:3000
+          KINDE_POST_LOGIN_REDIRECT_URL: http://localhost:3000/dashboard

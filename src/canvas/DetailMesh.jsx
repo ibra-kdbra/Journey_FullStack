@@ -7,7 +7,6 @@ import { useStore } from '../App';
 import { useLocation } from 'react-router-dom';
 import { lerp } from '../util/math';
 
-// import vertexDefault from './shaders/detail/vertexDefault';
 import vertexWave from './shaders/detail/vertexWave';
 import fragmentDefault from './shaders/detail/fragmentDefault';
 
@@ -15,7 +14,6 @@ function DetailMesh({ image }) {
   const meshRef = useRef(null);
   const { textures, isTransition } = useStore();
   const { id, path, src, element } = image;
-  // const { pathname } = useLocation();
 
   useFrame((state) => {
     const { clock } = state;
@@ -27,15 +25,10 @@ function DetailMesh({ image }) {
     meshRef.current.scale.y = height;
 
     meshRef.current.material.uniforms.uTime.value = clock.elapsedTime;
-    // if (
-    //   meshRef.current.material.uniforms.uImageSize.value.x !==
-    //   element.naturalWidth
-    // ) {
     meshRef.current.material.uniforms.uImageSize.value.set(
       element.naturalWidth,
       element.naturalHeight
     );
-    // }
   });
 
   useEffect(() => {
@@ -83,7 +76,6 @@ function DetailMesh({ image }) {
           key={uuidv4()}
           uniforms={uniforms}
           transparent={true}
-          // side={THREE.DoubleSide}
           vertexShader={vertexWave}
           fragmentShader={fragmentDefault}
         />

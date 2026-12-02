@@ -6,18 +6,10 @@ import gsap from 'gsap';
 
 import { useStore } from '../App';
 
-import vertexDefault from './shaders/transition/vertexDefault';
-import vertexWave from './shaders/transition/vertexWave';
-import vertexJerez from './shaders/transition/vertexJerez';
-import vertexJerezWave from './shaders/transition/vertexJerezWave';
 import vertexDE from './shaders/transition/vertexDE';
 import vertexDEY from './shaders/transition/vertexDEY';
 
 import fragmentDefault from './shaders/transition/fragmentDefault';
-import fragmentBubble from './shaders/transition/fragmentBubble';
-import fragmentBubbleSide from './shaders/transition/fragmentBubbleSide';
-import fragmentAir from './shaders/transition/fragmentAir';
-import fragmentNoise from './shaders/transition/fragmentNoise';
 
 const DURATION = 1;
 
@@ -30,42 +22,6 @@ function TransitionMesh() {
     setIsTransition,
     lockScroll,
   } = useStore();
-
-  // const { progress, fadeOut, fadeOutDir, curviness, transition, backFace } =
-  //   useControls({
-  //     progress: {
-  //       value: 0,
-  //       min: -1,
-  //       max: 1,
-  //     },
-  //     fadeOut: {
-  //       value: 0,
-  //       min: -1,
-  //       max: 1,
-  //     },
-  //     fadeOutDir: {
-  //       value: 0,
-  //       min: 0,
-  //       max: 1,
-  //       step: 1,
-  //     },
-  //     curviness: {
-  //       value: 0,
-  //       min: -10,
-  //       max: 10,
-  //     },
-  //     transition: {
-  //       value: 0,
-  //       min: -1,
-  //       max: 1,
-  //     },
-  //     backFace: {
-  //       value: 1,
-  //       min: 0,
-  //       max: 1,
-  //       step: 1,
-  //     },
-  //   });
 
   const meshRef = useRef(null);
   const isAnimateTransition = useRef(true);
@@ -109,7 +65,6 @@ function TransitionMesh() {
 
       const tl = gsap.timeline({});
       tl.set(meshRef.current.material.uniforms.uCurviness, {
-        // value: 0.5,
         value: -0.5,
       });
       tl.set(meshRef.current.material.uniforms.uBackFace, {
@@ -135,12 +90,6 @@ function TransitionMesh() {
         value: 0,
         duration: DURATION / 2,
       });
-      // meshRef.current.material.uniforms.uProgress.value = progress;
-      // meshRef.current.material.uniforms.uFadeOut.value = fadeOut;
-      // meshRef.current.material.uniforms.uFadeOutDir.value = fadeOutDir;
-      // meshRef.current.material.uniforms.uCurviness.value = curviness;
-      // meshRef.current.material.uniforms.uTransition.value = transition;
-      // meshRef.current.material.uniforms.uBackFace.value = backFace;
       isAnimateTransition.current = false;
     }
     if (
@@ -189,7 +138,6 @@ function TransitionMesh() {
   const uniforms = useMemo(
     () => ({
       uTexture: { value: textures[id] },
-      // uTexture: { value: textures['texture2'] },
       uDisplacement: {
         value: textures['displacement'],
       },
@@ -222,10 +170,8 @@ function TransitionMesh() {
           uniforms={uniforms}
           transparent={true}
           side={THREE.DoubleSide}
-          // vertexShader={vertexDEY}
           vertexShader={id % 2 === 0 ? vertexDEY : vertexDE}
           fragmentShader={fragmentDefault}
-          // fragmentShader={fragmentNoise}
           depthWrite={false}
           depthTest={false}
         />

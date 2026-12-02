@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [Beth_template]
+  pull_request:
+    branches: [Beth_template]
+
+permissions:
+  contents: read
+
+jobs:
+  beth-template:
+    name: Beth_Template (bun)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Beth_Template
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      # Not --frozen-lockfile: package.json uses "latest" ranges that bun.lockb no longer satisfies.
+      - run: bun install
+      - run: bun run typecheck
+      - run: bun test
+
+  htmx-fast-api:
+    name: HTMX_Fast_Api (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: HTMX_Fast_Api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: HTMX_Fast_Api/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q

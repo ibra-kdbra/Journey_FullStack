@@ -48,3 +48,10 @@ main.py - Main operational file for running FastAPI.
 - Build image `docker build -t fast-htmx .`
 - Create Database `touch sql_app.db`
 - Run container `docker run -v $(pwd)/sql_app.db:/code/sql_app.db -d --name fast-htmx -p 8000:8000 fast-htmx`
+
+## Tests
+
+- Install test dependencies `pip3 install -r requirements-dev.txt`
+- Run `python3 -m pytest`
+
+The tests use a temporary SQLite file, so they never touch `sql_app.db`.

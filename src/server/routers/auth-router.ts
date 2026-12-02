@@ -18,8 +18,6 @@ export const authRouter = router({
             where: { externalId: auth.id },
         })
 
-        console.log('USER IN DB:', user);
-
         if (!user) {
             await db.user.create({
                 data: {

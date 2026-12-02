@@ -7,6 +7,8 @@
     "db:migrate": "bun run ./src/models/db/migrator.ts",
     "db:studio": "drizzle-kit studio --port 3333",
     "dev": "bun run --watch src/main.tsx",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p . | (! grep -E '^(src|tests)/')",
     "start": "concurrently \"bun run tailwindcss\" \"bun run dev\""
   },
   "dependencies": {

@@ -1,143 +1,53 @@
-# Introduction:
-In the fast-paced world of web development, where user experience reigns supreme, a rising star has emerged — `HTMX`. 
-This lightweight, client-side web library is taking the development community by storm, promising to simplify and elevate the way we build interactive web applications. 
-<div align="center">
-<img src="./HTMX.webp"/>
-</div>
+# Journey_FullStack: `Beth_template` branch
 
-## Understanding `HTMX`:
+This branch holds two small, independent HTMX demo projects. They share no code.
 
-`HTMX`, short for “Hypertext Markup Extension,” is a revolutionary approach to web development. 
-Born out of the need for seamless user interactions without the hassle of complex JavaScript frameworks, `HTMX` leverages HTML attributes to trigger dynamic updates on web pages.
-At its core, `HTMX` embraces the philosophy of simplicity, aiming to enhance user experiences without sacrificing developer productivity.
+| Project | Stack | Folder |
+| --- | --- | --- |
+| BETH template | Bun, Elysia, Turso (libSQL), HTMX, Lucia auth, Drizzle, Tailwind | [`Beth_Template/`](./Beth_Template) |
+| Fast-HTMX | Python, FastAPI, SQLAlchemy (SQLite), Jinja2, HTMX | [`HTMX_Fast_Api/`](./HTMX_Fast_Api) |
 
-## Key Features of `HTMX` :
+## Beth_Template
 
-### Seamless Integration:
+Requires [Bun](https://bun.sh) and a [Turso](https://turso.tech) database (or any libSQL URL).
 
-One of `HTMX`’s standout features is its ability to seamlessly integrate with existing projects. 
-Whether you’re working on a small website or a large-scale application, `HTMX` can be easily incorporated, minimizing disruption to your current workflow.
-
-### Lightweight Nature
-
-Unlike heavyweight JavaScript frameworks, `HTMX` is lightweight, keeping your web pages fast and responsive. 
-It allows you to achieve dynamic updates without the bloat, making it an excellent choice for projects where performance is a priority.
-
-### Partial Page Updates
-
-`HTMX` shines in its capacity to update parts of a webpage without requiring a full page reload. 
-This not only improves user experience by providing instant feedback but also reduces server load and bandwidth usage.
-
-## Getting Started with `HTMX` : 
-
-
-### Installation: 
-
-Include `HTMX` in your project by adding the script tag or installing it via npm. Detailed instructions can be found in the official documentation .
-Basic Syntax: `HTMX` employs HTML attributes to define triggers and hypertargets. For example:
-```HTML
-<button hx-get="/api/data">Load Data</button>
-
-<div hx-target="#result"></div>
-```
-### Performance Optimization:
-
-Large-scale applications benefit from `HTMX`’s ability to update specific components, 
-reducing the need for complete page reloads and improving overall performance.
-
-
-## Comparisons with Other Technologies
-
-When compared to traditional JavaScript frameworks like `REACT` or `Vue.js`, `HTMX` offers a different approach. 
-While `REACT` and `Vue.js` are powerful tools for building complex single-page applications, `HTMX` excels in scenarios where a lightweight solution is preferred. 
-Consider the specific requirements of your project when choosing between these technologies.
-
-### `HTMX`:
-
-```HTML
-<!-- HTML -->
-<button hx-get="/api/data" hx-target="#result" hx-swap="innerHTML">Load Data</button>
-<div id="result"></div>
-
-<!-- JavaScript -->
-<script>
-document.addEventListener('`HTMX`:afterRequest', function (event) {
-  // Access the response content
-  var responseContent = event.detail.xhr.response;
-
-  // You can manipulate or process the response content here
-  // For simplicity, let's update a specific element with the response
-  document.getElementById('result').innerHTML = responseContent;
-});
-</script>
+```bash
+cd Beth_Template
+cp .env.example .env     # then fill in the values below
+bun install
+bun run db:migrate       # create the tables
+bun run start            # Tailwind watcher + dev server on http://localhost:3000
 ```
 
-### React:
+Environment variables (`.env`):
 
-```javascript
-// React Component
-import React, { useState, useEffect } from 'react';
+| Variable | Purpose |
+| --- | --- |
+| `TURSO_DB_URL` | libSQL database URL (required) |
+| `TURSO_DB_AUTH_TOKEN` | Turso auth token (required for remote databases) |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth login (optional) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth login (optional) |
+| `NODE_ENV` | set to `production` to mark session cookies `Secure` |
 
-const App = () => {
-  const [data, setData] = useState(null);
+Checks: `bun run typecheck` and `bun test` (the tests use an in-memory database and need no secrets).
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch('/api/data');
-        const result = await response.json();
-        setData(result);
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    };
+## HTMX_Fast_Api
 
-    fetchData();
-  }, []);
+Requires Python 3.8+.
 
-  return (
-    <div>
-      <button onClick={fetchData}>Load Data</button>
-      <div>{data && data.message}</div>
-    </div>
-  );
-};
-
-export default App;
+```bash
+cd HTMX_Fast_Api
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python3 -m uvicorn main:app --reload    # http://localhost:8000
 ```
 
-### Vue :
+Optional environment variable: `SQLALCHEMY_DATABASE_URL` (default `sqlite:///./sql_app.db`).
 
-```javascript
-<!-- Vue Component -->
-<template>
-  <div>
-    <button @click="fetchData">Load Data</button>
-    <div v-if="data">{{ data.message }}</div>
-  </div>
-</template>
+Docker, and the project layout, are described in [`HTMX_Fast_Api/README.md`](./HTMX_Fast_Api/README.md).
 
-<script>
-export default {
-  data() {
-    return {
-      data: null
-    };
-  },
-  methods: {
-    async fetchData() {
-      try {
-        const response = await fetch('/api/data');
-        this.data = await response.json();
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
-    }
-  }
-};
-</script>
-```
-# Conclusion
+Checks: `pip install -r requirements-dev.txt && python -m pytest`.
 
-In conclusion, `HTMX` stands as a formidable player in the realm of web development, offering a refreshing alternative to traditional JavaScript frameworks. 
-Its lightweight nature, seamless integration, and partial page update capabilities make it a valuable tool for developers looking to enhance user experiences without compromising performance.
+## CI
+
+`.github/workflows/ci.yml` runs both projects' checks on every push and pull request to this branch.

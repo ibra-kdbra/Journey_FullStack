@@ -8,6 +8,7 @@ export type NotePreviewProps = NoteInfo & {
 
 export const NotePreview = ({
   title,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   content,
   lastEditTime,
   isActive = false,

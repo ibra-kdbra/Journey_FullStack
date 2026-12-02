@@ -3,7 +3,7 @@ import { saveNoteAtom, selectedNoteAtom } from '@renderer/store'
 import { autoSavingTime } from '@shared/constants'
 import { NoteContent } from '@shared/models'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { throttle } from 'lodash'
+import { throttle } from '@renderer/utils/throttle'
 import { useRef } from 'react'
 
 export const useMarkdownEditor = () => {
@@ -11,20 +11,13 @@ export const useMarkdownEditor = () => {
   const saveNote = useSetAtom(saveNoteAtom)
   const editorRef = useRef<MDXEditorMethods>(null)
 
-  const handleAutoSaving = throttle(
-    async (content: NoteContent) => {
-      if (!selectedNote) return
+  const handleAutoSaving = throttle(async (content: NoteContent) => {
+    if (!selectedNote) return
 
-      console.info('Auto saving:', selectedNote.title)
+    console.info('Auto saving:', selectedNote.title)
 
-      await saveNote(content)
-    },
-    autoSavingTime,
-    {
-      leading: false,
-      trailing: true
-    }
-  )
+    await saveNote(content)
+  }, autoSavingTime)
 
   const handleBlur = async () => {
     if (!selectedNote) return

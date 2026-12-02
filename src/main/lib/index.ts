@@ -3,7 +3,6 @@ import { NoteInfo } from '@shared/models'
 import { CreateNote, DeleteNote, GetNotes, ReadNote, WriteNote } from '@shared/types'
 import { dialog } from 'electron'
 import { ensureDir, readFile, readdir, remove, stat, writeFile } from 'fs-extra'
-import { isEmpty } from 'lodash'
 import { homedir } from 'os'
 import path from 'path'
 import { resolveNotePath } from './notePath'
@@ -25,7 +24,7 @@ export const getNotes: GetNotes = async () => {
 
   const notes = notesFileNames.filter((fileName) => fileName.endsWith('.md'))
 
-  if (isEmpty(notes)) {
+  if (notes.length === 0) {
     console.info('No notes found, creating a welcome note')
 
     const content = await readFile(welcomeNoteFile, { encoding: fileEncoding })

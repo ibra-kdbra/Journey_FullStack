@@ -17,7 +17,7 @@ import {
   DragStart,
   DropResult,
   Droppable,
-} from 'react-beautiful-dnd'
+} from '@hello-pangea/dnd'
 import Link from 'next/link'
 import FunnelPagePlaceholder from '@/components/icons/funnel-page-placeholder'
 

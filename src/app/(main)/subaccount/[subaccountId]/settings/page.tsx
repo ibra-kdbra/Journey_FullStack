@@ -2,8 +2,7 @@ import SubAccountDetails from '@/components/forms/subaccount-details';
 import UserDetails from '@/components/forms/user-details';
 import BlurPage from '@/components/global/blur-page';
 import { db } from '@/lib/db';
-import { auth } from '@clerk/nextjs/server';
-import { clerkClient } from '@clerk/clerk-sdk-node';
+import { auth, clerkClient } from '@clerk/nextjs/server'
 import React from 'react';
 
 type Props = {
@@ -17,7 +16,7 @@ const SubaccountSettingPage = async ({ params }: Props) => {
   if (!authResult.userId) return null;
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if user.emailAddresses is defined and has at least one email address
   if (!user.emailAddresses || user.emailAddresses.length === 0) {

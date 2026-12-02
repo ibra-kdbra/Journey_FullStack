@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { FunnelPage } from '@prisma/client'
 import { ArrowDown, Mail } from 'lucide-react'
 import React from 'react'
-import { Draggable } from 'react-beautiful-dnd'
+import { Draggable } from '@hello-pangea/dnd'
 import { createPortal } from 'react-dom'
 
 type Props = {

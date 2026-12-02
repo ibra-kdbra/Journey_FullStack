@@ -2,6 +2,7 @@ import { db } from '@/lib/db'
 import { stripe } from '@/lib/stripe'
 import { NextResponse } from 'next/server'
 import { corsHeaders, isAllowedOrigin } from '@/lib/api-auth'
+import { getAgencyPercent } from '@/lib/platform-fees'
 
 export async function POST(req: Request) {
   const {
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
   if (
     !process.env.NEXT_PUBLIC_PLATFORM_SUBSCRIPTION_PERCENT ||
     !process.env.NEXT_PUBLIC_PLATFORM_ONETIME_FEE ||
-    !process.env.NEXT_PUBLIC_PLATFORM_AGENY_PERCENT
+    !getAgencyPercent()
   ) {
     console.log('VALUES DONT EXITS')
     return NextResponse.json({ error: 'Fees do not exist' })

@@ -1,7 +1,6 @@
 import AgencyDetails from '@/components/forms/agency-details';
 import { getAuthUserDetails, verifyAndAcceptInvitation } from '@/lib/queries';
-import { clerkClient } from '@clerk/clerk-sdk-node';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server'
 import { Plan } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import React from 'react';
@@ -44,7 +43,7 @@ const Page = async ({
     return redirect('/sign-in');
   }
 
-  const authUser = await clerkClient.users.getUser(authResult.userId);
+  const authUser = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if authUser.emailAddresses is defined and has at least one email address
   if (!authUser.emailAddresses || authUser.emailAddresses.length === 0) {

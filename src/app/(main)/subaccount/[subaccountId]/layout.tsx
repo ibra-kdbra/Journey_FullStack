@@ -6,8 +6,7 @@ import {
   getNotificationAndUser,
   verifyAndAcceptInvitation,
 } from '@/lib/queries';
-import { auth } from '@clerk/nextjs/server';
-import { clerkClient } from '@clerk/clerk-sdk-node';
+import { auth, clerkClient } from '@clerk/nextjs/server'
 import { Role } from '@prisma/client';
 import { redirect } from 'next/navigation';
 import React from 'react';
@@ -27,7 +26,7 @@ const SubaccountLayout = async ({ children, params }: Props) => {
   }
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if user.privateMetadata.role exists
   const userRole = user.privateMetadata?.role as Role;

@@ -4,7 +4,7 @@ const bodyParser = require('body-parser')
 const routes = require('./routes')
 const errors = require('./errors')
 const socket = require('./socket/socket')
-require('dotenv').config();
+require('dotenv').config()
 
 // server setup
 const app = express()

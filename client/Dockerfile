@@ -1,5 +1,5 @@
 # container to build application
-FROM node AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /usr/src/app
 

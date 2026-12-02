@@ -1,12 +1,13 @@
 <script setup>
   defineProps(['product'])
+  defineEmits(['addToCart'])
 </script>
 
 <template>
   <li>
     <div class="category"><slot /></div>
     <div class="name">{{ product.name }}</div>
-    <img class="image" :src="product.imageURL" />
+    <img class="image" :src="product.imageURL" :alt="product.name" />
     <div>
       <button @click="$emit('addToCart', product)">🛒 Add to cart</button>
     </div>

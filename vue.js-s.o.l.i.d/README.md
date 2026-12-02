@@ -1,6 +1,6 @@
 # SOLID principles in Vue.js components
 
-The goal of this direcotry is to showcase how you can apply the SOLID principles to Vue.js components, by following a series of refactorings:
+The goal of this directory is to showcase how you can apply the SOLID principles to Vue.js components, by following a series of refactorings:
 
 🎯 SRP - The Single Responsibility Principle
 
@@ -33,3 +33,25 @@ npm install
 ```sh
 npm run dev
 ```
+
+### Compile and Minify for Production
+
+```sh
+npm run build
+```
+
+### Lint and Format
+
+```sh
+npm run lint        # check
+npm run lint:fix    # check and auto-fix
+npm run format      # prettier
+```
+
+### Run Unit Tests
+
+```sh
+npm test
+```
+
+Requires Node 22 or newer.

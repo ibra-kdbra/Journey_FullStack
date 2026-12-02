@@ -1,7 +1,6 @@
 'use server'
 
-import { clerkClient } from "@clerk/clerk-sdk-node"; 
-import { auth } from '@clerk/nextjs/server'
+import { auth, clerkClient } from '@clerk/nextjs/server'
 
 import { db } from './db'
 import { redirect } from 'next/navigation'
@@ -31,7 +30,7 @@ export const getAuthUserDetails = async () => {
   if (!userId) return;
 
   // Fetch full user details
-  const user = await clerkClient.users.getUser(userId);
+  const user = await (await clerkClient()).users.getUser(userId);
 
   // Check if user.emailAddresses is defined and has at least one email address
   if (!user.emailAddresses || user.emailAddresses.length === 0) {
@@ -90,7 +89,7 @@ export const saveActivityLogsNotification = async ({
     }
   } else {
     // Fetch the full user details from Clerk
-    const user = await clerkClient.users.getUser(authResult.userId);
+    const user = await (await clerkClient()).users.getUser(authResult.userId);
 
     // Check if user.emailAddresses is defined and has at least one email address
     if (!user.emailAddresses || user.emailAddresses.length === 0) {
@@ -178,7 +177,7 @@ export const verifyAndAcceptInvitation = async () => {
   if (!authResult.userId) return redirect('/sign-in');
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if user.emailAddresses is defined and has at least one email address
   if (!user.emailAddresses || user.emailAddresses.length === 0) {
@@ -214,7 +213,7 @@ export const verifyAndAcceptInvitation = async () => {
     });
 
     if (userDetails) {
-      await clerkClient.users.updateUserMetadata(user.id, {
+      await (await clerkClient()).users.updateUserMetadata(user.id, {
         privateMetadata: {
           role: userDetails.role || 'SUBACCOUNT_USER',
         },
@@ -259,7 +258,7 @@ export const initUser = async (newUser: Partial<User>) => {
   if (!authResult.userId) return;
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if user.emailAddresses is defined and has at least one email address
   if (!user.emailAddresses || user.emailAddresses.length === 0) {
@@ -283,7 +282,7 @@ export const initUser = async (newUser: Partial<User>) => {
     },
   });
 
-  await clerkClient.users.updateUserMetadata(user.id, {
+  await (await clerkClient()).users.updateUserMetadata(user.id, {
     privateMetadata: {
       role: newUser.role || 'SUBACCOUNT_USER',
     },
@@ -457,7 +456,7 @@ export const updateUser = async (user: Partial<User>) => {
     data: { ...user },
   })
 
-  await clerkClient.users.updateUserMetadata(response.id, {
+  await (await clerkClient()).users.updateUserMetadata(response.id, {
     privateMetadata: {
       role: user.role || 'SUBACCOUNT_USER',
     },
@@ -507,7 +506,7 @@ export const deleteSubAccount = async (subaccountId: string) => {
 }
 
 export const deleteUser = async (userId: string) => {
-  await clerkClient.users.updateUserMetadata(userId, {
+  await (await clerkClient()).users.updateUserMetadata(userId, {
     privateMetadata: {
       role: undefined,
     },
@@ -537,7 +536,7 @@ export const sendInvitation = async (
   })
 
   try {
-    const invitation = await clerkClient.invitations.createInvitation({
+    const invitation = await (await clerkClient()).invitations.createInvitation({
       emailAddress: email,
       redirectUrl: process.env.NEXT_PUBLIC_URL,
       publicMetadata: {

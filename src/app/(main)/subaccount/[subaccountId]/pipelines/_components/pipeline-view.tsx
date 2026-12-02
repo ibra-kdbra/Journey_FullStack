@@ -12,7 +12,7 @@ import { Lane, Ticket } from '@prisma/client'
 import { Flag, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
-import { DragDropContext, DropResult, Droppable } from 'react-beautiful-dnd'
+import { DragDropContext, DropResult, Droppable } from '@hello-pangea/dnd'
 import PipelineLane from './pipeline-lane'
 
 type Props = {

@@ -11,7 +11,7 @@
 
 # SaaS Website Builder, Project Management, and Dashboard with Stripe
 
-Dominium is a SaaS platform leverages the latest technologies including Next.js 14.2.25, Bun, Stripe Connect, Prisma, MySQL, and Tailwind to offer a robust solution for building websites, managing projects, and handling financial transactions seamlessly. Designed for agencies, freelancers, and businesses, our platform simplifies the digital landscape through an intuitive interface and powerful features.
+Dominium is a SaaS platform leverages the latest technologies including Next.js 14.2.25, Stripe Connect, Prisma, PostgreSQL, and Tailwind to offer a robust solution for building websites, managing projects, and handling financial transactions seamlessly. Designed for agencies, freelancers, and businesses, our platform simplifies the digital landscape through an intuitive interface and powerful features.
 
 ## Features
 
@@ -39,14 +39,48 @@ Dominium is a SaaS platform leverages the latest technologies including Next.js 
 
 ## Getting Started
 
-1. **Prerequisites**: Ensure you have Node.js, Bun, and MySQL installed on your machine.
+1. **Prerequisites**: Node.js 20 or newer (with npm) and a PostgreSQL database (for example [Neon](https://neon.tech) or a local server). You also need Clerk, Stripe and UploadThing accounts.
 2. **Installation**:
     ```sh
-    bun install
+    npm ci
     ```
-3. **Configuration**: Set up your `.env` file with your Stripe API keys and database credentials.
-4. **Running the Application**:
+    This also runs `prisma generate` (via `postinstall`).
+3. **Configuration**: copy the example environment file and fill in every value (Clerk, Stripe, UploadThing, the platform fee settings and your PostgreSQL connection strings):
     ```sh
-    bun run dev
+    cp .env.example .env
+    ```
+    `DATABASE_URL` and `DIRECT_URL` must point at PostgreSQL (the Prisma provider is `postgresql`). `CHECKOUT_ALLOWED_ORIGINS` optionally lists extra origins that may call the public checkout endpoint cross-origin.
+4. **Database**: apply the migrations to an empty database:
+    ```sh
+    npx prisma migrate deploy
+    ```
+5. **Running the Application**:
+    ```sh
+    npm run dev
     ```
     This will start the application in development mode on `http://localhost:3000`.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build (needs working Stripe keys, see below) |
+| `npm run lint` | `next lint` |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest) for the auth/permission helpers and Stripe webhook handling |
+
+`npm run build` prerenders pages that call the Stripe API (`/pricing`, `/site`), so it only succeeds with a valid `STRIPE_SECRET_KEY`. CI therefore runs lint, typecheck and tests but not the build.
+
+## Prisma migrations
+
+The migration folders are not duplicates. Prisma split the original schema into pairs, and both halves are required and already applied on existing databases, so none were removed:
+
+- `20240409002637_init` creates the enums and tables; `20240410001342_init` adds their foreign keys.
+- `20240416215958_add_layers` creates the `Layer` table; `20240416221636_add_layers` adds its foreign key.
+
+`npx prisma migrate deploy` on an empty database applies all four, and `prisma migrate diff` against `schema.prisma` reports no drift.
+
+## Notes
+
+- `NEXT_PUBLIC_PLATFORM_AGENY_PERCENT` was renamed to `NEXT_PUBLIC_PLATFORM_AGENCY_PERCENT`. Rename it in existing deployments' environment.

@@ -2,8 +2,7 @@ import { db } from '@/lib/db';
 import React from 'react';
 import DataTable from './data-table';
 import { Plus } from 'lucide-react';
-import { auth } from '@clerk/nextjs/server';
-import { clerkClient } from '@clerk/clerk-sdk-node';
+import { auth, clerkClient } from '@clerk/nextjs/server'
 import { columns } from './columns';
 import SendInvitation from '@/components/forms/send-invitation';
 
@@ -18,7 +17,7 @@ const TeamPage = async ({ params }: Props) => {
   if (!authResult.userId) return null;
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   // Check if user.emailAddresses is defined and has at least one email address
   if (!user.emailAddresses || user.emailAddresses.length === 0) {

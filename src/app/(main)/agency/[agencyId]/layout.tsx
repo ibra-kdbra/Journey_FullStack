@@ -6,8 +6,7 @@ import {
   getNotificationAndUser,
   verifyAndAcceptInvitation,
 } from '@/lib/queries';
-import { clerkClient } from '@clerk/clerk-sdk-node';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation';
 import React from 'react';
 
@@ -25,7 +24,7 @@ const Layout = async ({ children, params }: Props) => {
   }
 
   // Fetch the full user details from Clerk
-  const user = await clerkClient.users.getUser(authResult.userId);
+  const user = await (await clerkClient()).users.getUser(authResult.userId);
 
   if (!agencyId) {
     return redirect('/agency');

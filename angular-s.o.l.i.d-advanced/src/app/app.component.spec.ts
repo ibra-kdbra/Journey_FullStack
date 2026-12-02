@@ -20,6 +20,14 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('uses only reserved example.com sample addresses', () => {
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+    expect(app.dataSource.length).toBe(9);
+    for (const row of app.dataSource) {
+      expect(String(row['email'])).toMatch(/^[a-z]+@example\.com$/);
+    }
+  });
+
   it(`should have as title 'app'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     expect(fixture.componentInstance.title).toEqual('app');
@@ -54,8 +62,8 @@ describe('AppComponent', () => {
 
 describe('AppComponent.predicate', () => {
   const app = new AppComponent();
-  const john = { name: 'John', age: 20, email: 'gonza@duoc.cl', status: 'active' };
-  const juan = { name: 'Juan', age: 40, email: 'juan@duocuc.', status: 'disabled' };
+  const john = { name: 'John', age: 20, email: 'john@example.com', status: 'active' };
+  const juan = { name: 'Juan', age: 40, email: 'juan@example.com', status: 'disabled' };
   const search = (value: string) => ({ name: 'search', value, columns: ['name', 'email'] });
   const age = (value: string) => ({ name: 'age', value, columns: ['age'] });
   const status = (value: string) => ({ name: 'status', value, columns: ['status'] });
@@ -73,7 +81,7 @@ describe('AppComponent.predicate', () => {
 
   it('search is a case-insensitive substring match on any of its columns', () => {
     expect(run(john, search('JOH'))).toBeTrue();
-    expect(run(john, search('duoc.cl'))).toBeTrue();
+    expect(run(john, search('example.com'))).toBeTrue();
     expect(run(john, search('zzz'))).toBeFalse();
   });
 

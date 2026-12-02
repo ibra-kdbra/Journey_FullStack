@@ -46,16 +46,22 @@ foreach ([
 }
 
 // node version
-check('accepts v20.10.0', V::validateNodeVersion('v20.10.0') === 'v20.10.0');
-foreach (['20.10.0', "v20.10.0\n|PORT=1", 'latest', 'v20.10.0; id', ''] as $v) {
+foreach (V::SUPPORTED_NODE_VERSIONS as $v) {
+	check("accepts $v", V::validateNodeVersion($v) === $v);
+}
+// end-of-life lines must no longer be accepted
+foreach (['v20.10.0', 'v18.18.2', 'v16.20.2', 'v20.20.2'] as $v) {
+	check("rejects EOL node version $v", rejects(fn() => V::validateNodeVersion($v)));
+}
+foreach (['24.23.0', "v24.23.0\n|PORT=1", 'latest', 'v24.23.0; id', ''] as $v) {
 	check("rejects node version " . json_encode($v), rejects(fn() => V::validateNodeVersion($v)));
 }
 
 // whole options
-$ok = V::validateOptions(['port' => ' 3000 ', 'start_script' => ' npm run start ', 'node_version' => 'v18.18.2']);
-check('validateOptions normalises', $ok === ['port' => '3000', 'start_script' => 'npm run start', 'node_version' => 'v18.18.2']);
+$ok = V::validateOptions(['port' => ' 3000 ', 'start_script' => ' npm run start ', 'node_version' => 'v22.23.5']);
+check('validateOptions normalises', $ok === ['port' => '3000', 'start_script' => 'npm run start', 'node_version' => 'v22.23.5']);
 check('validateOptions rejects missing', rejects(fn() => V::validateOptions(null)));
-check('validateOptions rejects bad port', rejects(fn() => V::validateOptions(['port' => "3000;\n", 'start_script' => 'npm start', 'node_version' => 'v18.18.2'])));
+check('validateOptions rejects bad port', rejects(fn() => V::validateOptions(['port' => "3000;\n", 'start_script' => 'npm start', 'node_version' => 'v22.23.5'])));
 
 echo ($total - $failures) . "/$total passed\n";
 exit($failures ? 1 : 0);

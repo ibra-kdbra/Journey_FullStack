@@ -41,6 +41,18 @@ When you create create the app with the installer it automatically create:
 7. Upload your app with filemanager, clone with git... in `/home/<user>/<domain.com>/private/nodeapp`
 8. 🎉 Congratulations you're done!!!
 
+## Support matrix
+
+Checked 2026-12-02. The installer offers one current release of each supported Node.js LTS line; the list lives in `NodeJsValidator::SUPPORTED_NODE_VERSIONS` and is enforced server side.
+
+| Node.js | Status | End of life |
+|---------|--------|-------------|
+| v26 (Lithium) | Active LTS | Apr 2029 |
+| v24 (Krypton) | Active LTS | Apr 2028 |
+| v22 (Jod) | Maintenance LTS | Apr 2027 |
+
+PHP lines listed for the app (HestiaCP only, it does not affect the Node app): 8.2 (security fixes end 2026-12-31), 8.3, 8.4, 8.5.
+
 ## FAQ
 
 ### How to change the port if i have a web running

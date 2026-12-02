@@ -13,6 +13,19 @@ class NodeJsValidator {
 	public const MIN_PORT = 1024;
 	public const MAX_PORT = 65535;
 
+	/**
+	 * Node.js versions offered by the installer: one current release per
+	 * supported LTS line (checked against https://nodejs.org/dist/index.json
+	 * and https://nodejs.org/en/about/previous-releases on 2026-12-02).
+	 *   v26 "Lithium"  Active LTS       until Apr 2029
+	 *   v24 "Krypton"  Active LTS       until Apr 2028
+	 *   v22 "Jod"      Maintenance LTS  until Apr 2027
+	 * NodeJsSetup builds its select list from this constant, so the form and
+	 * the server side check cannot drift apart. Bump patch versions and drop
+	 * lines here when they reach end of life.
+	 */
+	public const SUPPORTED_NODE_VERSIONS = ['v26.14.0', 'v24.23.0', 'v22.23.5'];
+
 	// letters, digits, space and  _ . / - : @ =   (no quotes, ; | & $ ` \ < > newlines ...)
 	private const START_SCRIPT_PATTERN = '/\A[A-Za-z0-9_.\/:@= -]{1,200}\z/';
 	private const NODE_VERSION_PATTERN = '/\Av[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\z/';
@@ -46,7 +59,10 @@ class NodeJsValidator {
 	public static function validateNodeVersion($version): string {
 		$version = is_string($version) ? trim($version) : $version;
 		if (!is_string($version) || !preg_match(self::NODE_VERSION_PATTERN, $version)) {
-			throw new \InvalidArgumentException('Node version must look like v20.10.0.');
+			throw new \InvalidArgumentException('Node version must look like v24.23.0.');
+		}
+		if (!in_array($version, self::SUPPORTED_NODE_VERSIONS, true)) {
+			throw new \InvalidArgumentException('Unsupported Node version. Choose one of: ' . implode(', ', self::SUPPORTED_NODE_VERSIONS) . '.');
 		}
 		return $version;
 	}

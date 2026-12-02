@@ -27,7 +27,7 @@ class NodeJsSetup extends BaseSetup {
         'form' => [
             'node_version' => [ 
                 'type' => 'select',
-                'options' => ['v20.10.0', 'v18.18.2', 'v16.20.2'],
+                'options' => NodeJsValidator::SUPPORTED_NODE_VERSIONS,
             ],
             'start_script' => ['type'=>'text', 'placeholder'=>'npm run start'],
             'port' => ['type' => 'text', 'placeholder' => '3000'],
@@ -35,7 +35,8 @@ class NodeJsSetup extends BaseSetup {
         'database' => false,
         'server' => [
             'php' => [
-                'supported' => [ '7.2','7.3','7.4','8.0','8.1','8.2' ],
+                // PHP lines still receiving security fixes (8.2 ends 2026-12-31)
+                'supported' => [ '8.2','8.3','8.4','8.5' ],
             ]
         ],
     ];

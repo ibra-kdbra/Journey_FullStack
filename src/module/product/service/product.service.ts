@@ -138,8 +138,9 @@ export class ProductService {
     //find waiting order and update status
     const waitingOrders = await dataSource.manager.find(OrderProductEntity, {where:{product: {id: id}, status: OrderProductStatusEnum.WAITING}, order: {createdAt: 'ASC'}});
     for(let i=0; i<waitingOrders.length; i++) {
+      // stop only when the remaining new stock cannot cover this line (exact cover is enough)
+      if(updateProductDto.quantity < waitingOrders[i].quantity) break;
       updateProductDto.quantity = updateProductDto.quantity - waitingOrders[i].quantity;
-      if(updateProductDto.quantity <= 0) break;
       waitingOrders[i].status = OrderProductStatusEnum.HOLDING;
       await dataSource.manager.save(OrderProductEntity, waitingOrders[i]);
     }
@@ -267,11 +268,13 @@ export class ProductService {
   }
 
   public async getAllInventory() {
-    const result = []
-    result.push(await dataSource.manager.sum(ProductHistoryLogEntity, "quantity", {type: ProductInventoryStatusEnum.IMPORTED, createdAt: Between(new Date(new Date().setHours(0,0,0,0)), new Date(new Date().setHours(23,59,59,999)))}) ?? 0)
-    result.push(await dataSource.manager.sum(ProductHistoryLogEntity, "quantity", {type: ProductInventoryStatusEnum.EXPORTED, createdAt: Between(new Date(new Date().setHours(0,0,0,0)), new Date(new Date().setHours(23,59,59,999)))}) ?? 0)
-    const availableStock = await dataSource.manager.sum(ProductEntity, "stockQuantity", {})-result[2]-result[1];
-    result.push(availableStock > 0 ? availableStock : 0)
+    const startOfDay = new Date(new Date().setHours(0,0,0,0));
+    const endOfDay = new Date(new Date().setHours(23,59,59,999));
+    const imported = await dataSource.manager.sum(ProductHistoryLogEntity, "quantity", {type: ProductInventoryStatusEnum.IMPORTED, createdAt: Between(startOfDay, endOfDay)}) ?? 0;
+    const exported = await dataSource.manager.sum(ProductHistoryLogEntity, "quantity", {type: ProductInventoryStatusEnum.EXPORTED, createdAt: Between(startOfDay, endOfDay)}) ?? 0;
+    const totalStock = await dataSource.manager.sum(ProductEntity, "stockQuantity", {}) ?? 0;
+    const availableStock = totalStock - exported;
+    const result = [imported, exported, availableStock > 0 ? availableStock : 0]
     result.push(await dataSource.manager.sum(OrderProductEntity, "quantity", {status: OrderProductStatusEnum.WAITING}) ?? 0)
     result.push(await dataSource.manager.sum(OrderProductEntity, "quantity", {status: OrderProductStatusEnum.HOLDING}) ?? 0)
     result.push(await dataSource.manager.sum(OrderProductEntity, "quantity", {status:In([OrderProductStatusEnum.CONFIRMED, OrderProductStatusEnum.DELIVERED])}) ?? 0)

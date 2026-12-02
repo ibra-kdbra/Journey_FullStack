@@ -191,6 +191,30 @@ describe("OrderService", () => {
             expect(savedByEntity(OrderEntity)).toHaveLength(0);
         });
 
+        it("delivering one line of a multi-line order does not complete the order", async () => {
+            const {service} = makeService();
+            const order = makeOrder();
+            order.orderProducts.push({id: "l2", quantity: 1, status: OrderProductStatusEnum.HOLDING, product: {id: "p2", stockQuantity: 5}});
+            mockManager.findOne.mockResolvedValue(order);
+
+            await service.updateOrderStatus("o1", {orderProductId: "l1", status: OrderProductStatusEnum.DELIVERED});
+
+            expect(order.status).toBe(OrderStatusEnum.PROCESSING);
+            expect(savedByEntity(OrderEntity)).toHaveLength(0);
+        });
+
+        it("completes the order once the last line is delivered", async () => {
+            const {service} = makeService();
+            const order = makeOrder();
+            order.orderProducts[0].status = OrderProductStatusEnum.DELIVERED;
+            order.orderProducts.push({id: "l2", quantity: 1, status: OrderProductStatusEnum.HOLDING, product: {id: "p2", stockQuantity: 5}});
+            mockManager.findOne.mockResolvedValue(order);
+
+            await service.updateOrderStatus("o1", {orderProductId: "l2", status: OrderProductStatusEnum.DELIVERED});
+
+            expect(order.status).toBe(OrderStatusEnum.COMPLETED);
+        });
+
         it("only touches the line that was addressed", async () => {
             const {service} = makeService();
             const order = makeOrder();

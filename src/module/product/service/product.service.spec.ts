@@ -132,6 +132,18 @@ describe("ProductService", () => {
             expect(waiting.map(w => w.status)).toEqual([OrderProductStatusEnum.HOLDING, OrderProductStatusEnum.HOLDING]);
         });
 
+        it("promotes a waiting line when the new stock covers it exactly", async () => {
+            const {service} = makeService();
+            mockManager.findOne.mockResolvedValue(product({stockQuantity: 0}));
+            mockManager.sum.mockResolvedValue(0);
+            const waiting = [{id: "o1", quantity: 5, status: OrderProductStatusEnum.WAITING}];
+            mockManager.find.mockResolvedValue(waiting);
+
+            await service.updateProductStockQuantity("p1", {quantity: 5} as any);
+
+            expect(waiting[0].status).toBe(OrderProductStatusEnum.HOLDING);
+        });
+
         it("leaves waiting lines that the new stock cannot cover as WAITING", async () => {
             const {service} = makeService();
             mockManager.findOne.mockResolvedValue(product({stockQuantity: 0}));
@@ -212,6 +224,25 @@ describe("ProductService", () => {
             const saved = await service.deleteProduct("p1");
             expect(saved.inactiveAt).toBeInstanceOf(Date);
             expect(mockManager.delete).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("getAllInventory", () => {
+        it("returns seven finite numbers and derives available stock from stock minus exported", async () => {
+            const {service} = makeService();
+            // call order: imported, exported, total stock, waiting, holding, confirmed+delivered, cancelled
+            [2, 3, 20, 4, 5, 6, 7].forEach(v => mockManager.sum.mockResolvedValueOnce(v));
+
+            const result = await service.getAllInventory();
+
+            expect(result).toEqual([2, 3, 17, 4, 5, 6, 7]);
+            expect(result.every(Number.isFinite)).toBe(true);
+        });
+
+        it("floors available stock at 0 and treats null sums as 0", async () => {
+            const {service} = makeService();
+            mockManager.sum.mockResolvedValue(null);
+            expect(await service.getAllInventory()).toEqual([0, 0, 0, 0, 0, 0, 0]);
         });
     });
 });

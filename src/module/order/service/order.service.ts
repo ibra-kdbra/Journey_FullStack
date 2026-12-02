@@ -85,8 +85,6 @@ export class OrderService {
         throw new Error("Order not found");
       }
 
-      let allDelivered = true;
-
       for(let i=0; i<order.orderProducts.length; i++) {
         if(order.orderProducts[i].id === dto.orderProductId) {
           order.orderProducts[i].status = dto.status;
@@ -98,11 +96,11 @@ export class OrderService {
             this.eventEmitter.emit('product.exported', Builder<ProductHistoryLogEntity>().product(order.orderProducts[i].product).quantity(order.orderProducts[i].quantity).build());
           }
         }
-
-        if(dto.status !== OrderProductStatusEnum.DELIVERED) {
-          allDelivered = false;
-        }
       }
+
+      // the order is complete only when every line, after this update, is delivered
+      const allDelivered = order.orderProducts.length > 0
+        && order.orderProducts.every(line => line.status === OrderProductStatusEnum.DELIVERED);
 
       if(allDelivered) {
         order.status = OrderStatusEnum.COMPLETED;

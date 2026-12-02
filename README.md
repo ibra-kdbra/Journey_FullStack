@@ -83,4 +83,4 @@ The migration folders are not duplicates. Prisma split the original schema into 
 
 ## Notes
 
-- `NEXT_PUBLIC_PLATFORM_AGENY_PERCENT` was renamed to `NEXT_PUBLIC_PLATFORM_AGENCY_PERCENT`. Rename it in existing deployments' environment.
+- The agency fee variable is now `NEXT_PUBLIC_PLATFORM_AGENCY_PERCENT` (preferred). The old misspelled `NEXT_PUBLIC_PLATFORM_AGENY_PERCENT` is still read as a fallback, so existing deployments keep working; rename it when convenient.

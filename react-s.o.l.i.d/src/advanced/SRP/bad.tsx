@@ -1,3 +1,4 @@
+import { PROFILE_API_URL } from "../../config";
 import axios from "axios";
 import React, { useState } from "react";
 
@@ -59,7 +60,7 @@ export function EditUserProfileBAD() {
 
     try {
       const response = await axios.post(
-        "http://localhost:9000/user/update",
+        `${PROFILE_API_URL}/user/update`,
         formData
       );
 

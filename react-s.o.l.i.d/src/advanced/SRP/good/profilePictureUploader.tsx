@@ -1,3 +1,4 @@
+import { PROFILE_API_URL } from "../../../config";
 import axios from "axios";
 import { useState } from "react";
 
@@ -5,7 +6,7 @@ export function ProfilePictureUploader() {
   const [imageData, setImageData] = useState(null);
 
   const uploadImageToServer = async (image) => {
-    await axios.post("http://localhost:9000/image/upload", { image });
+    await axios.post(`${PROFILE_API_URL}/image/upload`, { image });
   };
 
   const handleImageChange = async (e) => {

@@ -2,14 +2,10 @@ import endpoints from "./endpoints";
 import { FeedbackForm } from "./feedbackForm";
 import { FeedbackService } from "./services/feedbackService";
 
+// Created once at module scope, not on every render.
+const feedbackService = new FeedbackService(endpoints.FEEDBACK.v2);
+
 //GOOD ✅
 export function FeedbackGOOD() {
-  const feedbackServiceV1 = new FeedbackService(
-    endpoints.FEEDBACK.v1
-  );
-  const feedbackServiceV2 = new FeedbackService(
-    endpoints.FEEDBACK.v2
-  );
-
-  return <FeedbackForm feedbackService={feedbackServiceV2} />;
+  return <FeedbackForm feedbackService={feedbackService} />;
 }

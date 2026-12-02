@@ -7,3 +7,6 @@ export { ServicesProvider, useServices, useProductRepository } from './ServicesC
 // Repository Implementations
 export { ProductRepository } from './repositories/ProductRepository';
 export { ProductRepositoryInMemory } from './repositories/ProductRepositoryInMemory';
+
+// Demo component
+export { ProductListDemo } from './ProductListDemo';

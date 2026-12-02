@@ -1,9 +1,10 @@
+import { PROFILE_API_URL } from "../../../config";
 import axios from "axios";
 
 export async function updateUserProfile(data) {
   try {
     const response = await axios.post(
-      "http://localhost:9000/user/update",
+      `${PROFILE_API_URL}/user/update`,
       data
     );
 

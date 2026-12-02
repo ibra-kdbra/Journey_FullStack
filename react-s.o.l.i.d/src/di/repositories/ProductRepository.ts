@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { IProductRepository, Product } from '../interfaces/IProductRepository';
 
-const API_URL = 'https://fakestoreapi.com';
+import { FAKESTORE_API_URL as API_URL } from '../../config';
 
 /**
  * Implementation of IProductRepository using Fake Store API
@@ -28,7 +28,7 @@ export class ProductRepository implements IProductRepository {
   }
 
   async findByCategory(category: string): Promise<Product[]> {
-    const { data } = await axios.get<Product[]>(`${API_URL}/products/category/${category}`);
+    const { data } = await axios.get<Product[]>(`${API_URL}/products/category/${encodeURIComponent(category)}`);
     return data;
   }
 }

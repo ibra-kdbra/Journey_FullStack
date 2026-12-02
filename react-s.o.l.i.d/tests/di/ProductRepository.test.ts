@@ -41,4 +41,12 @@ describe('ProductRepository (Fake Store API)', () => {
     expect(await repo.findByCategory('clothes')).toHaveLength(2)
     expect(get).toHaveBeenCalledWith('https://fakestoreapi.com/products/category/clothes')
   })
+
+  it('findByCategory encodes the category path segment', async () => {
+    get.mockResolvedValue({ data: [] })
+    await repo.findByCategory("men's clothing/../x?y")
+    expect(get).toHaveBeenCalledWith(
+      'https://fakestoreapi.com/products/category/' + encodeURIComponent("men's clothing/../x?y"),
+    )
+  })
 })

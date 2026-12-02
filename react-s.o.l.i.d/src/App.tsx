@@ -11,10 +11,12 @@ import { LSP_ADVANCED } from "./advanced/LSP";
 import { ISP_ADVANCED } from "./advanced/ISP";
 import { DIP_ADVANCED } from "./advanced/DIP";
 
+import { ProductListDemo, ServicesProvider } from "./di";
+
 function App() {
   return (
     <div className="flex min-w-full h-full justify-center items-center p-8">
-      {/* simple SOLID princples */}
+      {/* simple SOLID principles */}
       {/* <SRP /> */}
       {/* <OCP /> */}
       {/* <LSP /> */}
@@ -22,12 +24,17 @@ function App() {
       {/* <DIP /> */}
 
 
-      {/* advanced SOLIc principles */}
+      {/* advanced SOLID principles */}
       {/* <SRP_ADVANCED/> */}
       {/* <OCP_ADVANCED/> */}
       {/* <LSP_ADVANCED/> */}
       {/* <ISP_ADVANCED/> */}
       {/* <DIP_ADVANCED/> */}
+
+      {/* dependency injection container (src/di) */}
+      <ServicesProvider>
+        <ProductListDemo />
+      </ServicesProvider>
     </div>
   );
 }

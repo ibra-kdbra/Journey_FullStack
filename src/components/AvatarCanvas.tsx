@@ -6,7 +6,7 @@ import {
 	useGLTF,
 } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { MyLoader } from "./MyLoader";
 
 const Avatar = () => {

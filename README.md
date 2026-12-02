@@ -2,7 +2,7 @@
 
 A WebGL image-gallery demo with animated page transitions. A grid of images on the home page
 is rendered as textured planes in a three.js scene; clicking one morphs it into its detail
-page using custom GLSL shaders (wave, bubble, noise, etc.) driven by GSAP, with smooth
+page using custom GLSL shaders (vertex wave and displacement effects) driven by GSAP, with smooth
 scrolling and route animations.
 
 Live demo: https://transition-glider.netlify.app/ (please do not overuse it)

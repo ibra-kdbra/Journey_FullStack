@@ -7,7 +7,6 @@ import { useStore } from '../App';
 import { lerp } from '../util/math';
 import { useLocation } from 'react-router-dom';
 
-import vertexDefault from './shaders/home/vertexDefault';
 import vertexDE from './shaders/home/vertexDE';
 import fragmentMask from './shaders/home/fragmentMask';
 
@@ -21,16 +20,6 @@ function HomeMesh({ image }) {
   });
   const { textures, isTransition } = useStore();
   const { id, path, src, element } = image;
-
-  // const { progress, fadeOut, fadeOutDir, curviness, transition, backface } =
-  //   useControls({
-  //     progress: { value: 0, min: -1, max: 1 },
-  //     // fadeOut: { value: 0, min: -100, max: 100 },
-  //     // fadeOutDir: { value: 0, min: 0, max: 1, step: 1 },
-  //     // curviness: { value: 0, min: -100, max: 100 },
-  //     // transition: { value: 0, min: -100, max: 100 },
-  //     // backface: { value: 1, min: 0, max: 1, step: 1 },
-  //   });
 
   useEffect(() => {
     const onMouseMove = (e) => {
@@ -83,24 +72,11 @@ function HomeMesh({ image }) {
     );
 
     meshRef.current.material.uniforms.uTime.value = clock.elapsedTime;
-    // meshRef.current.material.uniforms.uFadeOut = fadeOut;
-    // meshRef.current.material.uniforms.uFadeOutDir = fadeOutDir;
-    // meshRef.current.material.uniforms.uProgress = progress;
-    // meshRef.current.material.uniforms.uCurviness = curviness;
-    // meshRef.current.material.uniforms.uTransition = transition;
-    // meshRef.current.material.uniforms.uBackFace = backface;
 
-    // console.log('uniforms: ', meshRef.current);
-
-    // if (
-    //   meshRef.current.material.uniforms.uImageSize.value.x !==
-    //   element.naturalWidth
-    // ) {
     meshRef.current.material.uniforms.uImageSize.value = new THREE.Vector2(
       element.naturalWidth,
       element.naturalHeight
     );
-    // }
 
     if (
       mouseRef.current.viewport.x > left &&
@@ -125,8 +101,6 @@ function HomeMesh({ image }) {
       mouseRef.current.current.x,
       mouseRef.current.current.y
     );
-
-    // console.log(clock.elapsedTime);
   });
 
   const handleMouseEnter = () => {
@@ -164,7 +138,6 @@ function HomeMesh({ image }) {
   const uniforms = useMemo(
     () => ({
       uTexture: { value: textures[id] },
-      // uTexture2: { value: textures['texture2'] },
       uImageSize: {
         value: new THREE.Vector2(0, 0),
       },
@@ -197,7 +170,6 @@ function HomeMesh({ image }) {
           uniforms={uniforms}
           transparent={true}
           side={THREE.DoubleSide}
-          // vertexShader={vertexDefault}
           vertexShader={vertexDE}
           fragmentShader={fragmentMask}
         />

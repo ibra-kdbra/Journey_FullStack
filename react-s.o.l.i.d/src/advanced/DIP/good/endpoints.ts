@@ -1,10 +1,12 @@
+import { FEEDBACK_API_URL } from "../../../config";
+
 export default {
   FEEDBACK: {
     v1: {
-      SUBMIT: "https://playside.io/feedback/submit",
+      SUBMIT: `${FEEDBACK_API_URL}/v1/submit`,
     },
     v2: {
-      SUBMIT: "https://playside.io/feedback/submit",
+      SUBMIT: `${FEEDBACK_API_URL}/v2/submit`,
     },
   },
 };

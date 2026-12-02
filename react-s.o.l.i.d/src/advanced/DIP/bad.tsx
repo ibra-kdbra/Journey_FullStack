@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { handleAxiosError } from "../../utils/fetching";
 import { prepareFeedbackDataColumn } from "../../utils/feedback";
+import endpoints from "./good/endpoints";
 
 const FeedbackForm = () => {
   const [formData, setFormData] = useState({
@@ -29,7 +30,7 @@ const FeedbackForm = () => {
         feedback: prepareFeedbackDataColumn(formData.feedback),
       };
 
-      await axios.post("https://playside.io/feedback/submit", data);
+      await axios.post(endpoints.FEEDBACK.v2.SUBMIT, data);
     } catch (err) {
       if (err && err instanceof Error)
         console.log("Error: ", err.message);

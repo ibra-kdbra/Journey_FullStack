@@ -1,3 +1,4 @@
+import { AUTH_API_URL } from "../../config";
 import axios from "axios";
 import React, { useState } from "react";
 
@@ -110,7 +111,7 @@ function Form(props: IFormProps) {
 }
 
 async function handleSubmit(email: string, password: string) {
-  await axios.post("https://localhost:3000/login", {
+  await axios.post(`${AUTH_API_URL}/login`, {
     email,
     password,
   });

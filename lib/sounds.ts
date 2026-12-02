@@ -1,9 +1,12 @@
 // Sound effects using Web Audio API (no external files needed)
+type AudioContextConstructor = typeof AudioContext;
+
 export function playSound(type: "correct" | "wrong" | "timeout") {
   if (typeof window === "undefined") return;
   
   try {
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const audioContext = new (window.AudioContext ||
+      (window as Window & { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext!)();
     const oscillator = audioContext.createOscillator();
     const gainNode = audioContext.createGain();
     
@@ -40,22 +43,46 @@ export function playSound(type: "correct" | "wrong" | "timeout") {
     setTimeout(() => {
       audioContext.close();
     }, 500);
-  } catch (e) {
+  } catch {
     // Audio not supported, fail silently
     console.log("Audio not available");
   }
 }
 
 // Background Music Controller (YouTube version)
+
+// Minimal typings for the parts of the YouTube IFrame Player API used here.
+interface YTPlayer {
+  playVideo: () => void;
+  pauseVideo: () => void;
+  setVolume: (volume: number) => void;
+}
+
+interface YTPlayerEvent {
+  target: YTPlayer;
+}
+
+interface YTPlayerOptions {
+  height: string;
+  width: string;
+  videoId: string;
+  playerVars: Record<string, string | number>;
+  events: { onReady: (event: YTPlayerEvent) => void };
+}
+
+interface YTNamespace {
+  Player: new (elementId: string, options: YTPlayerOptions) => YTPlayer;
+}
+
 declare global {
   interface Window {
     onYouTubeIframeAPIReady: () => void;
-    YT: any;
+    YT: YTNamespace;
   }
 }
 
 class MusicController {
-  private player: any = null;
+  private player: YTPlayer | null = null;
   private isPlaying: boolean = false;
   private videoId: string = "6fxxghNzKmM";
   private isApiReady: boolean = false;
@@ -124,7 +151,7 @@ class MusicController {
         vq: "small",
       },
       events: {
-        onReady: (event: any) => {
+        onReady: (event: YTPlayerEvent) => {
           if (this.isPlaying) {
             event.target.playVideo();
             event.target.setVolume(20);

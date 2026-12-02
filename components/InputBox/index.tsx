@@ -1,11 +1,12 @@
 "use client";
 import { useQuizConfig } from "@/store/useQuizConfig";
+import type { QuizStore } from "@/types";
 import React from "react";
 import { Input } from "@/components/ui/input";
 
 export default function InputBox() {
   const addQuestionNumber = useQuizConfig(
-    (state: any) => state.addQuestionNumber
+    (state: QuizStore) => state.addQuestionNumber
   );
 
   return (

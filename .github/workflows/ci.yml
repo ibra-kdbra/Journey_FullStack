@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [hestia-cp]
+  pull_request:
+    branches: [hestia-cp]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # shellcheck and php are preinstalled on GitHub's ubuntu-latest runners
+      - name: shellcheck
+        run: shellcheck bin/v-add-pm2-app install.sh
+      - name: php -l
+        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+      - name: NodeJsValidator tests
+        run: php quickinstall-app/NodeJs/tests/NodeJsValidatorTest.php

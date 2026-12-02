@@ -89,58 +89,13 @@ export class AppComponent implements OnInit {
   ];
 
   constructor() {
-    this.dataSource = [
-      {
-        "name": "John",
-        "age": 20,
-        "email": "gonza@duoc.cl",
-        "status":"active"
-      },{
-         "name": "Pedro",
-          "age": 40,
-          "email": "p@duocuc.",
-          "status":"active"
-      },
-      {
-        "name": "Juan",
-        "age": 40,
-        "email": "juan@duocuc.",
-        "status":"disabled"
-      },
-      {
-        "name": "John",
-        "age": 20,
-        "email": "gonza@duoc.cl",
-        "status":"active"
-      },{
-        "name": "Pedro",
-        "age": 40,
-        "email": "p@duocuc.",
-        "status":"active"
-      },
-      {
-        "name": "Juan",
-        "age": 40,
-        "email": "juan@duocuc.",
-        "status":"disabled"
-      },{
-        "name": "John",
-        "age": 20,
-        "email": "gonza@duoc.cl",
-        "status":"active"
-      },{
-        "name": "Pedro",
-        "age": 40,
-        "email": "p@duocuc.",
-        "status":"active"
-      },
-      {
-        "name": "Juan",
-        "age": 40,
-        "email": "juan@duocuc.",
-        "status":"disabled"
-      }
-    ]
+    // Three rounds of the same sample people, with reserved example.com addresses.
+    const people: TableRow[] = [
+      { name: 'John', age: 20, email: 'john@example.com', status: 'active' },
+      { name: 'Pedro', age: 40, email: 'pedro@example.com', status: 'active' },
+      { name: 'Juan', age: 40, email: 'juan@example.com', status: 'disabled' },
+    ];
+    this.dataSource = Array.from({ length: 3 }, () => people.map(p => ({ ...p }))).flat();
   }
 
   ngOnInit(): void {
@@ -149,7 +104,7 @@ export class AppComponent implements OnInit {
       this.dataSource = [...this.dataSource, {
         "name": "Gonzalo",
         "age": 23,
-        "email": "gofalfan@duocuc.",
+        "email": "gonzalo@example.com",
         "status":"inactive"
       }];
     }, 1000);

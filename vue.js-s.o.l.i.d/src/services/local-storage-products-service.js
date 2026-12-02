@@ -5,7 +5,6 @@ export default class LocalStorageProductsService {
       product
     ];
     localStorage.setItem('products', JSON.stringify(newProducts));
-    console.log(this.getAll());
   }
 
   getAll() {

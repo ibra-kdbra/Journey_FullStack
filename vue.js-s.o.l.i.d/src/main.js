@@ -4,6 +4,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import LocalStorageProductsService from './services/local-storage-products-service';
 import seedProducts from './data/seed-products';
+import { productsServiceKey } from './injection-keys';
 
 const app = createApp(App);
 
@@ -15,6 +16,6 @@ if (productsService.getAll().length === 0) {
   seedProducts.forEach(product => productsService.create(product));
 }
 
-app.provide('productsService', productsService);
+app.provide(productsServiceKey, productsService);
 
 app.mount('#app')

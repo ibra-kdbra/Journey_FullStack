@@ -38,9 +38,9 @@
         "install": true,
         "build": true,
         "lint": true,
-        "test": false
+        "test": true
       },
-      "notes": "Vue 3 SPA, plain JavaScript. lint migrated from .eslintrc.cjs to flat config for ESLint 10 and observed clean; the check-only form is lint, the mutating one is lint:fix. No test script."
+      "notes": "Vue 3 SPA, plain JavaScript. lint migrated from .eslintrc.cjs to flat config for ESLint 10 and observed clean; the check-only form is lint, the mutating one is lint:fix. Tests run with vitest + jsdom (npm test)."
     },
     {
       "path": "vue3-clean-architecture",

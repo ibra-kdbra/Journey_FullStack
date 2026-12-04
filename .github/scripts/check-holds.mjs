@@ -326,6 +326,30 @@ const HOLDS = [
   },
 
   {
+    name: 'python base image held at 3.13 (solid-flask-web-app/api)',
+    covers: ['python'],
+    projects: ['solid-flask-web-app/api'],
+    why:
+      'The API Dockerfiles (Dockerfile.api, Dockerfile.tasks) must run the Python the project ' +
+      'is tested on, python: "3.13" in .github/projects.json (aligned in #2329). Dependabot ' +
+      'proposed python:3.15-bookworm (#2417).',
+    clearsWhen: 'the manifest moves solid-flask-web-app/api past Python 3.13.',
+    async check() {
+      const { readFile } = await import('node:fs/promises')
+      const manifest = JSON.parse(await readFile(new URL('../projects.json', import.meta.url), 'utf8'))
+      const v = manifest.projects.find((e) => e.path === 'solid-flask-web-app/api')?.python ?? null
+      const notes = [`solid-flask-web-app/api python = ${v ?? 'unknown'}`]
+      if (!v) {
+        notes.push('could not read the project from the manifest - treating the hold as still justified')
+        return { clearable: false, notes }
+      }
+      const moved = major(v) > 3 || (major(v) === 3 && minor(v) > 13)
+      notes.push(`manifest has moved past Python 3.13: ${moved ? 'yes' : 'no'}`)
+      return { clearable: moved, notes }
+    },
+  },
+
+  {
     name: 'python base image held at 3.12 (RAG-streamlit backend/frontend)',
     covers: ['python'],
     projects: ['RAG-streamlit/backend', 'RAG-streamlit/frontend'],

@@ -9,7 +9,7 @@ export const getUser = query({
     const { email } = await requireIdentity(ctx);
     return await ctx.db
       .query("user")
-      .filter((q) => q.eq(q.field("email"), email))
+      .withIndex("by_email", (q) => q.eq("email", email))
       .collect();
   },
 });
@@ -23,7 +23,7 @@ export const createUser = mutation({
     const { email } = await requireIdentity(ctx);
     const existing = await ctx.db
       .query("user")
-      .filter((q) => q.eq(q.field("email"), email))
+      .withIndex("by_email", (q) => q.eq("email", email))
       .first();
     if (existing) return existing._id;
     return await ctx.db.insert("user", { ...args, email });

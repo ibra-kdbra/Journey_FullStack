@@ -35,7 +35,7 @@ const Workspace = ({ params }: { params: { fileId: Id<"files"> } }) => {
       _id: params.fileId,
     });
 
-    setfileData(file);
+    setfileData(file ?? undefined);
   };
   const Tabs = [
     {

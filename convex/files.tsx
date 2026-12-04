@@ -36,7 +36,7 @@ export const getFiles = query({
     if (!team) throw new Error("Forbidden");
     return await ctx.db
       .query("files")
-      .filter((q) => q.eq(q.field("teamId"), team._id))
+      .withIndex("by_team", (q) => q.eq("teamId", team._id))
       .order("desc")
       .collect();
   },

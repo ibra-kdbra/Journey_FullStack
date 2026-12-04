@@ -9,7 +9,7 @@ export const getTeams = query({
     const { email } = await requireIdentity(ctx);
     return await ctx.db
       .query("teams")
-      .filter((q) => q.eq(q.field("createdBy"), email))
+      .withIndex("by_creator", (q) => q.eq("createdBy", email))
       .collect();
   },
 });

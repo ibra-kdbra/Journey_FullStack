@@ -1,34 +1,43 @@
-FROM ubuntu:20.04
+# syntax=docker/dockerfile:1
 
-
-#System setup
-RUN apt-get update && apt-get install -y jq sudo curl wget gnupg build-essential git
-
-#install homebrew and netstat
-RUN apt-get install -y build-essential procps curl file git
-RUN apt-get install net-tools
-
-#Node.js using Ubuntu
-
-RUN curl -sL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-RUN sudo apt-get install -y nodejs
-
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*;
-
-#Create app directory
-RUN mkdir -p /app
+# ---- build stage: compile TypeScript and install production dependencies ----
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
 
-#setup environment
-ARG NODE_ENV
-ENV NODE_ENV $NODE_ENV
+# Only needed if `canvas` (via chartjs-node-canvas) has no prebuilt binary for
+# the Node version in use and npm has to compile it from source.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 make g++ pkg-config \
+      libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev \
+ && rm -rf /var/lib/apt/lists/*
 
-#install dependencies from the committed lockfile (fails if it is out of sync with package.json)
-COPY package.json package-lock.json /app/
+# Install from the committed lockfile (fails if it is out of sync with package.json)
+COPY package.json package-lock.json ./
 RUN npm ci
 
-#copy project to work directory
-COPY . /app
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run build \
+ && npm prune --omit=dev
 
-EXPOSE 3000
-CMD ["npm", "start"]
+# ---- runtime stage: no compilers, no dev dependencies, non-root ----
+FROM node:24-bookworm-slim AS runtime
+WORKDIR /app
+
+# Fonts so chart labels render; fontconfig is used by canvas/pango.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production \
+    NODE_OPTIONS="--max-old-space-size=4096 --unhandled-rejections=warn"
+
+COPY --from=build --chown=node:node /app/package.json /app/package-lock.json ./
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
+
+USER node
+
+# AIRCITY_PROCESS_API_PORT defaults to 2001
+EXPOSE 2001
+CMD ["node", "dist/main"]

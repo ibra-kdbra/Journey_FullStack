@@ -18,9 +18,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # --ignore-scripts: chartjs-node-canvas pulls in canvas 2.11.2, which ships no prebuilt
-      # binary for Node 22 and would try (and fail) to compile it from source. Neither
-      # `nest build` nor the jest specs load the native module, so it is safe to skip.
-      - run: npm ci --ignore-scripts
+      - run: npm ci
       - run: npm run build
       - run: npm test

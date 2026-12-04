@@ -37,7 +37,7 @@ export const Dashboard = async ({ name }: DashboardProps) => {
         </section>
         <section class="space-y-3">
           <h5>Another tech</h5>
-          <p>It use Lucia Auth for Authentication, Drizzle for Database ORM, Tailwindcss, and Typescripts.</p>
+          <p>It uses a small hand-written session layer (with Arctic for OAuth) for authentication, Drizzle for Database ORM, Tailwindcss, and Typescripts.</p>
         </section>
       </main>
     </BaseHTML>

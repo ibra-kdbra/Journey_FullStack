@@ -8,6 +8,13 @@
       "when": 1713181213325,
       "tag": "0000_classy_trish_tilby",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796385848750,
+      "tag": "0001_hashed_sessions",
+      "breakpoints": true
     }
   ]
 }

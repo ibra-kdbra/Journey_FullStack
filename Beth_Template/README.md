@@ -25,7 +25,7 @@ Other technologies used:
 - Drizzle
 - Tailwind CSS
 - Kitajs
-- Lucia Auth
+- Hand-rolled sessions (hashed tokens, sliding expiry), Arctic for OAuth, argon2id passwords
 
 ## Getting Started
 
@@ -54,7 +54,7 @@ bun db:migrate
 
 ## What's next ?
 
-- [x] Lucia Oauth Github and Google ✅
+- [x] Github and Google OAuth (Arctic) ✅
 - [ ] Basic Components
 - [ ] Documentations
 - [ ] Dockerfile

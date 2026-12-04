@@ -1,4 +1,6 @@
-export const BaseHTML = ({ children }: Html.PropsWithChildren) => {
+import type { PropsWithChildren } from "@kitajs/html";
+
+export const BaseHTML = ({ children }: PropsWithChildren) => {
   return `
     <!DOCTYPE html>
     <html lang="en">

@@ -25,18 +25,18 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "http-status-codes": "^2.3.0",
-    "postgres": "^4.1.1",
+    "postgres": "^4.2.0",
     "winston": "^3.19.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^26.6.11",
     "drizzle-kit": "^0.31.11",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "typescript": "^7.0.2"
   }
 }

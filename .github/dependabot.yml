@@ -546,6 +546,12 @@ updates:
     schedule: { interval: "monthly" }
     open-pull-requests-limit: 3
     commit-message: { prefix: "deps(docker)" }
+    ignore:
+      # The API images run the Python the project is tested on (python:
+      # "3.13" in .github/projects.json, aligned in #2329). Dependabot
+      # proposed python:3.15-bookworm (#2417). 3.13 patch updates still come.
+      - dependency-name: "python"
+        versions: [">=3.14"]
     groups:
       base-images:
         patterns: ["*"]

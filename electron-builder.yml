@@ -3,6 +3,9 @@ productName: editor-mark
 directories:
   buildResources: resources
 files:
+  - out/**
+  - resources/**
+  - '!resources/captured.png'
   - '!**/.vscode/*'
   - '!src/*'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
@@ -10,7 +13,9 @@ files:
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 asarUnpack:
+  - out/**
   - resources/**
+  - '!resources/captured.png'
 win:
   executableName: editor-mark
 nsis:

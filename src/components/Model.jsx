@@ -6,7 +6,7 @@ import { yellowImg } from "../utils";
 
 import * as THREE from 'three';
 import { Canvas } from "@react-three/fiber";
-import { View } from "@react-three/drei";
+import { Loader, View } from "@react-three/drei";
 import { models, sizes } from "../constants";
 import { animateWithGsapTimeline } from "../utils/animations";
 
@@ -54,6 +54,8 @@ const Model = () => {
 
   return (
     <section className="common-padding">
+      {/* drei Loader is plain DOM: rendering it via <Html> in a Suspense fallback throws on unmount with R3F 9 */}
+      <Loader />
       <div className="screen-max-width">
         <h1 id="heading" className="section-heading">
           Take a closer look.

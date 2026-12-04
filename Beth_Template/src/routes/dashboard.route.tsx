@@ -1,35 +1,16 @@
 import { Elysia } from "elysia";
-import { auth } from "../utils/lucia";
+import { blankSessionCookie, sessionTokenFromRequest, validateSessionToken } from "../utils/session";
 import { dashboardController } from "../controllers/dashboard.controller";
 
-export const dashboardRouter = new Elysia()
-  // Middleware
-  .on("request", async ({ request }) => {
-    const url = new URL(request.url);
-    const origin = url.origin;
-    const pathname = url.pathname;
-    const fullUrl = origin + pathname;
-
-    if (fullUrl.startsWith("http://localhost:3000/dashboard")) {
-      const headers = request.headers.get("cookie").split("; ");
-      let authSessionValue: string = "";
-      headers.forEach((pair: any) => {
-        const [key, value] = pair.split("=");
-        if (key === "auth_session") {
-          authSessionValue = value;
-        }
+export const dashboardRouter = new Elysia().get("/dashboard", dashboardController, {
+  // Anyone without a valid session is sent to the login page.
+  beforeHandle: async ({ request }) => {
+    const { session } = await validateSessionToken(sessionTokenFromRequest(request));
+    if (!session) {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/login", "Set-Cookie": blankSessionCookie() },
       });
-      try {
-        await auth.getSession(authSessionValue);
-      } catch (error) {
-        return new Response(null, {
-          status: 302,
-          headers: {
-            location: "/login",
-          },
-        });
-      }
     }
-  })
-
-  .get("/dashboard", dashboardController);
+  },
+});

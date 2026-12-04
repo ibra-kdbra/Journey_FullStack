@@ -30,8 +30,8 @@ export interface FILE {
   _id: string;
   fileName: string;
   createdBy: string;
-  _creationTime: string;
-  archieved: boolean;
+  _creationTime: number;
+  archieved?: boolean;
   teamId: string;
   document: string;
   whiteboard: string;

@@ -1,3 +1,4 @@
+import type { Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 type Ctx = QueryCtx | MutationCtx;
@@ -30,7 +31,7 @@ export async function getOwnedTeam(ctx: Ctx, teamId: string, email: string) {
 /** Loads a file and checks the caller owns the team it belongs to. */
 export async function getAccessibleFile(
   ctx: Ctx,
-  fileId: Parameters<Ctx["db"]["get"]>[0],
+  fileId: Id<"files">,
   email: string
 ) {
   const file = await ctx.db.get(fileId);

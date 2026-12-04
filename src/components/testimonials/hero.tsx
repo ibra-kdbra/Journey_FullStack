@@ -7,70 +7,70 @@ type Props = {};
 
 const rowOneImages = [
   {
-    url: "/assets/1.png",
+    url: "/assets/1.webp",
   },
   {
-    url: "/assets/2.png",
+    url: "/assets/2.webp",
   },
   {
-    url: "/assets/3.png",
+    url: "/assets/3.webp",
   },
   {
-    url: "/assets/4.png",
+    url: "/assets/4.webp",
   },
   {
-    url: "/assets/5.png",
+    url: "/assets/5.webp",
   },
   {
-    url: "/assets/11.png",
+    url: "/assets/11.webp",
   },
   {
-    url: "/assets/12.png",
+    url: "/assets/12.webp",
   },
   {
-    url: "/assets/13.png",
+    url: "/assets/13.webp",
   },
   {
-    url: "/assets/14.png",
+    url: "/assets/14.webp",
   },
   {
-    url: "/assets/15.png",
+    url: "/assets/15.webp",
   },
   {
-    url: "/assets/16.png",
+    url: "/assets/16.webp",
   },
 ];
 
 const rowTwoImages = [
   {
-    url: "/assets/6.png",
+    url: "/assets/6.webp",
   },
   {
-    url: "/assets/7.png",
+    url: "/assets/7.webp",
   },
   {
-    url: "/assets/8.png",
+    url: "/assets/8.webp",
   },
   {
-    url: "/assets/9.png",
+    url: "/assets/9.webp",
   },
   {
-    url: "/assets/10.png",
+    url: "/assets/10.webp",
   },
   {
-    url: "/assets/17.png",
+    url: "/assets/17.webp",
   },
   {
-    url: "/assets/18.png",
+    url: "/assets/18.webp",
   },
   {
-    url: "/assets/19.png",
+    url: "/assets/19.webp",
   },
   {
-    url: "/assets/20.png",
+    url: "/assets/20.webp",
   },
   {
-    url: "/assets/21.png",
+    url: "/assets/21.webp",
   },
 ];
 

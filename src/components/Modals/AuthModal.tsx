@@ -1,16 +1,15 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { authModalState } from "@/atoms/authModalAtom";
+import { useAuthModalValue, useSetAuthModalState } from "@/store/authModalStore";
 import React, { useEffect } from "react";
 import { IoClose } from "react-icons/io5";
 import Login from "./Login";
 import ResetPassword from "./ResetPassword";
 import Signup from "./Signup";
-import { useRecoilValue, useSetRecoilState } from "recoil";
 
 type AuthModalProps = {};
 
 const AuthModal: React.FC<AuthModalProps> = () => {
-	const authModal = useRecoilValue(authModalState);
+	const authModal = useAuthModalValue();
 	const closeModal = useCloseModal();
 	return (
 		<>
@@ -40,7 +39,7 @@ const AuthModal: React.FC<AuthModalProps> = () => {
 export default AuthModal;
 
 function useCloseModal() {
-	const setAuthModal = useSetRecoilState(authModalState);
+	const setAuthModal = useSetAuthModalState();
 
 	const closeModal = () => {
 		setAuthModal((prev) => ({ ...prev, isOpen: false, type: "login" }));

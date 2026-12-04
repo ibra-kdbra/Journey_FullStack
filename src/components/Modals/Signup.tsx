@@ -1,7 +1,6 @@
-import { authModalState } from "@/atoms/authModalAtom";
+import { useSetAuthModalState } from "@/store/authModalStore";
 import { auth, firestore } from "@/firebase/firebase";
 import { useEffect, useState } from "react";
-import { useSetRecoilState } from "recoil";
 import { useCreateUserWithEmailAndPassword } from "react-firebase-hooks/auth";
 import { useRouter } from "next/router";
 import { doc, setDoc } from "firebase/firestore";
@@ -10,7 +9,7 @@ import { toast } from "react-toastify";
 type SignupProps = {};
 
 const Signup: React.FC<SignupProps> = () => {
-	const setAuthModalState = useSetRecoilState(authModalState);
+	const setAuthModalState = useSetAuthModalState();
 	const handleClick = () => {
 		setAuthModalState((prev) => ({ ...prev, type: "login" }));
 	};

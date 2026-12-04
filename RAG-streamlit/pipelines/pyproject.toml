@@ -2,6 +2,7 @@
 name = "rag-pipeline"
 version = "0.1.0"
 description = "Pipeline for processing markdown documents and uploading them to Milvus for RAG applications"
+license = "MIT"
 authors = ["RAG Streamlit contributors"]
 readme = "README.md"
 packages = [{include = "pipeline.py"}]

@@ -14,6 +14,12 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<name>clinical-service</name>
 	<description>Domain module for clinical: entities, repository ports and use cases</description>
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+		</license>
+	</licenses>
 
 	<!--
 	  A plain Java library, not a Spring Boot application. This module currently

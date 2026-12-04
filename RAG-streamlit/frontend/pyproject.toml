@@ -2,6 +2,7 @@
 name = "frontend"
 version = "0.1.0"
 description = ""
+license = "MIT"
 authors = ["RAG Streamlit contributors"]
 readme = "README.md"
 package-mode = false 

@@ -2,6 +2,7 @@
 name = "rag-backend"
 version = "0.1.0"
 description = "Backend API for RAG application"
+license = "MIT"
 authors = ["Your Name <your.email@example.com>"]
 readme = "README.md"
 packages = [{include = "src"}]

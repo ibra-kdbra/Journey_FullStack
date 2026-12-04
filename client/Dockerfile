@@ -5,10 +5,7 @@ WORKDIR /usr/src/app
 
 # for caching
 COPY ./app/package*.json /usr/src/app/
-RUN npm install
-
-# install vue for building the acutal app
-RUN npm install @vue/cli
+RUN npm ci
 
 # build
 COPY ./app /usr/src/app/

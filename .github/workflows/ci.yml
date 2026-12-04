@@ -41,5 +41,5 @@ jobs:
           cache: npm
           cache-dependency-path: client/app/package-lock.json
       - run: npm ci
-      - run: npm run lint -- --no-fix
+      - run: npm run lint
       - run: npm run build

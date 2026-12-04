@@ -5,7 +5,7 @@ import settings from './modules/settings'
 import cloudSocket from './plugins/cloud'
 import cloudCache from './plugins/cloudCache'
 
-const debug = process.env.NODE_ENV !== 'production'
+const debug = import.meta.env.DEV
 
 export default createStore({
   modules: {

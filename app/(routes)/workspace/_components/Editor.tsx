@@ -35,7 +35,7 @@ const Editor = ({
   fileId: Id<"files">;
   fileData: FILE;
 }) => {
-  const ref = useRef<EditorJs>();
+  const ref = useRef<EditorJs | undefined>(undefined);
   const [document, setDocument] = useState(rawDocument);
 
   const updateDocument = useMutation(api.files.updateDocument);

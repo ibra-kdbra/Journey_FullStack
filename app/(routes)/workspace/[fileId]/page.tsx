@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -20,7 +20,12 @@ const Canvas = dynamic(() => import("../_components/Canvas"), {
   ssr: false,
 });
 
-const Workspace = ({ params }: { params: { fileId: Id<"files"> } }) => {
+const Workspace = ({
+  params: paramsPromise,
+}: {
+  params: Promise<{ fileId: Id<"files"> }>;
+}) => {
+  const params = use(paramsPromise);
   const convex = useConvex();
   const { isAuthenticated } = useConvexAuth();
 

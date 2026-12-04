@@ -21,6 +21,7 @@ jobs:
       - run: npm ci
       # `next lint` is not configured on this branch (no ESLint setup), so lint is skipped.
       - run: npx tsc --noEmit
+      - run: npm test
       - run: npm run build
         env:
           # Placeholder values so the build can run; no real Kinde or Convex deployment is contacted.

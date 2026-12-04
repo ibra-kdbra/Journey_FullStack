@@ -1,5 +1,6 @@
 import {
 	Html,
+	Loader,
 	OrbitControls,
 	Preload,
 	useAnimations,
@@ -7,7 +8,6 @@ import {
 } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
-import { MyLoader } from "./MyLoader";
 
 const Avatar = () => {
 	const [index, setIndex] = useState(1);
@@ -49,14 +49,20 @@ const Avatar = () => {
 
 export const AvatarCanvas = () => {
 	return (
-		<Canvas dpr={[1, 2]}>
-			<ambientLight intensity={0.5} />
-			<pointLight position={[1, 1, 1]} />
-			<OrbitControls enabled={false} />
-			<Suspense fallback={<MyLoader />}>
-				<Avatar />
-			</Suspense>
-			<Preload all />
-		</Canvas>
+		<>
+			<Canvas dpr={[1, 2]}>
+				{/* three r155+ uses physically based light units: scale by PI to match the pre-r155 look */}
+				<ambientLight intensity={0.5 * Math.PI} />
+				<pointLight position={[1, 1, 1]} intensity={Math.PI} decay={0} />
+				<OrbitControls enabled={false} />
+				<Suspense fallback={null}>
+					<Avatar />
+				</Suspense>
+				<Preload all />
+			</Canvas>
+			{/* drei's Loader is plain DOM and belongs outside the Canvas; rendering it
+			    through <Html> inside the Suspense fallback throws on unmount with R3F 9. */}
+			<Loader />
+		</>
 	);
 };

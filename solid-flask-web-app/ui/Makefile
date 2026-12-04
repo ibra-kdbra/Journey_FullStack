@@ -28,10 +28,10 @@ ts_watch: ## Run the typescript compiler in watch mode
 
 formatlint: format format_translations lint ## First format code, then run linters
 
-cypress: ## Open cypress interactively (needs the dev server and the API - see README)
+cypress: ## Open cypress interactively (needs the UI on :5173 and the API in e2e mode - see README)
 	npm run cypress:open
 
-test_e2e: ## Run the cypress suite headless (needs the dev server and the API - see README)
+test_e2e: ## Run the cypress suite headless (needs the UI on :5173 and the API in e2e mode - see README)
 	npm run test:e2e
 
 server: ## Start the development server

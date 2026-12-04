@@ -31,6 +31,8 @@ export interface ModalBaseProps {
 export function Modal(props: {
   title: string
   isOpen: boolean
+  /** Value of the `data-cy` attribute the Cypress specs select the dialog by. */
+  dataCy?: string
   children: JSXElement | JSXElement[]
   onClose: () => void
 }): JSXElement {
@@ -38,10 +40,14 @@ export function Modal(props: {
 
   return (
     <>
-      <dialog class={clsx('modal', isOpen() ? 'modal-open' : 'modal-close')}>
+      <dialog
+        class={clsx('modal', isOpen() ? 'modal-open' : 'modal-close')}
+        data-cy={props.dataCy}
+      >
         <div class="modal-box w-90vw max-w-sm sm:max-w-md">
           <button
             class="btn btn-sm btn-circle btn-ghost absolute right-4 top-4"
+            data-cy="modal-close"
             onClick={() => props.onClose()}
           >
             ✕

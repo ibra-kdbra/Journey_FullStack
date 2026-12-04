@@ -84,6 +84,7 @@ export function UsersAdmin(): JSXElement {
     return (
       <button
         class="btn btn-ghost btn-sm mx-1"
+        data-cy="admin-delete-user"
         onClick={() => handleDelete(props.user)}
       >
         <i class="fa-solid fa-trash text-error" />
@@ -109,6 +110,7 @@ export function UsersAdmin(): JSXElement {
           t('verified'),
           <button
             class="btn btn-primary btn-sm"
+            data-cy="admin-create-user"
             onClick={() => openModal('createUser')}
           >
             <i class="fa-solid fa-plus" />
@@ -122,6 +124,7 @@ export function UsersAdmin(): JSXElement {
               return (
                 <>
                   <TableRow
+                    dataCy={`admin-user-row-${user.email}`}
                     cells={[
                       user.id,
                       <UserEmail user={user} />,
@@ -192,6 +195,7 @@ function DeleteUserModal(
   return (
     <Modal
       title={t('delete_user')}
+      dataCy="delete-user-modal"
       isOpen={props.isOpen}
       onClose={props.onClose}
     >
@@ -218,6 +222,7 @@ function DeleteUserModal(
             label={t('delete')}
             type="submit"
             color="error"
+            dataCy="delete-user-confirm"
             isLoading={state.submitting}
           />
         </div>
@@ -240,6 +245,7 @@ function CreateUserModal(props: CreateUserModalProps): JSXElement {
   } = createFormState<CreateUserData>({
     action: createUser,
     onFinish: () => {
+      props.onCreate()
       props.onClose()
     },
   })
@@ -247,6 +253,7 @@ function CreateUserModal(props: CreateUserModalProps): JSXElement {
   return (
     <Modal
       title={t('create_new_user')}
+      dataCy="create-user-modal"
       isOpen={props.isOpen}
       onClose={() => props.onClose()}
     >
@@ -315,6 +322,7 @@ function CreateUserModal(props: CreateUserModalProps): JSXElement {
               type="submit"
               color="primary"
               class="mt-4 w-full"
+              dataCy="create-user-submit"
               isLoading={state.submitting}
             />
           </div>

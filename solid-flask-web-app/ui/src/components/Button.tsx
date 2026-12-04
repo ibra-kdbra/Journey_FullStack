@@ -32,6 +32,8 @@ export function Button(props: {
   size?: DaisyUIButtonSize
   style?: DaisyUIButtonStyle
   class?: string
+  /** Value of the `data-cy` attribute the Cypress specs select the button by. */
+  dataCy?: string
 }): JSXElement {
   return (
     <button
@@ -44,6 +46,7 @@ export function Button(props: {
         props.class,
       )}
       type={props.type ?? 'button'}
+      data-cy={props.dataCy}
       onClick={(event) => props.onClick?.(event)}
     >
       <Show when={props.icon}>
@@ -73,6 +76,8 @@ export function IconButton(props: {
   size?: DaisyUIButtonSize
   style?: DaisyUIButtonStyle
   class?: string
+  /** Value of the `data-cy` attribute the Cypress specs select the button by. */
+  dataCy?: string
 }): JSXElement {
   return (
     <button
@@ -85,6 +90,7 @@ export function IconButton(props: {
       )}
       onClick={() => props.onClick?.()}
       disabled={props.disabled}
+      data-cy={props.dataCy}
     >
       <Show
         when={props.isLoading}

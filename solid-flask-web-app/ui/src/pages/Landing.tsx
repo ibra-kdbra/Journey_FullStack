@@ -14,7 +14,10 @@ export function LandingPage(): JSXElement {
       <TopBar />
 
       <div class="flex justify-center mt-20 md:mt-40 px-4 pt-4">
-        <h1 class="text-2xl md:text-4xl font-bold text-center">
+        <h1
+          class="text-2xl md:text-4xl font-bold text-center"
+          data-cy="landing-title"
+        >
           {t('this_is')}
           <span class="text-transparent bg-clip-text bg-linear-to-tr from-primary to-secondary">
             {t('your')}

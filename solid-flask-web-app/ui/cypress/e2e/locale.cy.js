@@ -2,11 +2,11 @@ describe('locale', () => {
   it('Switch language to japanese', () => {
     cy.visit('/')
 
-    cy.get('h1').should('contain.text', 'This is your web application');
+    cy.getByCy('landing-title').should('contain.text', 'This is your web application')
 
-    cy.get('.dropdown > .btn-sm').click();
-    cy.get('.menu > :nth-child(2) > .btn > .flex').click();
+    cy.getByCy('language-selector').click()
+    cy.getByCy('language-ja').click()
 
-    cy.get('h1').should('contain.text', 'ウェブアプリケーション');
+    cy.getByCy('landing-title').should('contain.text', 'ウェブアプリケーション')
   })
 })

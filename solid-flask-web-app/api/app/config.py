@@ -1,4 +1,5 @@
 import os
+import tempfile
 from urllib.parse import quote_plus
 
 MY_SOLID_APP_PASSWORD_RESET_TOKEN_EXPIRE_HOURS = int(
@@ -158,3 +159,54 @@ class TestConfig(BaseConfig):
         super().__init__()
         self.SQLALCHEMY_DATABASE_URI = "sqlite://"
         self.RATELIMIT_STORAGE_URI = "memory://"
+
+
+class E2EConfig(BaseConfig):
+    """Settings for the browser end-to-end suite (ui/cypress), never a default.
+
+    Selected only by MY_SOLID_APP_CONFIG=e2e (see `select_config`). It needs no
+    MySQL, Redis or SMTP server: the database is a SQLite file, mail tasks run
+    in-process and are not sent, and rate limiting is off because the suite logs
+    in far more often per minute than the production limits allow. CSRF
+    protection stays on, so the specs exercise the same double-submit cookie
+    flow the SPA uses in production. It uses the public development secrets and
+    must not be reachable from a deployment, which `select_config` guarantees by
+    requiring the explicit opt-in.
+    """
+
+    ENV = "e2e"
+    DEBUG = False
+    MAIL_SUPPRESS_SEND = True
+    RATELIMIT_ENABLED = False
+
+    def __init__(self):
+        super().__init__()
+        db_path = os.environ.get(
+            "MY_SOLID_APP_E2E_DB",
+            os.path.join(tempfile.gettempdir(), "my_solid_app_e2e.sqlite3"),
+        )
+        self.SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.abspath(db_path)}"
+        self.RATELIMIT_STORAGE_URI = "memory://"
+        self.CELERY = {
+            "broker_url": "memory://",
+            "result_backend": "cache+memory://",
+            "task_always_eager": True,
+            "task_ignore_result": True,
+        }
+
+
+def select_config(debug: bool = False) -> "DevConfig | ProdConfig | E2EConfig":
+    """Pick the config for the running process.
+
+    MY_SOLID_APP_CONFIG=e2e selects E2EConfig; anything else keeps the previous
+    behaviour (DevConfig in debug mode, ProdConfig otherwise). An unknown value
+    is an error rather than a silent fallback.
+    """
+    name = os.environ.get("MY_SOLID_APP_CONFIG", "").strip().lower()
+    if name == "e2e":
+        return E2EConfig()
+    if name:
+        raise ConfigurationError(
+            f"Unknown MY_SOLID_APP_CONFIG {name!r}; the only supported value is 'e2e'"
+        )
+    return DevConfig() if debug else ProdConfig()

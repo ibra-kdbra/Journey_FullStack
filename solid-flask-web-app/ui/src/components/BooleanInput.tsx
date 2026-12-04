@@ -14,7 +14,12 @@ export function BooleanInput(props: {
   const [, inputProps] = splitProps(props, ['value', 'label', 'error'])
   return (
     <div class="flex items-center mt-4 gap-2">
-      <input {...inputProps} checked={props.value} class="checkbox" />
+      <input
+        {...inputProps}
+        checked={props.value}
+        class="checkbox"
+        data-cy={`input-${props.name}`}
+      />
       <span>{props.label}</span>
     </div>
   )

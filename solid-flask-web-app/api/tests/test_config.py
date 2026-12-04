@@ -98,3 +98,44 @@ def test_redis_url_includes_password_when_set():
         [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
     ).stdout.split()
     assert out == ["redis://:p%40ss%2Fword@redis"] * 2
+
+
+def test_select_config_defaults_keep_dev_and_prod(clean_env):
+    clean_env.delenv("MY_SOLID_APP_CONFIG", raising=False)
+    assert isinstance(cfg.select_config(debug=True), DevConfig)
+    set_all(clean_env)
+    assert isinstance(cfg.select_config(debug=False), ProdConfig)
+
+
+def test_select_config_rejects_unknown_name(clean_env):
+    clean_env.setenv("MY_SOLID_APP_CONFIG", "staging")
+    with pytest.raises(ConfigurationError):
+        cfg.select_config()
+
+
+def test_e2e_config_is_sqlite_and_needs_no_services(clean_env, tmp_path):
+    db_file = tmp_path / "e2e.sqlite3"
+    clean_env.setenv("MY_SOLID_APP_CONFIG", "e2e")
+    clean_env.setenv("MY_SOLID_APP_E2E_DB", str(db_file))
+    config = cfg.select_config()
+    assert isinstance(config, cfg.E2EConfig)
+    assert config.SQLALCHEMY_DATABASE_URI == f"sqlite:///{db_file}"
+    assert config.CELERY["task_always_eager"] is True
+    assert config.RATELIMIT_STORAGE_URI == "memory://"
+    # The CSRF protection the UI client has to satisfy stays on.
+    assert config.CSRF_PROTECTION is True
+
+
+def test_e2e_fixtures_reset_the_sqlite_database(clean_env, tmp_path):
+    from app.app import create_app
+    from app.db.user import User
+    from scripts.add_fixtures import add_fixtures
+
+    clean_env.setenv("MY_SOLID_APP_CONFIG", "e2e")
+    clean_env.setenv("MY_SOLID_APP_E2E_DB", str(tmp_path / "e2e.sqlite3"))
+    add_fixtures()
+    add_fixtures()  # resetting twice leaves exactly the one admin
+    app = create_app(config_object=cfg.select_config())
+    with app.app_context():
+        users = User.query.all()
+        assert [(u.email, u.is_admin) for u in users] == [("admin@test.nl", True)]

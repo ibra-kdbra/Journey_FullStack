@@ -51,6 +51,9 @@ test_cov: ## Run tests and show coverage
 server: ## Start development server
 	flask --app server --debug run
 
+server_e2e: ## Start the API for the Cypress suite (SQLite, no Redis/SMTP; see ui/README.md)
+	MY_SOLID_APP_CONFIG=e2e flask --app server run --port 5000
+
 worker: ## Start background worker
 	watchmedo auto-restart --directory ./ --patterns="*.py" --recursive -- celery -A server.celery_app worker --loglevel=info
 

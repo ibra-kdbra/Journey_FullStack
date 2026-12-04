@@ -24,6 +24,7 @@ export function Alert(props: AlertProps): JSXElement {
   return (
     <div
       role="alert"
+      data-cy="alert"
       class={clsx('alert my-4', types[props.type].alert, props?.class)}
     >
       <i class={clsx('fa-solid mr-2', types[props.type].icon)} />

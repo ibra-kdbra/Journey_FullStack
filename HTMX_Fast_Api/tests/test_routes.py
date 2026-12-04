@@ -55,3 +55,60 @@ def test_duplicate_book_title_is_rejected(client):
 
 def test_search_requires_search_text(client):
     assert client.get("/books/search").status_code == 422
+
+
+# One test per route that renders a Jinja template. These guard the
+# `TemplateResponse(request, name, context)` call shape that current
+# Starlette/FastAPI require (the old `TemplateResponse(name, {"request": ...})`
+# form raises TypeError on every route).
+def _is_html(res):
+    assert res.status_code == 200
+    assert "text/html" in res.headers["content-type"]
+    assert "<" in res.text
+
+
+def test_template_author_add_form(client):
+    _is_html(client.get("/author/add"))
+
+
+def test_template_authors_cancel_add_on_authors_and_home(client):
+    _is_html(client.get("/authors/cancel_add", headers={"HX-Current-URL": "http://testserver/authors"}))
+    _is_html(client.get("/authors/cancel_add", headers={"HX-Current-URL": "http://testserver/"}))
+
+
+def test_template_add_author_from_home_returns_book_form_partial(client):
+    res = client.post(
+        "/authors/add", data=AUTHOR, headers={"HX-Request": "true", "HX-Current-URL": "http://testserver/"}
+    )
+    _is_html(res)
+
+
+def test_template_close_authors_books(client):
+    _is_html(client.get("/authors/close_books/1"))
+
+
+def test_template_authors_books(client):
+    add_author(client)
+    client.post("/books/add", data={"title": "Notes", "pages": "42", "author_id": "1"})
+    res = client.get("/author/books/1")
+    _is_html(res)
+    assert "Notes" in res.text
+
+
+def test_template_books_add_form_lists_authors(client):
+    add_author(client)
+    res = client.get("/books/add")
+    _is_html(res)
+    assert "Lovelace" in res.text
+
+
+def test_template_books_cancel_add(client):
+    _is_html(client.get("/books/cancel_add"))
+
+
+def test_template_books_search_full_page_without_htmx_header(client):
+    add_author(client)
+    client.post("/books/add", data={"title": "Notes", "pages": "42", "author_id": "1"})
+    res = client.get("/books/search", params={"search_text": "notes"})
+    _is_html(res)
+    assert "Notes" in res.text

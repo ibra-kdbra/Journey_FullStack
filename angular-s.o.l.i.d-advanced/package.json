@@ -1,6 +1,7 @@
 {
   "name": "angular-solid",
   "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
     "build": "ng build",
     "ng": "ng",

@@ -193,3 +193,9 @@ Their source lives on the branches above.
 - [Terminal Portfolio](https://terminal-theme-resume.netlify.app/) — source: [`chat_portfolio`](https://github.com/ibra-kdbra/Journey_FullStack/tree/chat_portfolio)
 - [Web Avatar Creator](https://avatar-web-blend.netlify.app/) — source: [`web_avatar`](https://github.com/ibra-kdbra/Journey_FullStack/tree/web_avatar)
 - [LeetCode Clone](https://leetcode-copy.netlify.app) — source: [`leetCode`](https://github.com/ibra-kdbra/Journey_FullStack/tree/leetCode)
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). To report a vulnerability, see [SECURITY.md](.github/SECURITY.md).

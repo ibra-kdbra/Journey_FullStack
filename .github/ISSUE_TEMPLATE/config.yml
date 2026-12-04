@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/ibra-kdbra/Journey_FullStack/security/advisories/new
+    about: Report vulnerabilities privately here. Please do not open a public issue.

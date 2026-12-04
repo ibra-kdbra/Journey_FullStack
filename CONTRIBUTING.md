@@ -73,3 +73,9 @@ Three checklists, depending on what the change touches:
 
 `docs/DEPENDENCIES.md` carries a table of every breakage this repository has hit.
 Read it before diagnosing a dependency failure; the answer is usually already there.
+
+## License and security
+
+By contributing, you agree that your contributions are licensed under the
+repository's [MIT license](LICENSE). To report a vulnerability, follow
+[`.github/SECURITY.md`](.github/SECURITY.md); do not open a public issue.

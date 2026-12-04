@@ -16,6 +16,12 @@
 	<packaging>pom</packaging>
 	<name>hospital-management</name>
 	<description>Aggregator for the hospital management services</description>
+	<licenses>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+		</license>
+	</licenses>
 
 	<!--
 	  Aggregator and shared parent. Every module inherits this POM, which in turn

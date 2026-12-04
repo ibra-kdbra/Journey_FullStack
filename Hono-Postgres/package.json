@@ -1,5 +1,6 @@
 {
   "name": "hono-app",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "bun src/app/production.ts",

@@ -1,14 +1,51 @@
-import {AfterViewInit, Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild} from '@angular/core';
-import {MatTableDataSource} from "@angular/material/table";
-import {MatSort} from "@angular/material/sort";
-import {MatPaginator} from "@angular/material/paginator";
-import {RowPredicate, TableRow} from "./table-row";
+import {
+  AfterViewInit,
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  ViewChild,
+} from "@angular/core";
+import {
+  MatTableDataSource,
+  MatTable,
+  MatColumnDef,
+  MatHeaderCellDef,
+  MatHeaderCell,
+  MatCellDef,
+  MatCell,
+  MatHeaderRowDef,
+  MatHeaderRow,
+  MatRowDef,
+  MatRow,
+} from "@angular/material/table";
+import { MatSort, MatSortHeader } from "@angular/material/sort";
+import { MatPaginator } from "@angular/material/paginator";
+import { RowPredicate, TableRow } from "./table-row";
+import { TitleCasePipe } from "@angular/common";
 
 @Component({
-  standalone: false,
-  selector: 'app-table',
-  templateUrl: './table.component.html'})
-export class TableComponent implements OnInit, OnChanges, AfterViewInit{
+  selector: "app-table",
+  templateUrl: "./table.component.html",
+  imports: [
+    MatTable,
+    MatSort,
+    MatColumnDef,
+    MatHeaderCellDef,
+    MatHeaderCell,
+    MatSortHeader,
+    MatCellDef,
+    MatCell,
+    MatHeaderRowDef,
+    MatHeaderRow,
+    MatRowDef,
+    MatRow,
+    MatPaginator,
+    TitleCasePipe,
+  ],
+})
+export class TableComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild(MatSort) sort!: MatSort;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @Input() displayedColumns: string[] = [];
@@ -34,10 +71,10 @@ export class TableComponent implements OnInit, OnChanges, AfterViewInit{
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['data'] && !changes['data'].firstChange) {
+    if (changes["data"] && !changes["data"].firstChange) {
       this.load(this.data);
     }
-    if (changes['filterPredicate'] && !changes['filterPredicate'].firstChange) {
+    if (changes["filterPredicate"] && !changes["filterPredicate"].firstChange) {
       this.applyFilterPredicate();
     }
   }

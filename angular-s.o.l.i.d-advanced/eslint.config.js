@@ -15,9 +15,6 @@ module.exports = tseslint.config(
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      // The app is an NgModule app and every component is declared in AppModule
-      // (standalone: false); moving it to standalone is a separate migration.
-      "@angular-eslint/prefer-standalone": "off",
       "@angular-eslint/directive-selector": ["error", { type: "attribute", prefix: "app", style: "camelCase" }],
       "@angular-eslint/component-selector": ["error", { type: "element", prefix: "app", style: "kebab-case" }],
     },

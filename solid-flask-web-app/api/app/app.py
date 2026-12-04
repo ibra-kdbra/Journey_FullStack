@@ -9,13 +9,15 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.commands import register_commands
-from app.config import DevConfig, ProdConfig, TestConfig
+from app.config import DevConfig, E2EConfig, ProdConfig, TestConfig
 from app.csrf import init_csrf
 from app.errors import APIError, APIErrorEnum
 from app.extensions import api, db, limiter, login_manager, mail, migrate
 
 
-def create_app(config_object: DevConfig | ProdConfig | TestConfig | None = None):
+def create_app(
+    config_object: DevConfig | ProdConfig | TestConfig | E2EConfig | None = None,
+):
     """Build the Flask application.
 
     config_object defaults to a fresh ProdConfig built per call. It used to be

@@ -2,9 +2,11 @@ import { For, JSXElement } from 'solid-js'
 
 export function TableRow(props: {
   cells: (JSXElement | string)[]
+  /** Value of the `data-cy` attribute the Cypress specs select the row by. */
+  dataCy?: string
 }): JSXElement {
   return (
-    <tr>
+    <tr data-cy={props.dataCy}>
       <For each={props.cells}>
         {(cell, index) => (
           <td class={index() === props.cells.length - 1 ? 'text-end' : ''}>

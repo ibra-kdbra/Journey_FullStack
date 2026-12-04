@@ -75,6 +75,7 @@ export function LoginModal(props: ModalBaseProps): JSXElement {
   return (
     <Modal
       title={t('login')}
+      dataCy="login-modal"
       isOpen={props.isOpen && !closed()}
       onClose={() => {
         props.onClose()
@@ -126,6 +127,7 @@ export function LoginModal(props: ModalBaseProps): JSXElement {
             <A
               class="flex justify-center text-primary mt-4"
               href="/forgot-password"
+              data-cy="login-forgot-password"
             >
               {t('forgot_password')}
             </A>
@@ -136,6 +138,7 @@ export function LoginModal(props: ModalBaseProps): JSXElement {
                 type="submit"
                 color="primary"
                 class="w-full"
+                dataCy="login-submit"
                 isLoading={loginState.submitting}
               />
             </div>
@@ -175,6 +178,7 @@ export function LoginModal(props: ModalBaseProps): JSXElement {
           <div class="modal-action">
             <Button
               label={t('login')}
+              dataCy="login-totp-submit"
               isLoading={totpSate.submitting}
               color="primary"
               type="submit"

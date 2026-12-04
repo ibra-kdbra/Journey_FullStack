@@ -44,6 +44,7 @@ export function ChangePasswordModal(props: ModalBaseProps): JSXElement {
   return (
     <Modal
       title={t('change_password')}
+      dataCy="change-password-modal"
       isOpen={props.isOpen}
       onClose={() => props.onClose()}
     >
@@ -106,6 +107,7 @@ export function ChangePasswordModal(props: ModalBaseProps): JSXElement {
             label={t('change_password')}
             type="submit"
             color="primary"
+            dataCy="change-password-submit"
             isLoading={state.submitting}
           />
         </div>

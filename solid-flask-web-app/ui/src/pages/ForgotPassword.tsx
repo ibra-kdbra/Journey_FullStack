@@ -36,7 +36,7 @@ export function ForgotPasswordPage(): JSXElement {
 
       <div class="flex justify-center mt-20">
         <div class="flex flex-col w-96">
-          <Form onSubmit={onSubmit}>
+          <Form onSubmit={onSubmit} data-cy="forgot-password-form">
             <Field
               name="email"
               validate={[
@@ -88,6 +88,7 @@ export function ForgotPasswordPage(): JSXElement {
                 label={t('send_reset_email')}
                 color="primary"
                 type="submit"
+                dataCy="forgot-password-submit"
                 isLoading={state.submitting}
                 disabled={state.response.status === 'success'}
               />

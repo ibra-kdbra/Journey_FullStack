@@ -17,42 +17,47 @@ make server
 ## End-to-end tests
 
 `cypress/e2e` holds four specs: `home_page`, `authentication`, `admin` and
-`locale`. They drive a real browser against a running application, so three
-things have to be up before they will pass.
+`locale`. They drive a real browser against the built UI and a real API. The
+specs select elements only through `data-cy` attributes set in `src/` (see
+`cypress/support/commands.js` for the helpers), and contain no fixed waits:
+every step is a retried assertion.
 
-1. **The API, with its database seeded.** `authentication.cy.js` and
-   `admin.cy.js` both open with
+The API runs with `MY_SOLID_APP_CONFIG=e2e` (`E2EConfig` in
+`api/app/config.py`): a SQLite file, mail tasks run in-process and are not sent,
+rate limiting off, CSRF protection on. No MySQL, Redis or SMTP server is needed.
+Before every test the `resetDatabase` task in `cypress.config.js` runs
+`api/scripts/add_fixtures.py` with that config, which recreates the tables and
+inserts the fixture admin `admin@test.nl` / `admin`. It always selects the e2e
+config, so it can not wipe a development database.
 
-   ```js
-   cy.exec('cd ../api && source .env/bin/activate && make fixtures')
-   ```
-
-   so they expect the sibling `api/` project to have a virtualenv at
-   `api/.env` (`python -m venv .env`, as the repository README describes) and
-   a database `make fixtures` can populate.
-
-2. **The dev server on http://localhost:5173.** That is `cypress.config.js`'s
-   `baseUrl` and the port `vite.config.js` pins. Start it with `make server`.
-
-3. **Cypress's own binary**, which npm fetches from `download.cypress.io` on
-   install. Environments that block that host install the package without it,
-   and the run stops at "Cypress executable not found" - the wiring is fine,
-   the binary is absent.
-
-Then:
+To run them locally, from `solid-flask-web-app/`:
 
 ```bash
-make test_e2e   # headless, the CI-shaped invocation
-make cypress    # interactive, opens the Cypress app
+# API (a Python environment with api/requirements.txt installed)
+cd api
+export MY_SOLID_APP_CONFIG=e2e
+flask --app server run --port 5000      # or: make server_e2e
+
+# UI, in a second terminal: build and serve it on :5173 (proxies /api to :5000)
+cd ui
+npm ci            # downloads the Cypress binary from download.cypress.io
+npm run build
+npx vite preview --host 127.0.0.1 --port 5173 --strictPort
+
+# Cypress, in a third terminal
+cd ui
+E2E_API_PYTHON=python npm run test:e2e  # headless; `make cypress` opens the app
 ```
 
-Both go through npm scripts (`test:e2e` and `cypress:open`) so they work
-whether you prefer make or npm.
+`E2E_API_PYTHON` (default `python`) is the interpreter the reset task uses, and
+`E2E_API_DIR` (default `../api`) points at the API checkout. The base URL is
+`http://127.0.0.1:5173`; override it with `CYPRESS_BASE_URL`.
 
-These specs are **not** run by CI. Doing that means standing up the API and its
-database alongside the dev server in the workflow, which is a larger piece of
-work than adding a step; `.github/projects.json` records `test: false` for this
-project and says so.
+CI runs the same steps in `.github/workflows/e2e-solid-flask-web-app.yml`
+whenever `solid-flask-web-app/**` changes. It is a separate workflow rather than
+a `test` check in `ci.yml`'s matrix, because a matrix job installs and runs one
+project and this suite needs two servers; `.github/projects.json` therefore keeps
+`test: false` for this project.
 
 ## Versions
 

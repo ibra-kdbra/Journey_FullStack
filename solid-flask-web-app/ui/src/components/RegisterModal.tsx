@@ -42,6 +42,7 @@ export function RegisterModal(props: ModalBaseProps): JSXElement {
   return (
     <Modal
       title={t('register')}
+      dataCy="register-modal"
       isOpen={props.isOpen}
       onClose={() => {
         props.onClose()
@@ -115,6 +116,7 @@ export function RegisterModal(props: ModalBaseProps): JSXElement {
               type="submit"
               class="w-full"
               color="primary"
+              dataCy="register-submit"
               isLoading={state.submitting}
             />
           </div>

@@ -45,7 +45,7 @@ export function TopBar(): JSXElement {
           <Show
             when={user() === null}
             fallback={
-              <A class="btn btn-ghost" href="/home">
+              <A class="btn btn-ghost" href="/home" data-cy="nav-to-app">
                 <i class="fa-solid fa-arrow-right-to-bracket mr-1" />
                 {t('to_the_app')}
               </A>
@@ -53,6 +53,7 @@ export function TopBar(): JSXElement {
           >
             <button
               class="btn btn-ghost"
+              data-cy="nav-login"
               onClick={() => setOpenLoginModal(true)}
             >
               {t('login')}
@@ -60,6 +61,7 @@ export function TopBar(): JSXElement {
 
             <button
               class="btn btn-ghost"
+              data-cy="nav-register"
               onClick={() => setOpenRegisterModal(true)}
             >
               {t('register')}

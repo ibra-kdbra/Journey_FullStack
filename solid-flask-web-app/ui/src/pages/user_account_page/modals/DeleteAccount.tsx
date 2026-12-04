@@ -30,6 +30,7 @@ export function DeleteAccountModal(props: ModalBaseProps): JSXElement {
   return (
     <Modal
       title={t('delete_account')}
+      dataCy="delete-account-modal"
       isOpen={props.isOpen}
       onClose={props.onClose}
     >
@@ -53,6 +54,7 @@ export function DeleteAccountModal(props: ModalBaseProps): JSXElement {
             label={t('delete_account')}
             type="submit"
             color="error"
+            dataCy="delete-account-confirm"
             isLoading={state.submitting}
           />
         </div>

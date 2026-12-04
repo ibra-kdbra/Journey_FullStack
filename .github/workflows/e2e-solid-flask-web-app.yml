@@ -1,0 +1,101 @@
+name: E2E solid-flask-web-app
+
+# Browser end-to-end suite for solid-flask-web-app/ui (Cypress), run against the
+# real Flask API and the built UI. ci.yml's per-project matrix has no way to
+# start two servers, so this is its own workflow, limited by path.
+#
+# No MySQL, Redis or SMTP service is needed: the API runs with
+# MY_SOLID_APP_CONFIG=e2e (api/app/config.py, E2EConfig), which uses a SQLite
+# file, runs mail tasks in-process without sending, and keeps CSRF protection
+# on, so the UI's double-submit cookie flow is exercised for real.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'solid-flask-web-app/**'
+      - '.github/workflows/e2e-solid-flask-web-app.yml'
+  pull_request:
+    paths:
+      - 'solid-flask-web-app/**'
+      - '.github/workflows/e2e-solid-flask-web-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-solid-flask-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cypress:
+    name: Cypress (API + UI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MY_SOLID_APP_CONFIG: e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # requirements.txt pulls mysqlclient, which builds from source.
+      - name: Install system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq default-libmysqlclient-dev pkg-config
+
+      - name: Install the API
+        working-directory: solid-flask-web-app/api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      # Creates the schema from the migrations and seeds an admin through the
+      # API's own CLI. The suite re-seeds before every test (cy.resetDatabase),
+      # so this step proves the schema and the CLI work without being relied on.
+      - name: Create the database and seed an admin
+        working-directory: solid-flask-web-app/api
+        run: |
+          flask --app server db upgrade
+          flask --app server create-admin --email admin@test.nl --password Admin1234
+
+      - name: Start the API
+        working-directory: solid-flask-web-app/api
+        run: |
+          nohup flask --app server run --host 127.0.0.1 --port 5000 > "$RUNNER_TEMP/api.log" 2>&1 &
+          curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5000/whoami || true
+          # whoami answers 401 when nobody is logged in; anything else is wrong.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:5000/whoami)" = 401
+
+      - name: Install the UI
+        working-directory: solid-flask-web-app/ui
+        run: npm ci --no-audit --no-fund
+
+      - name: Build and serve the UI
+        working-directory: solid-flask-web-app/ui
+        run: |
+          npm run build
+          # `vite preview` applies the same /api proxy to 127.0.0.1:5000 as `vite`.
+          nohup npx vite preview --host 127.0.0.1 --port 5173 --strictPort > "$RUNNER_TEMP/ui.log" 2>&1 &
+          curl --silent --output /dev/null --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5173/
+
+      - name: Run Cypress
+        working-directory: solid-flask-web-app/ui
+        run: npm run test:e2e
+        env:
+          E2E_API_PYTHON: python
+
+      - name: Server logs
+        if: failure()
+        run: |
+          echo '--- api.log'; cat "$RUNNER_TEMP/api.log" || true
+          echo '--- ui.log'; cat "$RUNNER_TEMP/ui.log" || true

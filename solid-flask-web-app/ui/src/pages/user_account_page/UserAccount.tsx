@@ -63,6 +63,7 @@ export function UserAccountPage(): JSXElement {
               <Tooltip position="left" text={t('change_password')}>
                 <IconButton
                   icon="fa-solid fa-edit"
+                  dataCy="account-change-password"
                   onClick={() => openModal('password')}
                   color="primary"
                 />
@@ -101,6 +102,7 @@ export function UserAccountPage(): JSXElement {
             label={t('delete_account')}
             onClick={() => openModal('deleteAcount')}
             color="error"
+            dataCy="account-delete"
             icon="fa-solid fa-trash"
           />
         </div>

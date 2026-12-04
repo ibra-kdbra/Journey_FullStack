@@ -34,6 +34,7 @@ export function TextInput(props: TextInputProps) {
           class="grow ml-2"
           {...inputProps}
           id={props.name}
+          data-cy={`input-${props.name}`}
           value={props.value || ''}
           aria-invalid={!!props.error}
           aria-errormessage={`${props.name}-error`}

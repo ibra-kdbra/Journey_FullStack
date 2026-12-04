@@ -27,13 +27,13 @@
 <script>
 import { defineAsyncComponent } from "vue";
 const PdfPanel = defineAsyncComponent(() =>
-  import(/* webpackChunkName: 'pdf-viewer' */ "./PdfPanel")
+  import("./PdfPanel")
 );
 const CodePanel = defineAsyncComponent(() =>
-  import(/* webpackChunkName: 'code-viewer' */ "./CodePanel")
+  import("./CodePanel")
 );
 const EpubPanel = defineAsyncComponent(() =>
-  import(/* webpackChunkName: 'epub-viewer' */ "./EpubPanel")
+  import("./EpubPanel")
 );
 
 import MimeCategories from "./MimeCategories";

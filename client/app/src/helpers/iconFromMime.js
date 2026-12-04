@@ -1,11 +1,16 @@
+// Bundle every mimetype icon; Vite resolves each to its final asset URL.
+const icons = import.meta.glob('@/assets/{mimetypes,places}/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default'
+})
+
+const iconUrl = (dir, name) => icons[`/src/assets/${dir}/${name}.svg`]
+
 export default function(mimetype) {
   if (mimetype === 'folder')
-    return require('@/assets/places/folder.svg')
+    return iconUrl('places', 'folder')
 
-  let svgname = mimetype.replaceAll('/', '-')
-  try {
-    return require(`@/assets/mimetypes/${svgname}.svg`)
-  } catch (error) {
-    return require('@/assets/mimetypes/unknown.svg')
-  }
+  const svgname = mimetype.replaceAll('/', '-')
+  return iconUrl('mimetypes', svgname) || iconUrl('mimetypes', 'unknown')
 }

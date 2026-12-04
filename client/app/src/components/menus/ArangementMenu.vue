@@ -66,7 +66,7 @@ import PageMask from '@/components/PageMask'
 import { mapGetters } from 'vuex'
 
 import { defineAsyncComponent } from 'vue'
-const ActionIcon = defineAsyncComponent(() => import(/* webpackChunkName: 'action-icons' */ '@/components/icons/ActionIcon'))
+const ActionIcon = defineAsyncComponent(() => import('@/components/icons/ActionIcon'))
 
 export default {
   name: "ArangementMenu",

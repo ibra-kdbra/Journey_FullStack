@@ -10,12 +10,12 @@ if (window.location.protocol === "https:")
 const EXPLORE_ROUTE_NAME = 'explore'
 
 // development
-if (process.env.NODE_ENV === 'development') {
+if (import.meta.env.DEV) {
   API_HOST = 'http://localhost:3000/api'
   SOCKET_HOST = 'ws://localhost:3000/socket'
 }
 
-module.exports = {
+export {
   API_HOST,
   SOCKET_HOST,
   EXPLORE_ROUTE_NAME

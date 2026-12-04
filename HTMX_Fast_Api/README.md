@@ -40,7 +40,7 @@ main.py - Main operational file for running FastAPI.
 
 - Create virtual environment
 - Activate virtual environment
-- Install requirements `pip3 install -r requirements.txt`
+- Requires Python 3.13. Install the pinned requirements `pip3 install -r requirements.txt` (`requirements.txt` is compiled from `requirements.in`: edit that and run `uv pip compile --python-version 3.13 requirements.in -o requirements.txt`; same for `requirements-dev.in`)
 - Run project `python3 -m uvicorn main:app --reload`
 
 ### Using Docker

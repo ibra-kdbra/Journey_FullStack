@@ -2,7 +2,7 @@ import { AvatarCanvas } from "./AvatarCanvas";
 
 const Hero = () => {
 	return (
-		<section className="bg-[url('/hero-bck.jpg')] bg-center bg-no-repeat bg-cover relative w-full h-screen mx-auto">
+		<section className="bg-[url('/hero-bck.webp')] bg-center bg-no-repeat bg-cover relative w-full h-screen mx-auto">
 			<div className="px-6  absolute inset-0 top-[132px] max-w-7xl mx-auto gap-6">
 				{/*  message */}
 				<div>

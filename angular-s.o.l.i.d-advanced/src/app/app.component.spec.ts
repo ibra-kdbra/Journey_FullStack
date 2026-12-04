@@ -1,17 +1,17 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { AppModule } from './app.module';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { AppComponent } from './app.component';
 import { TableComponent } from './shared/components/table/table.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
-    // The template composes app-table, app-table-filter, app-table-export and
-    // mat-paginator over Angular Material. Rather than restate that wiring,
-    // import the module that already declares all of it.
+    // AppComponent is standalone and imports the table, filter and export
+    // components itself; only the animations provider main.ts supplies is added.
     await TestBed.configureTestingModule({
-      imports: [AppModule]
+      imports: [AppComponent],
+      providers: [provideAnimations()]
     }).compileComponents();
   });
 

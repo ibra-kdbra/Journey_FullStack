@@ -1,12 +1,11 @@
-import { authModalState } from "@/atoms/authModalAtom";
+import { useSetAuthModalState } from "@/store/authModalStore";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { useSetRecoilState } from "recoil";
 type NavbarProps = {};
 
 const Navbar: React.FC<NavbarProps> = () => {
-	const setAuthModalState = useSetRecoilState(authModalState);
+	const setAuthModalState = useSetAuthModalState();
 	const handleClick = () => {
 		setAuthModalState((prev) => ({ ...prev, isOpen: true }));
 	};

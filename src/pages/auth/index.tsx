@@ -1,16 +1,15 @@
-import { authModalState } from "@/atoms/authModalAtom";
+import { useAuthModalValue } from "@/store/authModalStore";
 import AuthModal from "@/components/Modals/AuthModal";
 import Navbar from "@/components/Navbar/Navbar";
 import { useAuthState } from "react-firebase-hooks/auth";
 import { auth } from "@/firebase/firebase";
-import { useRecoilValue } from "recoil";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 type AuthPageProps = {};
 
 const AuthPage: React.FC<AuthPageProps> = () => {
-	const authModal = useRecoilValue(authModalState);
+	const authModal = useAuthModalValue();
 	const [user, loading, error] = useAuthState(auth);
 	const [pageLoading, setPageLoading] = useState(true);
 	const router = useRouter();

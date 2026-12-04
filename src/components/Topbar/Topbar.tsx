@@ -3,8 +3,7 @@ import Link from "next/link";
 import React from "react";
 import { useAuthState } from "react-firebase-hooks/auth";
 import Logout from "../Buttons/Logout";
-import { useSetRecoilState } from "recoil";
-import { authModalState } from "@/atoms/authModalAtom";
+import { useSetAuthModalState } from "@/store/authModalStore";
 import Image from "next/image";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BsList } from "react-icons/bs";
@@ -19,7 +18,7 @@ type TopbarProps = {
 
 const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
 	const [user] = useAuthState(auth);
-	const setAuthModalState = useSetRecoilState(authModalState);
+	const setAuthModalState = useSetAuthModalState();
 	const router = useRouter();
 
 	const handleProblemChange = (isForward: boolean) => {

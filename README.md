@@ -22,7 +22,7 @@ This project is a clone of LeetCode, built with a tech stack of Next.js, Firebas
 
 - [**react-firebase-hooks**](https://github.com/CSFrequency/react-firebase-hooks): A set of reusable React hooks for Firebase.
 
-- [**Recoil**](https://recoiljs.org/docs/introduction/core-concepts/): A state management library for React.
+- [**Zustand**](https://zustand.docs.pmnd.rs/): Lightweight state management for React (auth modal state).
 
 - [**react-toastify**](https://www.npmjs.com/package/react-toastify): Allows you to add notifications to your app with ease.
 
@@ -44,7 +44,7 @@ This project is a clone of LeetCode, built with a tech stack of Next.js, Firebas
 
 ## Getting Started
 
-Requires Node.js 18.17 or newer (Next.js 14).
+Requires Node.js 20.9 or newer (Next.js 16).
 
 ```bash
 npm install

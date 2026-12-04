@@ -13,7 +13,6 @@ Project is live: https://terminal-theme-resume.netlify.app/
 
 * [HTML5](https://developer.mozilla.org/en-US/docs/Web/HTML) and vanilla JavaScript (`js/`)
 * [Tailwind CSS](https://tailwindcss.com/) (3.4.1), compiled with [PostCSS](https://postcss.org/)
-* [Last.fm API](https://www.last.fm/api) (the "recently played" widget in the page footer)
 * [npm](https://www.npmjs.com/)
 
 ## Getting Started

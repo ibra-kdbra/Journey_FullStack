@@ -21,31 +21,6 @@
     <script>function close_window() {
         if (confirm(" Close Window?")) { close(); }
       } </script>
-       <script 
-  src="https://code.jquery.com/jquery-3.6.1.js"
-  integrity="sha256-3zlB5s2uwoUzrXK3BT7AX3FyvojsraNFxCc2vC/7pNI="
-  crossorigin="anonymous"></script>
-  <script type="text/javascript">
-
-    $.getJSON('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=prithvijeet&api_key=88014e31fee3feab453dcef4f428e4dc&format=json',
-
-      function (data) {
-        let artist = document.getElementById("song")
-        let name = document.getElementById("track")
-
-
-        track = $(".track"),
-          artistVal = data.recenttracks.track[0].artist["#text"],
-          trackVal = data.recenttracks.track[0].name;
-
-
-        artist.append(artistVal);
-        name.append(trackVal);
-
-
-      });
-
-  </script>
   <title>ibra-kdbra</title>
 </head>
 
@@ -119,27 +94,6 @@
 
           </div>
         </div>
-        <footer class="lg:pt-[28.5%] pt-[100%]">
-          <div
-            class="p-2  bg-[#061826a7] border-[#7AE0CA] border rounded-[2px] w-full md:w-max float-right relative bottom-4 ">
-            <div class="flex flex-row p-1">
-              <a href="https://open.spotify.com/user/"><i
-                  class="fa-brands fa-soundcloud  animate-none md:animate-spin md:text-[5rem] text-[3rem] "
-                  style="animation-duration: 12s;"></i>
-                <div class="">
-                  <div class="flex md:flex-col flex-row pl-2 text-[15px] md:text-[17px]">Now Listening
-                    to......&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-              </a>
-              <div class="underline text-[15px] md:text-[17px]">
-                <div class=”artist” id="track">Track: </div>
-                <div class="text-[15px] md:text-[17px]"></div>
-                <div class=”track” id="song">Artist: </div>
-              </div>
-            </div>
-          </div>
-      </div>
-    </div>
-    </footer>
     <script>
       // Function to check if the specific key combination is pressed
       function checkKeyCombination(event) {

@@ -35,7 +35,7 @@ CI (`.github/workflows/ci.yml`) runs install, lint, test and build on every push
 
 ## The avatar
 
-The model is `public/myavatar.glb`, loaded in `src/components/AvatarCanvas.tsx`. You can create an avatar with [Ready Player Me](https://readyplayer.me/) and get animations from [Mixamo](https://www.mixamo.com/). To use your own avatar, export a `.glb` that includes animations and replace `public/myavatar.glb` (or change the path passed to `useGLTF`). The background image is `public/hero-bck.jpg`.
+The model is `public/myavatar.glb`, loaded in `src/components/AvatarCanvas.tsx`. You can create an avatar with [Ready Player Me](https://readyplayer.me/) and get animations from [Mixamo](https://www.mixamo.com/). To use your own avatar, export a `.glb` that includes animations and replace `public/myavatar.glb` (or change the path passed to `useGLTF`). The background image is `public/hero-bck.webp`.
 
 ## Project layout
 

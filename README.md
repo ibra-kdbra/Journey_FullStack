@@ -34,9 +34,19 @@ In development a [leva](https://github.com/pmndrs/leva) panel exposes debug cont
 
 ## 3D Models Credits
 
-[1](https://sketchfab.com/3d-models/castle-on-hills-b874cb19b42741729b950f6afbdf0dea)
-[2](https://sketchfab.com/3d-models/de-dust-2-with-real-light-4ce74cd95c584ce9b12b5ed9dc418db5)
-[3](https://sketchfab.com/3d-models/animal-crossing-map-9f53cb8a02134037887875e022b2eae2)
-[4](https://sketchfab.com/3d-models/medieval-fantasy-book-06d5a80a04fc4c5ab552759e9a97d91a)
-[5](https://sketchfab.com/3d-models/city-scene-tokyo-b25d23ff186949dca3df669c14447db5)
+All models are hosted on [Sketchfab](https://sketchfab.com). Author, licence and source for the four models marked "glTF metadata" are read from the `asset.extras` embedded in the GLB (kept in the files); the Castle On Hills entry comes from its Sketchfab page, as that file carries no metadata. Every model in `public/models` has been modified: textures recompressed to WebP and geometry compressed (meshopt), with no change to the design.
 
+| Model (file) | Author | Source | Licence | Modified |
+| --- | --- | --- | --- | --- |
+| Castle On Hills (`castle_on_hills.glb`) | nigelgoh | [Sketchfab](https://sketchfab.com/3d-models/castle-on-hills-b874cb19b42741729b950f6afbdf0dea) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (per Sketchfab page) | Draco geometry compression (earlier conversion); not re-encoded |
+| De_Dust 2 with real light (`de_dust_2_with_real_light.glb`) | Neo_minigan | [Sketchfab](https://sketchfab.com/3d-models/de-dust-2-with-real-light-4ce74cd95c584ce9b12b5ed9dc418db5) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) (glTF metadata) | Textures recompressed to WebP, geometry compressed |
+| Animal Crossing map (`animal_crossing_map.glb`) | Loupyboy | [Sketchfab](https://sketchfab.com/3d-models/animal-crossing-map-9f53cb8a02134037887875e022b2eae2) | [CC BY-NC-SA 4.0](http://creativecommons.org/licenses/by-nc-sa/4.0/) (glTF metadata) | Textures recompressed to WebP, geometry compressed |
+| Medieval Fantasy Book (`medieval_fantasy_book.glb`) | Pixel (stefan.lengyel1) | [Sketchfab](https://sketchfab.com/3d-models/medieval-fantasy-book-06d5a80a04fc4c5ab552759e9a97d91a) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) (glTF metadata) | Textures recompressed to WebP, geometry compressed |
+| City Scene Tokyo (`city_scene_tokyo.glb`) | Sooi Cherchye | [Sketchfab](https://sketchfab.com/3d-models/city-scene-tokyo-b25d23ff186949dca3df669c14447db5) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) (glTF metadata) | Textures recompressed to WebP, geometry compressed |
+| Character (`character.glb`) | Not recorded | Not recorded | Not determined | Draco geometry compression; not re-encoded |
+
+Notes:
+
+- De_Dust 2 is a fan recreation of a map from Valve's Counter-Strike; the map design belongs to Valve. The CC BY 4.0 licence only covers the uploader's own work.
+- Castle On Hills and Animal Crossing map are licensed NonCommercial (Animal Crossing also ShareAlike), so this project must not be used commercially while it includes them.
+- `public/textures/ibra.webp` is the profile image shown in the minimap marker.

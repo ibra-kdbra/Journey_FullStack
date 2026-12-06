@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@react-native-community/netinfo": "12.0.1",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "inversify": "8.3.0",
     "react": "19.3.1",
     "react-native": "0.88.1",
@@ -23,10 +23,10 @@
     "styled-components": "6.7.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.16",
-    "@babel/plugin-proposal-decorators": "^7.28.0",
-    "@babel/preset-env": "^7.29.14",
-    "@babel/runtime": "^7.29.16",
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-proposal-decorators": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "@babel/runtime": "^7.29.17",
     "@eslint/eslintrc": "^3.3.7",
     "@react-native/babel-preset": "0.88.1",
     "@react-native/eslint-config": "0.88.1",

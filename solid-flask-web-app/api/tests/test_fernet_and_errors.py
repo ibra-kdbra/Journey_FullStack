@@ -1,5 +1,5 @@
 import pytest
-from cryptography.fernet import InvalidToken
+from cryptography.fernet import Fernet, InvalidToken
 
 from app.errors import APIError, APIErrorEnum
 from app.fernet import decrypt, encrypt
@@ -21,7 +21,7 @@ class TestFernet:
 
     def test_a_token_from_another_key_is_rejected(self, app):
         token = encrypt("secret")
-        app.config["FERNET_SECRET_KEY"] = "B" * 43 + "="
+        app.config["FERNET_SECRET_KEY"] = Fernet.generate_key().decode()
 
         with pytest.raises(InvalidToken):
             decrypt(token)

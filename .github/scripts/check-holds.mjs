@@ -89,6 +89,7 @@ const HOLDS = [
       'react-s.o.l.i.d',
       'nodejs-s.o.l.i.d',
       'learning-doc',
+      'next-prisma-starter',
     ],
     why:
       'TS 7.0 removed the programmatic compiler API that the Nest CLI, vue-tsc and ts-node all need. ' +
@@ -100,7 +101,8 @@ const HOLDS = [
       'nuxt-clean-architecture is held for that same linter reason (#1649). ' +
       'astro-starter is held because `astro check` refuses TypeScript 7, and react-s.o.l.i.d for ' +
       'the typescript-eslint peer range again (#1760, #1802), as is nodejs-s.o.l.i.d (#1881). ' +
-      'learning-doc is held because its new `vue-tsc` typecheck cannot load TypeScript 7 (#1962).',
+      'learning-doc is held because its new `vue-tsc` typecheck cannot load TypeScript 7 (#1962). ' +
+      'next-prisma-starter is held because eslint-config-next 16.5 peers typescript >=4.8.4 <6.1.0 (#2459).',
     clearsWhen: 'TS 7.1+ restores the compiler API AND @angular/compiler-cli widens its peer range.',
     async check() {
       const latestTs = await npmView('typescript@latest', 'version')

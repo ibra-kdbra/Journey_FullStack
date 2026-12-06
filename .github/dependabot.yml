@@ -207,6 +207,12 @@ updates:
     schedule: { interval: "weekly" }
     open-pull-requests-limit: 5
     commit-message: { prefix: "deps(next-prisma)" }
+    # typescript 7 is held: eslint-config-next 16.5 peers typescript
+    # >=4.8.4 <6.1.0, so npm ci fails with ERESOLVE under TS 7, and the
+    # bundled typescript-eslint refuses TS 7 anyway. See check-holds.mjs.
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
     groups:
       next-platform:
         patterns: ["next", "eslint-config-next", "@next/*", "react", "react-dom"]

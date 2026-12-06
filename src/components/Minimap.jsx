@@ -52,7 +52,7 @@ export const Minimap = () => {
     }
   });
 
-  const profileTexture = useTexture("textures/ibra.png");
+  const profileTexture = useTexture("textures/ibra.webp");
 
   return (
     <>

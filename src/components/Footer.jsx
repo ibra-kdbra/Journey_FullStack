@@ -36,6 +36,9 @@ const Footer = () => {
           Privacy Policy
         </a>
       </div>
+      <p className="mt-2 text-center text-xs font-light">
+        Unofficial fan recreation – not affiliated with Zentry
+      </p>
     </footer>
   );
 };

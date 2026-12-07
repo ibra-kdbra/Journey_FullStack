@@ -35,7 +35,7 @@ export default [
   },
   {
     // Build tooling runs in Node (process.env etc.)
-    files: ["vite.config.js", "tailwind.config.js", "postcss.config.js"],
+    files: ["vite.config.js"],
     languageOptions: { globals: globals.node },
   },
 ];

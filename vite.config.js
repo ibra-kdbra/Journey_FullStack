@@ -1,6 +1,7 @@
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // Sourcemaps are only generated when they can be uploaded to Sentry (i.e. a
 // SENTRY_AUTH_TOKEN is provided by CI / the hosting provider). They are deleted
@@ -12,6 +13,7 @@ const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     sentryAuthToken &&
       sentryVitePlugin({
         org: "jsm-x9",

@@ -1,6 +1,22 @@
-## ⚠️ Disclaimer
+## Attribution and assets
 
-All design credits go to **[Zentry](https://zentry.com/)**. This project is created purely for **educational purposes** and is not intended for commercial use or public deployment.
+This is a **non-commercial study and recreation of the [zentry.com](https://zentry.com/) landing page**, built for learning purposes only (React, GSAP, Tailwind CSS). It is an unofficial fan project: it has **no affiliation with, and no endorsement by, Zentry**.
+
+**Third-party assets.** The design, the Zentry logo, videos, images, audio and fonts are the property of Zentry and their respective owners. They are used here without a license, for learning purposes only, and **are not licensed for reuse** by anyone. Do not copy, redistribute or use them in your own projects without permission from the rights holders. The affected folders are:
+
+| Path | Contents | Owner / status |
+| --- | --- | --- |
+| `public/img/` | Zentry logo (`logo.png`), artwork and gallery images (`*.webp`), `play.svg` | Zentry and respective owners; not licensed for reuse |
+| `public/videos/` | Hero and feature videos (`hero-*.mp4`, `feature-*.mp4`) | Zentry and respective owners; not licensed for reuse |
+| `public/audio/` | Background loop (`loop.mp3`) | Zentry and respective owners; not licensed for reuse |
+| `public/fonts/` | `zentry-regular`, `general`, `circular-web-book`, `robert-medium`, `robert-regular` (`.woff2`) | Third-party typefaces (several are the original site's); no license was obtained and none is granted here; not licensed for reuse |
+| `public/medal.svg` | Icon | Origin not verified; treat as third-party, not licensed for reuse |
+
+The page also loads *General Sans* from the [CDNFonts](https://fonts.cdnfonts.com/css/general-sans) under that provider's terms, and the loader animation in `src/index.css` comes from [Uiverse.io](https://uiverse.io/G4b413l/tidy-walrus-92) (G4b413l).
+
+**Code.** The original code written for this branch (React components, animation logic, styling glue) is the author's own work. This branch has no LICENSE file, and **all of the assets listed above are explicitly excluded from any license** that might apply to the code.
+
+**Takedown.** If you are a rights holder and want something removed, please open an issue on this repository and it will be removed promptly.
 
 ## ⚙️ Tech Stack
 

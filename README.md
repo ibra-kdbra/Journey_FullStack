@@ -16,7 +16,6 @@ When you create create the app with the installer it automatically create:
 2. Install [PM2](https://pm2.keymetrics.io/)
 3. Use **install.sh**
 	```bash
-	sudo chmod 755 install.sh
 	sudo ./install.sh
 	```
 
@@ -52,6 +51,18 @@ Checked 2026-12-02. The installer offers one current release of each supported N
 | v22 (Jod) | Maintenance LTS | Apr 2027 |
 
 PHP lines listed for the app (HestiaCP only, it does not affect the Node app): 8.2 (security fixes end 2026-12-31), 8.3, 8.4, 8.5.
+
+## Attribution and license
+
+This branch is derived from **[JLFdzDev/hestiacp-nodejs](https://github.com/JLFdzDev/hestiacp-nodejs)** by [JLFdzDev](https://github.com/JLFdzDev), which is licensed under the **GNU General Public License v3.0**. Because of that, this branch is distributed under the same license: see [LICENSE](LICENSE) (GPL-3.0, copied from upstream).
+
+Changes made in this branch relative to upstream:
+
+* `install.sh`: strict mode (`set -euo pipefail`), root and HestiaCP presence checks, explicit file and directory modes, idempotent re-runs, configurable `HESTIA_DIR`
+* NodeJs QuickInstall app: strict validation of start script, port and Node version
+* `bin/v-add-pm2-app`: quoted paths, entrypoint validation, pm2 run as the app user
+* Supported Node.js and PHP versions refreshed (see the support matrix)
+* CI: shellcheck, `php -l` and the validator tests
 
 ## FAQ
 

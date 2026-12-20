@@ -13,12 +13,12 @@
         "test": "vitest run"
     },
     "dependencies": {
-        "@astrojs/react": "^7.1.9",
-        "@astrojs/sitemap": "^3.7.7",
+        "@astrojs/react": "^7.1.10",
+        "@astrojs/sitemap": "^3.7.8",
         "@tailwindcss/typography": "^0.5.16",
         "@tailwindcss/vite": "^4.3.5",
-        "astro": "^7.4.14",
-        "lucide-react": "^1.89.0",
+        "astro": "^7.5.2",
+        "lucide-react": "^1.93.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "tailwindcss": "^4.3.5",
@@ -27,14 +27,14 @@
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
         "@eslint/js": "^10.0.1",
-        "@types/react": "^19.3.3",
+        "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
-        "eslint": "^10.16.0",
+        "eslint": "^10.17.0",
         "eslint-plugin-astro": "^3.2.3",
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.15.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.75.0",
+        "typescript-eslint": "^8.76.0",
         "vite-plugin-svgr": "^5.0.0",
         "vitest": "^5.1.2"
     }

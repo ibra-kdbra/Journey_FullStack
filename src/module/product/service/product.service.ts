@@ -1,4 +1,4 @@
-import {Injectable, Logger} from "@nestjs/common";
+import {Injectable, Logger, NotFoundException} from "@nestjs/common";
 import {ConfigService} from "@nestjs/config";
 import {dataSource} from "../../../util/data-source";
 import {ProductEntity} from "../entity/product.entity";
@@ -14,6 +14,7 @@ import {OrderStatusEnum} from "../../order/enum/order-status.enum";
 import {GetProductOrderRequestDto} from "../dto/product/get-product-order.request.dto";
 import {SortOrderEnum} from "../../../util/pagination/sort-order.enum";
 import {OrderProductEntity} from "../../order/entity/order-product.entity";
+import {OrderEntity} from "../../order/entity/order.entity";
 import {CategoryTypeEnum} from "../enum/category-type.enum";
 import {OrderProductStatusEnum} from "../../order/enum/order-product-status.enum";
 import {EventEmitter2} from "@nestjs/event-emitter";
@@ -62,12 +63,18 @@ export class ProductService {
     }))
   }
 
+  /** The persisted entity, or a 404. Use this (not getProductById) whenever the result is saved back. */
+  private async findProductOrFail(id: string): Promise<ProductEntity> {
+    const product = await dataSource.manager.findOne(ProductEntity, {where: {id: id}});
+    if (!product) throw new NotFoundException(`Product ${id} not found`);
+    return product;
+  }
+
   public async getProductById(id: string) {
-    return dataSource.manager.findOne(ProductEntity, {where:{id:id}}).then(async product => {
-      const totalOrderQuantity = await this.getHoldingProductInventory(product.id);
-      const totalOrderConfirmedQuantity = await this.getConfirmedProductInventory(product.id);
-      return {...product, totalHoldingQuantity: totalOrderQuantity, totalConfirmedQuantity: totalOrderConfirmedQuantity}
-    })
+    const product = await this.findProductOrFail(id);
+    const totalOrderQuantity = await this.getHoldingProductInventory(product.id);
+    const totalOrderConfirmedQuantity = await this.getConfirmedProductInventory(product.id);
+    return {...product, totalHoldingQuantity: totalOrderQuantity, totalConfirmedQuantity: totalOrderConfirmedQuantity}
   }
 
   public async searchProductByName(name: string) {
@@ -76,20 +83,33 @@ export class ProductService {
   }
 
   public async getProductOrder(id: string, dto: GetProductOrderRequestDto) {
-    const condition: FindOptionsWhere<ProductEntity> = {id: id, orderProducts:{order:{status: Not(OrderStatusEnum.DRAFT)}}};
+    await this.findProductOrFail(id);
 
-    if(!dto?.sortBy) dto.sortBy = 'createdAt';
-    if(!dto?.sortOrder) dto.sortOrder = SortOrderEnum.DESC;
+    const sortable = ['id', 'status', 'createdAt', 'updatedAt', 'expectedDeliveryDate', 'expectedPickupDate'];
+    const sortBy = sortable.includes(dto?.sortBy) ? dto.sortBy : 'createdAt';
+    const sortOrder = dto?.sortOrder ?? SortOrderEnum.DESC;
+    const paginate = dto?.pagination ?? true;
+    const page = dto?.page ?? 1;
+    const limit = dto?.limit ?? 10;
 
-    const options = Builder<PaginationInterface>()
-      .pagination(dto?.pagination?? true)
-      .page(dto?.page?? 1)
-      .limit(dto?.limit ?? 10)
-      .sortBy(dto?.sortBy?? "updatedAt")
-      .sortOrder(dto?.sortOrder ?? SortOrderEnum.DESC)
-      .build();
+    // Orders (not drafts) that contain this product.
+    const [docs, totalDocs] = await dataSource.manager.findAndCount(OrderEntity, {
+      where: {status: Not(OrderStatusEnum.DRAFT), orderProducts: {product: {id: id}}},
+      relations: {orderProducts: {product: true}},
+      order: {[sortBy]: sortOrder},
+      ...(paginate ? {skip: (page - 1) * limit, take: limit} : {}),
+    });
+    if (!paginate) return docs;
 
-    return getPaginatedResult(ProductEntity, condition, options, ['orders'])
+    const hasPrevPage = page > 1;
+    const hasNextPage = (page - 1) * limit + docs.length < totalDocs;
+    return {
+      docs, page, limit, totalDocs,
+      totalPages: Math.ceil(totalDocs / limit),
+      hasNext: hasNextPage, hasPrevious: hasPrevPage, hasNextPage, hasPrevPage,
+      nextPage: hasNextPage ? page + 1 : null,
+      prevPage: hasPrevPage ? page - 1 : null,
+    };
   }
 
   public async getProductByIds(ids: string[]) {
@@ -100,7 +120,7 @@ export class ProductService {
   //** update product
 
   public async updateProductInformationById(id: string, updateProductDto: UpdateProductRequestDto){
-    const product = await this.getProductById(id);
+    const product = await this.findProductOrFail(id);
     if(updateProductDto?.productName) product.name = updateProductDto.productName;
     if(updateProductDto?.productDescription) product.description = updateProductDto.productDescription;
     if(updateProductDto?.quantity) product.stockQuantity = updateProductDto.quantity;
@@ -116,20 +136,20 @@ export class ProductService {
   }
 
   public async updateStockQuantity(id: string, consumedQuantity: number){
-    const product = await this.getProductById(id);
+    const product = await this.findProductOrFail(id);
     product.stockQuantity = product.stockQuantity - consumedQuantity;
     return dataSource.manager.save(product);
   }
 
 
   public async updateProductPrice(id: string, updateProductDto: UpdateProductPriceRequestDto){
-    const product = await this.getProductById(id);
+    const product = await this.findProductOrFail(id);
     if(updateProductDto?.price) product.price = updateProductDto.price;
     return dataSource.manager.save(product);
   }
 
   public async updateProductStockQuantity(id: string, updateProductDto: UpdateProductStockQuantityRequestDto){
-    const product = await this.getProductById(id);
+    const product = await this.findProductOrFail(id);
     product.stockQuantity = product.stockQuantity + updateProductDto.quantity;
 
     this.eventEmitter.emit('product.imported', Builder<ProductHistoryLogEntity>().product(product).quantity(updateProductDto.quantity).build())
@@ -185,7 +205,7 @@ export class ProductService {
   //** delete product
 
   public async deleteProduct(id: string) {
-    const product = await this.getProductById(id);
+    const product = await this.findProductOrFail(id);
     product.inactiveAt = new Date();
     return dataSource.manager.save(product);
   }

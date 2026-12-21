@@ -18,6 +18,10 @@ function createWindow(): void {
     frame: false,
     vibrancy: 'under-window',
     visualEffectState: 'active',
+    // The UI is built for a translucent dark window (macOS vibrancy). Other
+    // platforms have no vibrancy, so give them an opaque dark base; otherwise
+    // the white window shows through and the light-on-dark text is unreadable.
+    ...(process.platform !== 'darwin' ? { backgroundColor: '#18181b' } : {}),
     titleBarStyle: 'hidden',
     trafficLightPosition: { x: 15, y: 10 },
     webPreferences: {

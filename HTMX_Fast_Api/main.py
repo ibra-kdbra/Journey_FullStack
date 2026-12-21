@@ -22,6 +22,12 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 
+def current_page(request: Request) -> str:
+    # Last path segment of the page htmx was on; empty when the header is absent
+    # (a plain, non-htmx request).
+    return (request.headers.get('HX-Current-URL') or '').split('/')[-1]
+
+
 # Dependency
 def get_db():
     db = SessionLocal()
@@ -50,7 +56,7 @@ def create_author(request: Request, email: str = Form(...), first_name: str = Fo
         raise HTTPException(status_code=400, detail="Email already registered")
     author = schema.AuthorCreate(last_name=last_name, first_name=first_name, email=email)
     dbs.create_author(db=db, author=author)
-    url = request.headers.get('HX-Current-URL').split('/')[-1]
+    url = current_page(request)
     if request.headers.get('HX-Request') and url == 'authors':
         return templates.TemplateResponse(request, 'authors/partials/show_add_author_form.html')
     elif request.headers.get('HX-Request') and url == '':
@@ -62,7 +68,7 @@ def create_author(request: Request, email: str = Form(...), first_name: str = Fo
 
 @app.get("/authors/cancel_add")
 def cancel_author(request: Request):
-    url = request.headers.get('HX-Current-URL').split('/')[-1]
+    url = current_page(request)
     if url == 'authors':
         return templates.TemplateResponse(request, 'authors/partials/show_add_author_form.html')
     return templates.TemplateResponse(request, 'books/partials/show_add_form.html')
@@ -82,6 +88,8 @@ def show_authors(request: Request, db: Session = Depends(get_db)):
 
 @app.get("/author/books/{author_id}")
 def authors_books(request: Request, author_id: int, db: Session = Depends(get_db)):
+    if dbs.get_author(db, author_id=author_id) is None:
+        raise HTTPException(status_code=404, detail="Author not found")
     vm = authorbooks.AuthorBooksViewModel(db=db, author_id=author_id)
     books = vm.books
     return templates.TemplateResponse(request, 'authors/partials/authors_books.html', {"books": books, "author_id": author_id})
@@ -95,14 +103,14 @@ def add_book(request: Request, db: Session = Depends(get_db)):
 
 
 @app.post("/books/add")
-def book_add(title: str = Form(...), pages: str = Form(...), author_id: str = Form(...), db: Session = Depends(get_db)):
+def book_add(title: str = Form(...), pages: int = Form(...), author_id: int = Form(...), db: Session = Depends(get_db)):
     db_book = dbs.get_book(db, title=title)
     if db_book:
         raise HTTPException(status_code=400, detail="Book already exists.")
     book = schema.CreateBook
     book.title = title
-    book.author_id = int(author_id)
-    book.pages = int(pages)
+    book.author_id = author_id
+    book.pages = pages
     dbs.create_book(db, book=book)
     return RedirectResponse(url="/", status_code=302)
 

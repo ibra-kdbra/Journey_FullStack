@@ -112,3 +112,20 @@ def test_template_books_search_full_page_without_htmx_header(client):
     res = client.get("/books/search", params={"search_text": "notes"})
     _is_html(res)
     assert "Notes" in res.text
+
+
+def test_author_books_for_unknown_author_is_404(client):
+    assert client.get("/author/books/999").status_code == 404
+
+
+def test_non_htmx_requests_do_not_crash_without_hx_headers(client):
+    # Browsers/curl do not send HX-Current-URL; the routes must not 500.
+    res = client.post("/authors/add", data=AUTHOR)
+    assert res.status_code == 302
+    _is_html(client.get("/authors/cancel_add"))
+
+
+def test_add_book_with_non_numeric_pages_is_422(client):
+    add_author(client)
+    res = client.post("/books/add", data={"title": "Bad", "pages": "x", "author_id": "1"})
+    assert res.status_code == 422

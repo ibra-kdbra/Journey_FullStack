@@ -280,3 +280,23 @@ describe.each([
     expect((await get(`${callback}?state=expected`, `${cookieName}=expected`)).status).toBe(400);
   });
 });
+
+describe("the register form", () => {
+  test("posts to a route that exists and registers a user", async () => {
+    const { Register } = await import("../src/views/pages/register");
+    const page = await get("/register");
+    expect(page.status).toBe(200);
+    const html = String(await Register());
+    const target = html.match(/hx-post="([^"]+)"/)?.[1];
+    expect(target).toBe("/register");
+    // htmx submits the form urlencoded, not as JSON.
+    const res = await authRouter.handle(
+      new Request(`http://localhost${target}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ name: "Form", email: "form@example.com", password: "correct-horse" }),
+      }),
+    );
+    expect(res.status).toBe(201);
+  });
+});

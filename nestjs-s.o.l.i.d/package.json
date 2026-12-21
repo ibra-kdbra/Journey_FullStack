@@ -39,16 +39,16 @@
     "@nestjs/testing": "^12.7.2",
     "@types/express": "^5.0.0",
     "@types/jest": "30.0.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/supertest": "^7.2.0",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
-    "@typescript-eslint/parser": "^8.75.0",
-    "eslint": "^10.16.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
     "jest": "30.5.2",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "prisma": "^7.10.1",
     "source-map-support": "^0.5.20",
     "supertest": "^7.3.2",
@@ -57,7 +57,7 @@
     "ts-node": "^10.0.0",
     "tsconfig-paths": "4.2.0",
     "typescript": "^6.0.0",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.76.0"
   },
   "jest": {
     "moduleFileExtensions": [

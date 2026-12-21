@@ -1,13 +1,15 @@
-import {Logger} from "@nestjs/common";
+import {Logger, NotFoundException} from "@nestjs/common";
 import {ProductService} from "./product.service";
 import {ProductEntity} from "../entity/product.entity";
 import {OrderProductEntity} from "../../order/entity/order-product.entity";
+import {OrderEntity} from "../../order/entity/order.entity";
 import {OrderProductStatusEnum} from "../../order/enum/order-product-status.enum";
 
 // The service talks to the module level TypeORM data source; replace it with an in-memory fake.
 const mockManager = {
     findOne: jest.fn(),
     find: jest.fn(),
+    findAndCount: jest.fn(),
     save: jest.fn(async (...args: any[]) => args[args.length - 1]),
     sum: jest.fn(),
     update: jest.fn(),
@@ -243,6 +245,61 @@ describe("ProductService", () => {
             const {service} = makeService();
             mockManager.sum.mockResolvedValue(null);
             expect(await service.getAllInventory()).toEqual([0, 0, 0, 0, 0, 0, 0]);
+        });
+    });
+
+    describe("unknown products and persisted entities", () => {
+        it("getProductById throws NotFoundException for an unknown id", async () => {
+            const {service} = makeService();
+            mockManager.findOne.mockResolvedValue(null);
+            await expect(service.getProductById("nope")).rejects.toBeInstanceOf(NotFoundException);
+        });
+
+        it.each([
+            ["updateProductInformationById", (s: ProductService) => s.updateProductInformationById("nope", {} as any)],
+            ["updateProductPrice", (s: ProductService) => s.updateProductPrice("nope", {price: 1} as any)],
+            ["updateProductStockQuantity", (s: ProductService) => s.updateProductStockQuantity("nope", {quantity: 1} as any)],
+            ["updateStockQuantity", (s: ProductService) => s.updateStockQuantity("nope", 1)],
+            ["deleteProduct", (s: ProductService) => s.deleteProduct("nope")],
+            ["getProductOrder", (s: ProductService) => s.getProductOrder("nope", {} as any)],
+        ])("%s throws NotFoundException instead of a TypeError", async (_name, call) => {
+            const {service} = makeService();
+            mockManager.findOne.mockResolvedValue(null);
+            await expect(call(service)).rejects.toBeInstanceOf(NotFoundException);
+            expect(mockManager.save).not.toHaveBeenCalled();
+        });
+
+        it("updates save the entity that was loaded, not the enriched response object", async () => {
+            // TypeORM refuses plain objects ("given value must be instance of entity class").
+            const {service} = makeService();
+            const loaded = product();
+            mockManager.findOne.mockResolvedValue(loaded);
+            mockManager.sum.mockResolvedValue(2);
+
+            await service.updateProductPrice("p1", {price: 9} as any);
+            await service.deleteProduct("p1");
+
+            for (const call of mockManager.save.mock.calls) {
+                const saved = call[call.length - 1];
+                expect(saved).toBe(loaded);
+                expect(saved).not.toHaveProperty("totalHoldingQuantity");
+            }
+        });
+    });
+
+    describe("getProductOrder", () => {
+        it("lists non-draft orders containing the product, paginated", async () => {
+            const {service} = makeService();
+            mockManager.findOne.mockResolvedValue(product());
+            mockManager.findAndCount.mockResolvedValue([[{id: "o1"}], 11]);
+
+            const res: any = await service.getProductOrder("p1", {page: 2, limit: 5, sortBy: "bogus"} as any);
+
+            const [entity, options] = mockManager.findAndCount.mock.calls[0];
+            expect(entity).toBe(OrderEntity);
+            expect(options.where.orderProducts).toEqual({product: {id: "p1"}});
+            expect(options).toMatchObject({skip: 5, take: 5, order: {createdAt: "DESC"}});
+            expect(res).toMatchObject({docs: [{id: "o1"}], page: 2, totalDocs: 11, totalPages: 3, hasNextPage: true, hasPrevPage: true});
         });
     });
 });

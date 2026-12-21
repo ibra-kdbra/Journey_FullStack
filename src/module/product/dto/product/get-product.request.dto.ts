@@ -25,16 +25,19 @@ export class GetProductRequestDto implements PaginationInterface {
   @ApiPropertyOptional()
   @IsOptional()
   @IsNumber()
+  @Transform(({value}) => Number(value))
   priceFrom?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsNumber()
+  @Transform(({value}) => Number(value))
   priceTo?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()
+  @Transform(({value}) => value === 'true' || value === true)
   isLowQuantity?: boolean;
 
   @ApiPropertyOptional()

@@ -90,3 +90,34 @@ class PagesSmokeTests(TestCase):
             "/accounts/login/", {"username": "tester", "password": "pw-for-tests-only"}
         )
         self.assertRedirects(response, "/", fetch_redirect_response=False)
+
+
+class AdminFormTemplateTests(TestCase):
+    """The Datta Able admin fieldset template used the `length_is` filter, which
+    Django removed in 5.1, so every admin add/change form raised
+    TemplateSyntaxError (HTTP 500). templates/admin/includes/fieldset.html overrides it."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_superuser("root", "root@example.com", "pw-for-tests-1")
+        self.client.force_login(self.user)
+
+    def test_admin_add_and_change_forms_render(self):
+        for url in (
+            "/admin/auth/user/add/",
+            f"/admin/auth/user/{self.user.pk}/change/",
+            "/admin/auth/group/add/",
+            "/admin/home/product/add/",
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class DynDtDataModuleTests(SimpleTestCase):
+    """django-dyn-dt's page imports data/index.js via {% static %} while
+    src/index.js imports '../data/index.js'. If the first is hashed, the browser
+    loads two module instances and the Tables page throws and shows no rows."""
+
+    def test_data_module_keeps_a_stable_url(self):
+        from core.storage import ForgivingManifestStorage
+
+        self.assertEqual(ForgivingManifestStorage().hashed_name("data/index.js"), "data/index.js")

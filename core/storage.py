@@ -12,7 +12,16 @@ class ForgivingManifestStorage(CompressedManifestStaticFilesStorage):
 
     manifest_strict = False
 
+    # JS modules whose URL must stay stable. django-dyn-dt's page imports
+    # data/index.js through {% static %} (hashed), while src/index.js imports it
+    # by the relative path '../data/index.js' (Django cannot rewrite imports that
+    # have no trailing semicolon). Hashing it gives two module instances, so the
+    # table data set by the page is invisible to src/index.js (TypeError).
+    unhashed = frozenset({"data/index.js"})
+
     def hashed_name(self, name, content=None, filename=None):
+        if name in self.unhashed:
+            return name
         try:
             return super().hashed_name(name, content, filename)
         except ValueError:

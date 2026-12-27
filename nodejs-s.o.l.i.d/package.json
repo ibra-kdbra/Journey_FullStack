@@ -25,7 +25,7 @@
     "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.27.0",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.1.0",
     "pdfmake": "^0.3.16",
     "reflect-metadata": "^0.2.2",
     "sequelize": "^6.32.0",

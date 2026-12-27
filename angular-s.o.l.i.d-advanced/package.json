@@ -13,16 +13,16 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/animations": "^22.3.3",
-    "@angular/cdk": "^22.3.4",
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/forms": "^22.3.3",
-    "@angular/material": "^22.3.4",
-    "@angular/platform-browser": "^22.3.3",
-    "@angular/platform-browser-dynamic": "^22.3.3",
-    "@angular/router": "^22.3.3",
+    "@angular/animations": "^22.3.4",
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/material": "^22.3.5",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/platform-browser-dynamic": "^22.3.4",
+    "@angular/router": "^22.3.4",
     "rxjs": "~7.8.1",
     "tslib": "^2.9.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
@@ -31,11 +31,11 @@
   "devDependencies": {
     "@angular/build": "^22.3.2",
     "@angular/cli": "~22.3.2",
-    "@angular/compiler-cli": "^22.3.3",
+    "@angular/compiler-cli": "^22.3.4",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/jasmine": "~5.1.0",
-    "angular-eslint": "^22.8.0",
+    "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "jasmine-core": "~5.13.0",
     "karma": "~6.4.4",
@@ -46,6 +46,6 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.0.3",
     "typescript": "~6.0.0",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   }
 }

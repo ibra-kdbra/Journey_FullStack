@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
 
@@ -32,7 +32,7 @@
 	-->
 	<properties>
 		<java.version>17</java.version>
-		<spring-cloud.version>2026.0.0</spring-cloud.version>
+		<spring-cloud.version>2026.0.1</spring-cloud.version>
 		<lombok.version>1.18.48</lombok.version>
 		<spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
 	</properties>

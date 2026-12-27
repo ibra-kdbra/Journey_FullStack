@@ -210,9 +210,15 @@ updates:
     # typescript 7 is held: eslint-config-next 16.5 peers typescript
     # >=4.8.4 <6.1.0, so npm ci fails with ERESOLVE under TS 7, and the
     # bundled typescript-eslint refuses TS 7 anyway. See check-holds.mjs.
+    # prisma 8 is held: it drops `prisma generate`, and @prisma/client and the
+    # driver adapters have no stable 8 release (#2569).
     ignore:
       - dependency-name: "typescript"
         versions: [">=7.0.0"]
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
     groups:
       next-platform:
         patterns: ["next", "eslint-config-next", "@next/*", "react", "react-dom"]
@@ -345,8 +351,16 @@ updates:
     commit-message: { prefix: "deps(nest-solid)" }
     # typescript majors are held: see docs/ENGINEERING.md#known-open-work and
     # issue #1296. Without this, Dependabot reopens the same red PR every week.
+    # prisma 8 is held as in next-prisma-starter, and ts-loader 10 because
+    # @nestjs/cli peers ^9.5.4 and it needs TypeScript >=7.1.2 (#2572).
     ignore:
       - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "ts-loader"
         update-types: ["version-update:semver-major"]
     groups:
       nest-platform:

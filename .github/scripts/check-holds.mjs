@@ -130,6 +130,54 @@ const HOLDS = [
   },
 
   {
+    name: 'prisma held at 7 (next-prisma-starter, nestjs-s.o.l.i.d)',
+    covers: ['prisma', '@prisma/*'],
+    projects: ['next-prisma-starter', 'nestjs-s.o.l.i.d'],
+    why:
+      'The Prisma 8 CLI has no `prisma generate`; it replaces the generated client with ' +
+      '`prisma contract emit`. Both projects run `prisma generate` before building and import ' +
+      'the generated client, and @prisma/client and the driver adapters have no stable 8 ' +
+      'release to pair with the CLI (#2569, #2572).',
+    clearsWhen:
+      '@prisma/client, @prisma/adapter-pg and @prisma/adapter-better-sqlite3 all ship a stable 8. ' +
+      'Lifting it is still a code migration, not a version bump.',
+    async check() {
+      const notes = [`prisma@latest = ${(await npmView('prisma@latest', 'version')) ?? 'unknown'}`]
+      let clearable = true
+      for (const pkg of ['@prisma/client', '@prisma/adapter-pg', '@prisma/adapter-better-sqlite3']) {
+        const latest = await npmView(`${pkg}@latest`, 'version')
+        notes.push(`${pkg}@latest = ${latest ?? 'unknown'}`)
+        if (!latest || major(latest) < 8) clearable = false
+      }
+      return { clearable, notes }
+    },
+  },
+
+  {
+    name: 'ts-loader held at ^9 (nestjs-s.o.l.i.d)',
+    covers: ['ts-loader'],
+    projects: ['nestjs-s.o.l.i.d'],
+    why:
+      '@nestjs/cli peers ts-loader ^9.5.4, so npm ci fails with ERESOLVE under ts-loader 10. ' +
+      'ts-loader 10 also needs TypeScript >=7.1.2, and this project is held at 6 (#2572).',
+    clearsWhen: '@nestjs/cli widens its ts-loader peer range to admit 10.x.',
+    async check() {
+      const range = (await npmView('@nestjs/cli@latest', 'peerDependencies'))?.['ts-loader'] ?? null
+      const notes = [
+        `ts-loader@latest = ${(await npmView('ts-loader@latest', 'version')) ?? 'unknown'}`,
+        `@nestjs/cli@latest peer ts-loader = ${range ?? 'unknown'}`,
+      ]
+      if (!range) {
+        notes.push('could not read the peer range - treating the hold as still justified')
+        return { clearable: false, notes }
+      }
+      const widened = rangeAdmitsMajor(range, 10)
+      notes.push(`@nestjs/cli admits ts-loader 10.x: ${widened ? 'yes' : 'no'}`)
+      return { clearable: widened, notes }
+    },
+  },
+
+  {
     name: 'mjml held at ^4 (sveltekit)',
     covers: ['mjml'],
     projects: ['sveltekit'],
